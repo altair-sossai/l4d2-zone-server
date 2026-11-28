@@ -79,7 +79,7 @@ public Plugin myinfo =
     name        = "L4D2 Fix",
     author      = "Altair Sossai",
     description = "Lets players fix a survivor's health, give pills, revive a survivor or restore the Tank's health through a vote of the other team; admins apply it right away",
-    version     = "1.0.1",
+    version     = "1.0.2",
     url         = "https://github.com/altair-sossai/l4d2-zone-server"
 };
 
@@ -127,8 +127,6 @@ void SetLibraryAvailable(const char[] name, bool available)
 
 public void OnMapStart()
 {
-    g_bRoundLive = false;
-
     ResetRoundCounters();
 
     for (int i = 1; i <= MaxClients; i++)
@@ -148,6 +146,11 @@ public void OnClientConnected(int client)
     g_MenuAction[client] = FixAction_None;
     g_iMenuTarget[client] = 0;
     g_iMenuAmount[client] = 0;
+}
+
+public void OnRoundIsLive()
+{
+    g_bRoundLive = true;
 }
 
 void Event_RoundStart(Event event, const char[] name, bool dontBroadcast)

@@ -384,7 +384,7 @@ Os comandos sugeridos (`cl_interp 0; cl_interp_ratio 0; rate 100000; cl_cmdrate 
 
 ## l4d2_fix
 
-**Fonte:** [`scripting/l4d2_fix.sp`](../../addons/sourcemod/scripting/l4d2_fix.sp) · **Versão:** 1.0.1
+**Fonte:** [`scripting/l4d2_fix.sp`](../../addons/sourcemod/scripting/l4d2_fix.sp) · **Versão:** 1.0.2
 
 **O que faz** — `!fix` abre um menu para os próprios jogadores resolverem, durante o jogo, problemas que antes só um admin resolvia: a vida de um sobrevivente, uma pills, um sobrevivente caído ou a vida do Tank. O menu tem quatro opções:
 

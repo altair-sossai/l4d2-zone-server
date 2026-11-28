@@ -384,7 +384,7 @@ The suggested commands (`cl_interp 0; cl_interp_ratio 0; rate 100000; cl_cmdrate
 
 ## l4d2_fix
 
-**Source:** [`scripting/l4d2_fix.sp`](../../addons/sourcemod/scripting/l4d2_fix.sp) · **Version:** 1.0.1
+**Source:** [`scripting/l4d2_fix.sp`](../../addons/sourcemod/scripting/l4d2_fix.sp) · **Version:** 1.0.2
 
 **What it does** — `!fix` opens a menu for the players themselves to fix, during the game, problems that only an admin could fix before: a survivor's health, a pills, a downed survivor or the Tank's health. The menu has four options:
 
