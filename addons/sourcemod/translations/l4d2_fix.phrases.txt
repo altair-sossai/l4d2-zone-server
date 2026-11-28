@@ -10,15 +10,15 @@
     }
     "TeamsOnly"
     {
-        "en"    "Only survivors and infected can use !fix."
+        "en"    "Join the survivors or the infected to use !fix."
     }
     "NotLive"
     {
-        "en"    "!fix only works with the round live, after the ready-up."
+        "en"    "!fix only works during the round, after the ready-up."
     }
     "Paused"
     {
-        "en"    "!fix does not work while the game is paused."
+        "en"    "!fix does not work during the pause."
     }
     "VoteBusy"
     {
@@ -27,29 +27,29 @@
     "Wait"
     {
         "#format"    "{1:d}"
-        "en"         "Wait {green}{1}s{default} to start a new vote."
+        "en"         "Wait {green}{1}s{default} to start another vote."
     }
     "RoundLimit"
     {
         "#format"    "{1:s},{2:d}"
-        "en"         "The {1} team already reached the limit of approved fixes this round ({green}{2}{default})."
+        "en"         "The {1} already had {green}{2}{default} requests approved this round, which is the limit."
     }
     "NoVoters"
     {
         "#format"    "{1:s}"
-        "en"         "No player on the {1} team can vote."
+        "en"         "There are no {1} players to vote."
     }
     "TargetGone"
     {
-        "en"    "That choice is no longer valid. Choose again."
+        "en"    "The situation changed and that option is no longer available. Choose again."
     }
     "MenuTitle"
     {
-        "en"    "!fix - What do you want to fix?"
+        "en"    "!fix: what do you want to fix?"
     }
     "MenuHealth"
     {
-        "en"    "Health of a survivor"
+        "en"    "Change a survivor's health"
     }
     "MenuPills"
     {
@@ -66,7 +66,7 @@
     "NobodyNow"
     {
         "#format"    "{1:s}"
-        "en"         "{1} (nobody right now)"
+        "en"         "{1} (unavailable now)"
     }
     "PickSurvivorTitle"
     {
@@ -76,35 +76,45 @@
     {
         "en"    "Choose the Tank:"
     }
+    "HealthOnly"
+    {
+        "#format"    "{1:d}"
+        "en"         "{1} HP"
+    }
+    "HealthWithTemp"
+    {
+        "#format"    "{1:d},{2:d}"
+        "en"         "{1} HP ({2} temp)"
+    }
     "HealthLine"
     {
-        "#format"    "{1:s},{2:d},{3:d}"
-        "en"         "{1} - {2} + {3} temp"
+        "#format"    "{1:s},{2:s}"
+        "en"         "{1}: {2}"
     }
     "DownedLine"
     {
         "#format"    "{1:s}"
-        "en"         "{1} (down)"
+        "en"         "{1}: down"
     }
     "HangingLine"
     {
         "#format"    "{1:s}"
-        "en"         "{1} (hanging from a ledge)"
+        "en"         "{1}: hanging from a ledge"
     }
     "TankLine"
     {
         "#format"    "{1:s},{2:d},{3:d}"
-        "en"         "{1} - {2} / {3}"
+        "en"         "{1}: {2} of {3} HP"
     }
     "HealthTitle"
     {
-        "#format"    "{1:s},{2:d},{3:d}"
-        "en"         "Health of {1}: {2} + {3} temp"
+        "#format"    "{1:s},{2:s}"
+        "en"         "Health of {1}: {2}"
     }
     "OptionPermanent"
     {
         "#format"    "{1:d}"
-        "en"         "Make it all permanent ({1})"
+        "en"         "Make it all permanent: {1} HP"
     }
     "OptionPermMenu"
     {
@@ -116,23 +126,23 @@
     }
     "AmountTitlePerm"
     {
-        "#format"    "{1:s},{2:d},{3:d}"
-        "en"         "Permanent health for {1} (now {2} + {3} temp):"
+        "#format"    "{1:s}"
+        "en"         "Set the permanent health of {1}"
     }
     "AmountTitleTemp"
     {
-        "#format"    "{1:s},{2:d},{3:d}"
-        "en"         "Temporary health for {1} (now {2} + {3} temp):"
+        "#format"    "{1:s}"
+        "en"         "Set the temporary health of {1}"
     }
-    "OptionPerm"
+    "CurrentHealth"
+    {
+        "#format"    "{1:s}"
+        "en"         "Current health: {1}"
+    }
+    "OptionAmount"
     {
         "#format"    "{1:d}"
-        "en"         "{1} permanent"
-    }
-    "OptionTemp"
-    {
-        "#format"    "{1:d}"
-        "en"         "{1} temporary"
+        "en"         "{1} HP"
     }
     "ConfirmTitle"
     {
@@ -142,7 +152,7 @@
     "ConfirmVote"
     {
         "#format"    "{1:s}"
-        "en"         "Start the vote (the {1} decide)"
+        "en"         "Start the vote (only the {1} vote)"
     }
     "ConfirmApply"
     {
@@ -164,12 +174,12 @@
     "DescPerm"
     {
         "#format"    "{1:s},{2:d}"
-        "en"         "set {1}'s health to {2} permanent"
+        "en"         "set {1}'s health to {2} permanent HP"
     }
     "DescTemp"
     {
         "#format"    "{1:s},{2:d}"
-        "en"         "set {1}'s health to {2} temporary"
+        "en"         "set {1}'s health to {2} temporary HP"
     }
     "DescPills"
     {
@@ -194,7 +204,7 @@
     "VoteStarted"
     {
         "#format"    "{1:s},{2:s},{3:s}"
-        "en"         "{green}{1}{default} asked to {olive}{2}{default}. The {3} vote now (F1 yes, F2 no)."
+        "en"         "{green}{1}{default} asked to {olive}{2}{default}. Only the {3} vote: F1 yes, F2 no."
     }
     "VotePassScreen"
     {
@@ -203,26 +213,26 @@
     "VotePassed"
     {
         "#format"    "{1:s}"
-        "en"         "Vote approved: {olive}{1}{default}."
+        "en"         "Request approved: {olive}{1}{default}."
     }
     "VoteFailed"
     {
         "#format"    "{1:s}"
-        "en"         "Vote failed: {1}."
+        "en"         "Request rejected: {olive}{1}{default}."
     }
     "VoteCancelled"
     {
         "#format"    "{1:s}"
-        "en"         "Vote cancelled: {1}."
+        "en"         "Vote cancelled because the round ended: {olive}{1}{default}."
     }
     "NoLongerValid"
     {
         "#format"    "{1:s}"
-        "en"         "The vote passed, but it no longer applies because the situation changed: {1}."
+        "en"         "Request approved, but not applied because the situation changed: {olive}{1}{default}."
     }
     "AdminApplied"
     {
         "#format"    "{1:s},{2:s}"
-        "en"         "{green}{1}{default} (admin) used !fix: {olive}{2}{default}."
+        "en"         "{green}{1}{default} (admin) used !fix to {olive}{2}{default}."
     }
 }

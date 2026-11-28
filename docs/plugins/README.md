@@ -384,18 +384,18 @@ The suggested commands (`cl_interp 0; cl_interp_ratio 0; rate 100000; cl_cmdrate
 
 ## l4d2_fix
 
-**Source:** [`scripting/l4d2_fix.sp`](../../addons/sourcemod/scripting/l4d2_fix.sp) · **Version:** 1.0.0
+**Source:** [`scripting/l4d2_fix.sp`](../../addons/sourcemod/scripting/l4d2_fix.sp) · **Version:** 1.0.1
 
 **What it does** — `!fix` opens a menu for the players themselves to fix, during the game, problems that only an admin could fix before: a survivor's health, a pills, a downed survivor or the Tank's health. The menu has four options:
 
 | Option | What it does |
 |---|---|
-| Health of a survivor | Lists the standing survivors with their current health (*"Feeh - 37 + 20 temp"*) and offers: make it all permanent (permanent + temporary, up to the max health), set the permanent health or set the temporary health. The last two open a submenu with 100, 90, 80, 70, 60 and 50; for temporary health 1 stays permanent and the rest is temporary (100 = 1 + 99). A value that would change nothing is shown disabled. For non-admins the submenu only shows the values that do not lower the health: neither the permanent health nor the total (permanent + temporary) can end up lower, so the voting team cannot take health away from anyone |
+| Change a survivor's health | Lists the standing survivors with their current total health and, if any, how much of it is temporary (*"Feeh: 57 HP (20 temp)"*) and offers: make it all permanent (permanent + temporary, up to the max health), set the permanent health or set the temporary health. The last two open a submenu with 100, 90, 80, 70, 60 and 50; for temporary health 1 stays permanent and the rest is temporary (100 = 1 + 99). A value that would change nothing is shown disabled. For non-admins the submenu only shows the values that do not lower the health: neither the permanent health nor the total (permanent + temporary) can end up lower, so the voting team cannot take health away from anyone |
 | Give pills to a survivor | Lists only the survivors with no pills or adrenaline and gives a `weapon_pain_pills` |
 | Revive a downed survivor | Lists the survivors who are incapacitated or hanging from a ledge and revives them with the game's own revive (`L4D_ReviveSurvivor`), which counts as a down (it can leave the player black and white). Survivors pinned by an infected, being picked up by a teammate or falling from a ledge are not listed |
 | Restore the Tank's health | Only shown while a Tank is alive. Lists the Tanks with their current and max health and sets the health back to the max (`m_iMaxHealth`) |
 
-The first three options are for survivors only (bots included). When nobody fits an option, it is shown disabled with *"(nobody right now)"*. After the choice, a confirmation menu shows the request (*"!fix: give pills to Feeh?"*).
+The first three options are for survivors only (bots included). When nobody fits an option, it is shown disabled with *"(unavailable now)"*. After the choice, a confirmation menu shows the request (*"!fix: give pills to Feeh?"*).
 
 - **Players** start a Yes/No game vote (F1/F2) that **only the other team sees and votes on**: the infected vote on requests for survivors, and the survivors vote on the Tank health request. A requester who is on the voting team votes Yes automatically. The vote passes with more Yes than No among that team's votes; with no votes it does not pass. Before applying it, the plugin checks again that the request still makes sense (the round is still live and not paused, and the player is still alive, down, without pills and so on). If it does not, it says the situation changed and applies nothing.
 - **Admins** (override `sm_fix_admin`, kick flag by default) apply it right away, with no vote, from any team (spectators included) and at any time, ready-up included.

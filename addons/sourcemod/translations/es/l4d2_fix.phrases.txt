@@ -6,19 +6,19 @@
     }
     "AdminsOnly"
     {
-        "es"    "Por ahora, el !fix es solo para admins."
+        "es"    "Por ahora, solo los admins pueden usar el !fix."
     }
     "TeamsOnly"
     {
-        "es"    "Solo los supervivientes y los infectados pueden usar el !fix."
+        "es"    "Entra en los supervivientes o en los infectados para usar el !fix."
     }
     "NotLive"
     {
-        "es"    "El !fix solo funciona con la ronda en juego, después del ready-up."
+        "es"    "El !fix solo funciona durante la ronda, después del ready-up."
     }
     "Paused"
     {
-        "es"    "El !fix no funciona con el juego en pausa."
+        "es"    "El !fix no funciona durante la pausa."
     }
     "VoteBusy"
     {
@@ -26,27 +26,27 @@
     }
     "Wait"
     {
-        "es"    "Espera {green}{1}s{default} para empezar una nueva votación."
+        "es"    "Espera {green}{1}s{default} para abrir otra votación."
     }
     "RoundLimit"
     {
-        "es"    "El equipo de los {1} ya llegó al límite de ajustes aprobados en esta ronda ({green}{2}{default})."
+        "es"    "Los {1} ya tuvieron {green}{2}{default} pedidos aprobados en esta ronda, que es el límite."
     }
     "NoVoters"
     {
-        "es"    "Ningún jugador del equipo de los {1} puede votar."
+        "es"    "No hay jugadores en los {1} para votar."
     }
     "TargetGone"
     {
-        "es"    "Esa opción ya no vale. Elige de nuevo."
+        "es"    "La situación cambió y esa opción ya no está disponible. Elige de nuevo."
     }
     "MenuTitle"
     {
-        "es"    "!fix - ¿Qué quieres ajustar?"
+        "es"    "!fix: ¿qué quieres ajustar?"
     }
     "MenuHealth"
     {
-        "es"    "Vida de un superviviente"
+        "es"    "Ajustar la vida de un superviviente"
     }
     "MenuPills"
     {
@@ -62,7 +62,7 @@
     }
     "NobodyNow"
     {
-        "es"    "{1} (nadie por ahora)"
+        "es"    "{1} (no disponible ahora)"
     }
     "PickSurvivorTitle"
     {
@@ -72,29 +72,37 @@
     {
         "es"    "Elige al Tank:"
     }
+    "HealthOnly"
+    {
+        "es"    "{1} HP"
+    }
+    "HealthWithTemp"
+    {
+        "es"    "{1} HP ({2} temp)"
+    }
     "HealthLine"
     {
-        "es"    "{1} - {2} + {3} temp"
+        "es"    "{1}: {2}"
     }
     "DownedLine"
     {
-        "es"    "{1} (caído)"
+        "es"    "{1}: caído"
     }
     "HangingLine"
     {
-        "es"    "{1} (colgando)"
+        "es"    "{1}: colgando"
     }
     "TankLine"
     {
-        "es"    "{1} - {2} / {3}"
+        "es"    "{1}: {2} de {3} HP"
     }
     "HealthTitle"
     {
-        "es"    "Vida de {1}: {2} + {3} temp"
+        "es"    "Vida de {1}: {2}"
     }
     "OptionPermanent"
     {
-        "es"    "Dejar todo permanente ({1})"
+        "es"    "Dejar todo permanente: {1} HP"
     }
     "OptionPermMenu"
     {
@@ -106,19 +114,19 @@
     }
     "AmountTitlePerm"
     {
-        "es"    "Vida permanente de {1} (ahora {2} + {3} temp):"
+        "es"    "Definir la vida permanente de {1}"
     }
     "AmountTitleTemp"
     {
-        "es"    "Vida temporal de {1} (ahora {2} + {3} temp):"
+        "es"    "Definir la vida temporal de {1}"
     }
-    "OptionPerm"
+    "CurrentHealth"
     {
-        "es"    "{1} permanente"
+        "es"    "Vida actual: {1}"
     }
-    "OptionTemp"
+    "OptionAmount"
     {
-        "es"    "{1} temporal"
+        "es"    "{1} HP"
     }
     "ConfirmTitle"
     {
@@ -126,7 +134,7 @@
     }
     "ConfirmVote"
     {
-        "es"    "Empezar la votación (deciden los {1})"
+        "es"    "Abrir la votación (solo votan los {1})"
     }
     "ConfirmApply"
     {
@@ -146,11 +154,11 @@
     }
     "DescPerm"
     {
-        "es"    "dejar a {1} con {2} de vida permanente"
+        "es"    "dejar a {1} con {2} HP permanentes"
     }
     "DescTemp"
     {
-        "es"    "dejar a {1} con {2} de vida temporal"
+        "es"    "dejar a {1} con {2} HP temporales"
     }
     "DescPills"
     {
@@ -170,7 +178,7 @@
     }
     "VoteStarted"
     {
-        "es"    "{green}{1}{default} pidió {olive}{2}{default}. Ahora votan los {3} (F1 sí, F2 no)."
+        "es"    "{green}{1}{default} pidió {olive}{2}{default}. Solo votan los {3}: F1 sí, F2 no."
     }
     "VotePassScreen"
     {
@@ -178,22 +186,22 @@
     }
     "VotePassed"
     {
-        "es"    "Votación aprobada: {olive}{1}{default}."
+        "es"    "Pedido aprobado: {olive}{1}{default}."
     }
     "VoteFailed"
     {
-        "es"    "Votación rechazada: {1}."
+        "es"    "Pedido rechazado: {olive}{1}{default}."
     }
     "VoteCancelled"
     {
-        "es"    "Votación cancelada: {1}."
+        "es"    "Votación cancelada porque la ronda terminó: {olive}{1}{default}."
     }
     "NoLongerValid"
     {
-        "es"    "La votación pasó, pero ya no vale porque la situación cambió: {1}."
+        "es"    "Pedido aprobado, pero no aplicado porque la situación cambió: {olive}{1}{default}."
     }
     "AdminApplied"
     {
-        "es"    "{green}{1}{default} (admin) usó el !fix: {olive}{2}{default}."
+        "es"    "{green}{1}{default} (admin) usó el !fix para {olive}{2}{default}."
     }
 }

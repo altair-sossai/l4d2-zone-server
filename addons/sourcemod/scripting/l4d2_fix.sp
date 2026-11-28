@@ -79,7 +79,7 @@ public Plugin myinfo =
     name        = "L4D2 Fix",
     author      = "Altair Sossai",
     description = "Lets players fix a survivor's health, give pills, revive a survivor or restore the Tank's health through a vote of the other team; admins apply it right away",
-    version     = "1.0.0",
+    version     = "1.0.1",
     url         = "https://github.com/altair-sossai/l4d2-zone-server"
 };
 
@@ -399,11 +399,27 @@ void FormatTargetLine(int client, const char[] category, int target, char[] buff
 
     if (StrEqual(category, CATEGORY_HEALTH))
     {
-        FormatEx(buffer, maxlen, "%T", "HealthLine", client, name, GetClientHealth(target), GetTempHealth(target));
+        char health[64];
+        FormatHealth(client, target, health, sizeof(health));
+        FormatEx(buffer, maxlen, "%T", "HealthLine", client, name, health);
         return;
     }
 
     strcopy(buffer, maxlen, name);
+}
+
+void FormatHealth(int client, int target, char[] buffer, int maxlen)
+{
+    int health = GetClientHealth(target);
+    int temp = GetTempHealth(target);
+
+    if (temp <= 0)
+    {
+        FormatEx(buffer, maxlen, "%T", "HealthOnly", client, health);
+        return;
+    }
+
+    FormatEx(buffer, maxlen, "%T", "HealthWithTemp", client, health + temp, temp);
 }
 
 int TargetMenuHandler(Menu menu, MenuAction action, int client, int param2)
@@ -468,8 +484,11 @@ void ShowHealthMenu(int client, int target)
     char name[MAX_NAME_LENGTH];
     GetPlainName(target, name, sizeof(name));
 
+    char health[64];
+    FormatHealth(client, target, health, sizeof(health));
+
     Menu menu = new Menu(HealthMenuHandler);
-    menu.SetTitle("%T", "HealthTitle", client, name, GetClientHealth(target), GetTempHealth(target));
+    menu.SetTitle("%T", "HealthTitle", client, name, health);
     menu.ExitBackButton = true;
 
     char info[16];
@@ -565,8 +584,11 @@ void ShowAmountMenu(int client, FixAction fix, int target)
     char name[MAX_NAME_LENGTH];
     GetPlainName(target, name, sizeof(name));
 
+    char health[64];
+    FormatHealth(client, target, health, sizeof(health));
+
     Menu menu = new Menu(AmountMenuHandler);
-    menu.SetTitle("%T", fix == FixAction_Temp ? "AmountTitleTemp" : "AmountTitlePerm", client, name, GetClientHealth(target), GetTempHealth(target));
+    menu.SetTitle("%T\n%T", fix == FixAction_Temp ? "AmountTitleTemp" : "AmountTitlePerm", client, name, "CurrentHealth", client, health);
     menu.ExitBackButton = true;
 
     char info[24];
@@ -582,7 +604,7 @@ void ShowAmountMenu(int client, FixAction fix, int target)
             continue;
 
         FormatEx(info, sizeof(info), "%d:%d:%d", view_as<int>(fix), userid, amount);
-        FormatEx(display, sizeof(display), "%T", fix == FixAction_Temp ? "OptionTemp" : "OptionPerm", client, amount);
+        FormatEx(display, sizeof(display), "%T", "OptionAmount", client, amount);
         menu.AddItem(info, display, CanApply(fix, target, amount) ? ITEMDRAW_DEFAULT : ITEMDRAW_DISABLED);
     }
 

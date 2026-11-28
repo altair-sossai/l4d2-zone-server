@@ -384,18 +384,18 @@ Os comandos sugeridos (`cl_interp 0; cl_interp_ratio 0; rate 100000; cl_cmdrate 
 
 ## l4d2_fix
 
-**Fonte:** [`scripting/l4d2_fix.sp`](../../addons/sourcemod/scripting/l4d2_fix.sp) · **Versão:** 1.0.0
+**Fonte:** [`scripting/l4d2_fix.sp`](../../addons/sourcemod/scripting/l4d2_fix.sp) · **Versão:** 1.0.1
 
 **O que faz** — `!fix` abre um menu para os próprios jogadores resolverem, durante o jogo, problemas que antes só um admin resolvia: a vida de um sobrevivente, uma pills, um sobrevivente caído ou a vida do Tank. O menu tem quatro opções:
 
 | Opção | O que faz |
 |---|---|
-| Vida de um sobrevivente | Lista os sobreviventes de pé com a vida atual (*"Feeh - 37 + 20 temp"*) e oferece: deixar tudo permanente (permanente + temporária, até a vida máxima), definir a vida permanente ou definir a vida temporária. As duas últimas abrem um submenu com 100, 90, 80, 70, 60 e 50; na temporária fica 1 de vida permanente e o resto temporária (100 = 1 + 99). Um valor que não mudaria nada aparece desativado. Para quem não é admin, o submenu só mostra os valores que não baixam a vida: a vida permanente e o total (permanente + temporária) não podem ficar menores, para o time que vota não conseguir tirar vida de ninguém |
+| Ajustar a vida de um sobrevivente | Lista os sobreviventes de pé com a vida total atual e, se houver, quanto dela é temporária (*"Feeh: 57 HP (20 temp)"*) e oferece: deixar tudo permanente (permanente + temporária, até a vida máxima), definir a vida permanente ou definir a vida temporária. As duas últimas abrem um submenu com 100, 90, 80, 70, 60 e 50; na temporária fica 1 de vida permanente e o resto temporária (100 = 1 + 99). Um valor que não mudaria nada aparece desativado. Para quem não é admin, o submenu só mostra os valores que não baixam a vida: a vida permanente e o total (permanente + temporária) não podem ficar menores, para o time que vota não conseguir tirar vida de ninguém |
 | Dar pills para um sobrevivente | Lista só os sobreviventes sem pills nem adrenalina e dá uma `weapon_pain_pills` |
 | Levantar um sobrevivente caído | Lista os sobreviventes incapacitados ou pendurados na borda e levanta com o revive do próprio jogo (`L4D_ReviveSurvivor`), que conta como uma queda (pode deixar o jogador no preto e branco). Não aparecem os que estão presos por um infectado, sendo levantados por um colega ou caindo da borda |
 | Restaurar a vida do Tank | Só aparece com um Tank vivo. Lista os Tanks com a vida atual e a máxima e volta a vida para o máximo (`m_iMaxHealth`) |
 
-As três primeiras opções valem só para sobreviventes (bots incluídos). Quando não há ninguém para uma opção, ela aparece desativada com *"(ninguém no momento)"*. Depois de escolher, um menu de confirmação mostra o pedido (*"!fix: dar pills para Feeh?"*).
+As três primeiras opções valem só para sobreviventes (bots incluídos). Quando não há ninguém para uma opção, ela aparece desativada com *"(indisponível agora)"*. Depois de escolher, um menu de confirmação mostra o pedido (*"!fix: dar pills para Feeh?"*).
 
 - **Jogadores** começam uma votação de Sim/Não do jogo (F1/F2) que **só o time adversário vê e vota**: os infectados votam os pedidos para sobreviventes, e os sobreviventes votam o pedido de vida do Tank. Quem pede e está no time que vota já entra com Sim. A votação passa com mais Sim do que Não entre os votos desse time; sem votos, não passa. Antes de aplicar, o plugin confere de novo se o pedido ainda faz sentido (o round continua valendo, sem pausa, e o jogador continua vivo, caído, sem pills etc.). Se não fizer, avisa que a situação mudou e não aplica.
 - **Admins** (override `sm_fix_admin`, padrão flag kick) aplicam na hora, sem votação, de qualquer time (inclusive espectador) e a qualquer momento, inclusive no ready-up.
