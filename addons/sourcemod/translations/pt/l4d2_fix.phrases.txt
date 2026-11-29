@@ -30,7 +30,7 @@
     }
     "RoundLimit"
     {
-        "pt"    "Os {1} já tiveram {green}{2}{default} pedidos aprovados neste round, que é o limite."
+        "pt"    "Os {1} já atingiram o limite de pedidos aprovados neste round ({green}{2}{default})."
     }
     "NoVoters"
     {

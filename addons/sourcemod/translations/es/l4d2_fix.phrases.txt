@@ -30,7 +30,7 @@
     }
     "RoundLimit"
     {
-        "es"    "Los {1} ya tuvieron {green}{2}{default} pedidos aprobados en esta ronda, que es el límite."
+        "es"    "Los {1} ya alcanzaron el límite de pedidos aprobados en esta ronda ({green}{2}{default})."
     }
     "NoVoters"
     {

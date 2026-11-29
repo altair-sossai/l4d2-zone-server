@@ -79,7 +79,7 @@ public Plugin myinfo =
     name        = "L4D2 Fix",
     author      = "Altair Sossai",
     description = "Lets players fix a survivor's health, give pills, revive a survivor or restore the Tank's health through a vote of the other team; admins apply it right away",
-    version     = "1.0.2",
+    version     = "1.0.3",
     url         = "https://github.com/altair-sossai/l4d2-zone-server"
 };
 
@@ -89,8 +89,8 @@ public void OnPluginStart()
 
     g_cvEnabled = CreateConVar("l4d2_fix_enabled", "1", "1 = players can ask for fixes through a vote, 0 = only admins can use !fix", FCVAR_NONE, true, 0.0, true, 1.0);
     g_cvVoteDuration = CreateConVar("l4d2_fix_vote_duration", "15", "Duration of the !fix vote, in seconds", FCVAR_NONE, true, 5.0, true, 60.0);
-    g_cvCooldown = CreateConVar("l4d2_fix_cooldown", "60", "Seconds a player waits after starting a !fix vote before starting another", FCVAR_NONE, true, 0.0);
-    g_cvRoundLimit = CreateConVar("l4d2_fix_round_limit", "3", "Approved !fix votes each team can benefit from in a round (0 = no limit)", FCVAR_NONE, true, 0.0);
+    g_cvCooldown = CreateConVar("l4d2_fix_cooldown", "300", "Seconds a player waits after starting a !fix vote before starting another", FCVAR_NONE, true, 0.0);
+    g_cvRoundLimit = CreateConVar("l4d2_fix_round_limit", "1", "Approved !fix votes each team can benefit from in a round (0 = no limit)", FCVAR_NONE, true, 0.0);
 
     RegConsoleCmd("sm_fix", FixCmd, "Opens the !fix menu to fix a survivor's health, give pills, revive a survivor or restore the Tank's health");
 

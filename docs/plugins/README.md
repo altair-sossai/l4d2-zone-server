@@ -384,7 +384,7 @@ The suggested commands (`cl_interp 0; cl_interp_ratio 0; rate 100000; cl_cmdrate
 
 ## l4d2_fix
 
-**Source:** [`scripting/l4d2_fix.sp`](../../addons/sourcemod/scripting/l4d2_fix.sp) · **Version:** 1.0.2
+**Source:** [`scripting/l4d2_fix.sp`](../../addons/sourcemod/scripting/l4d2_fix.sp) · **Version:** 1.0.3
 
 **What it does** — `!fix` opens a menu for the players themselves to fix, during the game, problems that only an admin could fix before: a survivor's health, a pills, a downed survivor or the Tank's health. The menu has four options:
 
@@ -412,8 +412,8 @@ A player cannot ask: as a spectator, during the ready-up, with the round over, w
 |--------|---------|-------------|
 | `l4d2_fix_enabled` | `1` | `1` = players ask through a vote; `0` = only admins use `!fix` |
 | `l4d2_fix_vote_duration` | `15` | Vote duration, in seconds (5 to 60) |
-| `l4d2_fix_cooldown` | `60` | Seconds a player waits after starting a vote before starting another |
-| `l4d2_fix_round_limit` | `3` | Requests approved by vote that each team can get per round (`0` = no limit). What an admin applies does not count |
+| `l4d2_fix_cooldown` | `300` | Seconds a player waits after starting a vote before starting another |
+| `l4d2_fix_round_limit` | `1` | Requests approved by vote that each team can get per round (`0` = no limit). What an admin applies does not count |
 
 **Commands**
 

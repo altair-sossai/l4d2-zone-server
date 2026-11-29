@@ -32,7 +32,7 @@
     "RoundLimit"
     {
         "#format"    "{1:s},{2:d}"
-        "en"         "The {1} already had {green}{2}{default} requests approved this round, which is the limit."
+        "en"         "The {1} already reached the limit of approved requests this round ({green}{2}{default})."
     }
     "NoVoters"
     {
