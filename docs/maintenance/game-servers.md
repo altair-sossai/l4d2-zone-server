@@ -25,21 +25,21 @@ The id reaches the plugins through the ConVar `l4d2_server_id`, set in the confi
 | Player queue | `addons/sourcemod/data/l4d2_queue_<publicId>.txt`, kept by `l4d2_queue` |
 | Port | the line of the server in [`bash/servers.conf`](../../bash/servers.conf) |
 
-Everything else (`cfg/server.cfg`, the match configs, the plugins and the bans, which live in the hub) is shared.
+Everything else (`cfg/server.cfg`, the match configs, the plugins and the bans, which live in the hub) is shared. `cfg/banned_user.cfg` is kept empty by the deploy (the empty file of the repository overwrites it): bans are enforced by `l4d2_bans` through the hub, not by `banid`/`writeid`.
 
 ## `bash/servers.conf`
 
-Lists the servers that [`start-all.sh`](../../bash/start-all.sh) starts and [`stop-all.sh`](../../bash/stop-all.sh) stops, one per line, as `<port> <publicId> <map>`. Lines starting with `#` and empty lines are ignored.
+Lists the servers that [`start-all.sh`](../../bash/start-all.sh) starts and [`stop-all.sh`](../../bash/stop-all.sh) stops, one per line, as `<port> <publicId> <map>`. Lines starting with `#` and empty lines are ignored. Both servers are active:
 
 ```
 27015 l4d2-com-br-competitive c2m1_highway
-# 27016 l4d2-com-br-competitive-2 c2m1_highway
+27016 l4d2-com-br-competitive-2 c2m1_highway
 ```
 
 - [`bootstrap.sh`](../../bash/bootstrap.sh) (run at boot by the crontab) applies the firewall and runs `start-all.sh`.
-- [`update.sh`](../../bash/update.sh) runs `stop-all.sh`, updates the game and runs `bootstrap.sh`.
+- [`update.sh`](../../bash/update.sh) runs `stop-all.sh`, updates the game and runs `start-all.sh`. It does not run `bootstrap.sh`, so it never touches the firewall (`iptables.sh`): the update pipeline runs it over SSH, and the firewall is applied only at boot.
 - The update pipeline ([`devops/l4d2-update.yml`](../../devops/l4d2-update.yml)) checks that every port of `servers.conf` is listening after the update.
-- [`start.sh`](../../bash/start.sh) `<port> <map> <publicId>` starts a single server, with `+servercfgfile <publicId>.cfg`; it refuses to start when `cfg/<publicId>.cfg` does not exist. [`stop.sh`](../../bash/stop.sh) `<port>` stops a single server.
+- [`start.sh`](../../bash/start.sh) `<port> <map> <publicId>` starts a single server, with `+servercfgfile <publicId>.cfg`; it refuses to start when the port, map or publicId is not valid (digits; letters, digits and `_`; lowercase letters, digits and `-`) or when `cfg/<publicId>.cfg` or `cfg/server_secrets_<publicId>.cfg` does not exist. `start-all.sh` checks the same and skips lines with a repeated port or publicId. [`stop.sh`](../../bash/stop.sh) `<port>` stops a single server.
 
 > Do not run `bootstrap.sh` or `iptables.sh` by hand over SSH: they rebuild the firewall and can lock you out of the machine. To restart a game server, use `stop.sh <port>` and `start.sh <port> <map> <publicId>`, with the server empty.
 
@@ -51,10 +51,10 @@ The deploy pipeline ([`azure-pipelines.yml`](../../azure-pipelines.yml)) reads t
 
 | Variable | Content |
 |----------|---------|
-| `PLAYSTATS_TOKENS` | The hub tokens of every server, separated by spaces: `<publicId>:<key> <publicId>:<key>` |
+| `PLAYSTATS_TOKENS` | The hub tokens of every server, separated by spaces or line breaks: `<publicId>:<key> <publicId>:<key>` |
 | `RCON_PASSWORD` | The RCON password, the same for every server |
 
-For each token, the pipeline writes `cfg/server_secrets_<publicId>.cfg` with `rcon_password` and `playstats_token`. It fails when the list is empty, when a token does not start with a valid id (lowercase letters, digits and hyphens followed by `:`) or when two tokens have the same id. On the machine, the deploy sets permission `600` on these files and deletes the old `cfg/server_secrets.cfg` and `cfg/playstats_token.cfg`.
+For each token, the pipeline writes `cfg/server_secrets_<publicId>.cfg` with `rcon_password` and `playstats_token`. It fails when the list is empty, when a token does not start with a valid id (lowercase letters, digits and hyphens followed by `:`), when two tokens have the same id, when a server listed in `bash/servers.conf` has no token or when `RCON_PASSWORD` has a `"`. The upload folder on the machine (`/home/devops/<build>`) has permission `700`, so a failed deploy never leaves `cfg.tar.gz` readable by other users. On the machine, the deploy sets permission `600` on these files and deletes the old `cfg/server_secrets.cfg` and `cfg/playstats_token.cfg`.
 
 The anti-cheat API accepts each game server by its `playstats_token`, so there is no other key to keep. To rotate a token, generate a new key for the server in the hub, change `PLAYSTATS_TOKENS` and deploy again.
 
@@ -80,7 +80,7 @@ The server that is running when this layout is deployed was started with `+serve
 ## Adding a server
 
 1. Register the server in the hub, with its name and address (`<host>:<port>`), and copy its token.
-2. Add the token to `PLAYSTATS_TOKENS` in the pipeline, separated from the others by a space.
+2. Add the token to `PLAYSTATS_TOKENS` in the pipeline, separated from the others by a space or a line break. The deploy fails while a server is active in `servers.conf` without its token.
 3. Create `cfg/<publicId>.cfg` like [`l4d2-com-br-competitive.cfg`](../../cfg/l4d2-com-br-competitive.cfg), with the new `hostname`, `sv_search_key`, `l4d2_server_id` and `server_secrets_<publicId>.cfg`.
 4. Add (or uncomment) the line of the server in `bash/servers.conf`. If the port is outside `27015:27016`, widen the range in `iptables.sh` too.
 5. Deploy. The deploy does not start servers: start the new one with `start.sh <port> <map> <publicId>` (or wait for the next boot). The servers already running are not touched.

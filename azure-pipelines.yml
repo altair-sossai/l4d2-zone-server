@@ -60,7 +60,12 @@ stages:
                     ;;
                 esac
               done
-              read -r -a tokens <<< "${PLAYSTATS_TOKENS}"
+              if [[ "${RCON_PASSWORD}" == *'"'* ]]; then
+                echo "The secret variable RCON_PASSWORD must not contain double quotes."
+                exit 1
+              fi
+              tokens=()
+              read -r -d '' -a tokens <<< "${PLAYSTATS_TOKENS}" || true
               if [ "${#tokens[@]}" -eq 0 ]; then
                 echo "The secret variable PLAYSTATS_TOKENS has no token."
                 exit 1
@@ -84,12 +89,24 @@ stages:
                 } > "${file}"
                 echo "Secrets written for ${public_id}"
               done
+              active_ids=$(awk '{ sub(/\r$/, ""); sub(/#.*/, "") } NF { print $2 }' "$(Build.Repository.LocalPath)/bash/servers.conf")
+              missing=""
+              for public_id in ${active_ids}; do
+                if [ ! -f "$(Build.Repository.LocalPath)/cfg/server_secrets_${public_id}.cfg" ]; then
+                  missing="${missing} ${public_id}"
+                fi
+              done
+              if [ -n "${missing}" ]; then
+                echo "PLAYSTATS_TOKENS has no token for the servers of bash/servers.conf:${missing}"
+                exit 1
+              fi
             displayName: "🔑 Write the server secrets"
             env:
               PLAYSTATS_TOKENS: $(PLAYSTATS_TOKENS)
               RCON_PASSWORD: $(RCON_PASSWORD)
 
           - script: |
+              umask 077
               tar -czf addons.tar.gz -C $(Build.Repository.LocalPath)/addons .
               tar -czf cfg.tar.gz -C $(Build.Repository.LocalPath)/cfg .
               tar -czf bash.tar.gz -C $(Build.Repository.LocalPath)/bash .
@@ -105,7 +122,8 @@ stages:
               readyTimeout: "20000"
               commands: |
                 rm -rf /home/devops/$(Build.BuildId)
-                mkdir -p /home/devops/$(Build.BuildId)
+                mkdir -p -m 700 /home/devops/$(Build.BuildId)
+                chmod 700 /home/devops/$(Build.BuildId)
 
           - task: CopyFilesOverSSH@0
             displayName: "📤 Upload compressed files to server"

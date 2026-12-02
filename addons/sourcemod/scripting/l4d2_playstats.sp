@@ -488,7 +488,7 @@ public Plugin myinfo =
 	name = "Player Statistics",
 	author = "Tabun, A1m`",
 	description = "Tracks statistics, even when clients disconnect. MVP, Skills, Accuracy, etc.",
-	version = "1.1.5",
+	version = "1.1.6",
 	url = "https://github.com/SirPlease/L4D2-Competitive-Rework"
 };
 
@@ -7214,6 +7214,8 @@ Action Timer_WriteStats(Handle hTimer, any iTeam)
 	return Plugin_Stop;
 }
 
+char g_sStatsDirectoryError[PLATFORM_MAX_PATH];
+
 void BuildStatsDirectory(char[] sDirectory, int iMaxLength)
 {
 	char sServerId[64];
@@ -7229,9 +7231,10 @@ void BuildStatsDirectory(char[] sDirectory, int iMaxLength)
 	char sFullPath[PLATFORM_MAX_PATH];
 	BuildPath(Path_SM, sFullPath, sizeof(sFullPath), "%s%s", DIR_OUTPUT, sServerId);
 
-	if (!DirExists(sFullPath))
+	if (!DirExists(sFullPath) && !CreateDirectory(sFullPath, 511) && !StrEqual(sFullPath, g_sStatsDirectoryError))
 	{
-		CreateDirectory(sFullPath, 511);
+		strcopy(g_sStatsDirectoryError, sizeof(g_sStatsDirectoryError), sFullPath);
+		LogError("Could not create the statistics folder '%s'", sFullPath);
 	}
 
 	FormatEx(sDirectory, iMaxLength, "%s%s/", DIR_OUTPUT, sServerId);

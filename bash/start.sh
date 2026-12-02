@@ -1,29 +1,56 @@
 #!/bin/bash
 
-# Check if the number of arguments is sufficient
 if [ "$#" -lt 3 ]; then
     echo "Usage: $0 <port> <map> <publicId>"
     exit 1
 fi
 
-# Extract the arguments
 port=$1
 map=$2
 server_id=$3
+cfg_dir="/home/steam/l4d2/left4dead2/cfg"
 
-if [ ! -f "/home/steam/l4d2/left4dead2/cfg/$server_id.cfg" ]; then
+if [[ ! "$port" =~ ^[0-9]+$ ]]; then
+    echo "Invalid port '$port': use digits only."
+    exit 1
+fi
+
+if [[ ! "$map" =~ ^[A-Za-z0-9_]+$ ]]; then
+    echo "Invalid map '$map': use letters, digits and underscores only."
+    exit 1
+fi
+
+if [[ ! "$server_id" =~ ^[a-z0-9-]+$ ]]; then
+    echo "Invalid publicId '$server_id': use lowercase letters, digits and hyphens only."
+    exit 1
+fi
+
+if [ ! -f "$cfg_dir/$server_id.cfg" ]; then
     echo "The server config 'cfg/$server_id.cfg' does not exist."
     exit 1
 fi
 
-# Check if a screen with the same name is already running
-if sudo screen -list | sudo grep -P "\d+\.$port"; then
+if [ ! -f "$cfg_dir/server_secrets_$server_id.cfg" ]; then
+    echo "The server secrets 'cfg/server_secrets_$server_id.cfg' do not exist: add the token of '$server_id' to PLAYSTATS_TOKENS and deploy."
+    exit 1
+fi
+
+if sudo screen -list | sudo grep -P "\d+\.$port\b"; then
     echo "A screen with the name '$port' is already running."
     exit 1
 fi
 
-# Command to start the server
-command="/home/steam/l4d2/srcds_run -game left4dead2 -insecure -port $port +sv_clockcorrection_msecs 20 -timeout 10 -tickrate 100 +map $map -maxplayers 32 +servercfgfile $server_id.cfg"
+command=(
+    /home/steam/l4d2/srcds_run
+    -game left4dead2
+    -insecure
+    -port "$port"
+    +sv_clockcorrection_msecs 20
+    -timeout 10
+    -tickrate 100
+    +map "$map"
+    -maxplayers 32
+    +servercfgfile "$server_id.cfg"
+)
 
-# Start the screen with the command
-sudo nice -n -20 screen -d -m -S "$port" $command
+sudo nice -n -20 screen -d -m -S "$port" "${command[@]}"

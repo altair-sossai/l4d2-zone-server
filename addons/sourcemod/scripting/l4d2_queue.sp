@@ -50,7 +50,7 @@ public Plugin myinfo =
     name = "L4D2 - Queue",
     author = "Altair Sossai",
     description = "Arranges players in a queue, showing who are the next players who should play",
-    version = "2.0.1",
+    version = "2.0.2",
     url = "https://github.com/altair-sossai/l4d2-zone-server"
 };
 
@@ -1006,7 +1006,7 @@ void BuildQueuePath(char[] path, int maxlength)
     g_cvServerId.GetString(serverId, sizeof(serverId));
     TrimString(serverId);
 
-    if (serverId[0] == '\0')
+    if (!IsValidServerId(serverId))
     {
         BuildPath(Path_SM, path, maxlength, QUEUE_FILE);
         return;
@@ -1015,9 +1015,30 @@ void BuildQueuePath(char[] path, int maxlength)
     BuildPath(Path_SM, path, maxlength, QUEUE_SERVER_FILE, serverId);
 }
 
+bool IsValidServerId(const char[] serverId)
+{
+    if (serverId[0] == '\0')
+    {
+        return false;
+    }
+
+    for (int i = 0; serverId[i] != '\0'; i++)
+    {
+        if (!IsCharAlpha(serverId[i]) && !IsCharNumeric(serverId[i]) && serverId[i] != '-' && serverId[i] != '_')
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 void LoadQueue()
 {
     g_aQueue.Clear();
+    g_aTeamA.Clear();
+    g_aTeamB.Clear();
+    g_iWinningTeam = -1;
 
     LoadQueueFromFile();
 
