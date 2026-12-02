@@ -24,12 +24,13 @@ La mayoría de estos plugins están en `optional/`, así que no se cargan autom�
 | `cfg/cfgogl/<mod>/shared_plugins.cfg`  | **Carga** cada plugin (`sm plugins load optional/<name>.smx`) |
 | `cfg/cfgogl/<mod>/shared_cvars.cfg`    | **Define ConVars** mediante `confogl_addcvar <cvar> <value>` |
 | `cfg/cfgogl/<mod>/shared_settings.cfg` | También define ConVars mediante `confogl_addcvar` (se usa para `l4d2_spec_lister_hint`) |
-| `cfg/server.cfg`                       | Valores de todo el servidor que deben existir antes de cargar cualquier config de partida (`l4d2_web_url`, `playstats_url`, `playstats_public_url`, y los del anti-cheat `anti_cheat_endpoint`, `anti_cheat_server_id` y `anti_cheat_download_url`) |
-| `cfg/server_secrets.cfg`               | **Fuera del repositorio.** Lo escribe el pipeline en cada deploy a partir de las variables secretas `RCON_PASSWORD`, `PLAYSTATS_TOKEN` y `ANTI_CHEAT_ACCESS_TOKEN` (`rcon_password`, `playstats_token`, `l4d2_web_secret` y `anti_cheat_access_token`), con permiso `600`; se ejecuta al inicio de `server.cfg` |
+| `cfg/<publicId>.cfg`                   | Config de un servidor de juego (`+servercfgfile` de su `start.sh`): ejecuta `server.cfg`, luego define `hostname`, `sv_search_key` y `l4d2_server_id` y ejecuta `server_secrets_<publicId>.cfg`. `<publicId>` es el ID del servidor en L4D2 PlayStats Hub, por ejemplo [`l4d2-com-br-competitive.cfg`](../../cfg/l4d2-com-br-competitive.cfg) |
+| `cfg/server.cfg`                       | Valores comunes a todos los servidores de juego que deben existir antes de cargar cualquier config de partida (`l4d2_web_url`, `playstats_url`, `playstats_public_url`, y los del anti-cheat `anti_cheat_endpoint` y `anti_cheat_download_url`) |
+| `cfg/server_secrets_<publicId>.cfg`    | **Fuera del repositorio.** Lo escribe el pipeline en cada deploy, uno por token de la variable secreta `PLAYSTATS_TOKENS`, con `rcon_password` (de `RCON_PASSWORD`) y `playstats_token`, con permiso `600`; se ejecuta al final de `cfg/<publicId>.cfg` |
 
 `<mod>` es la carpeta de config activa, principalmente [`zonemod`](../../cfg/cfgogl/zonemod/) y [`neomod`](../../cfg/cfgogl/neomod/).
 
-> **Las ConVars marcadas como `PROTECTED`** se crean con `FCVAR_PROTECTED`, así que su valor nunca se muestra a los clientes. Los secretos reales nunca van en los archivos de cfg versionados: el token de PlayStats lo escribe el pipeline de deploy en `cfg/playstats_token.cfg`, y los demás secretos van en `cfg/server_secrets.cfg`, para que nunca se filtren en el repositorio público; las demás ConVars protegidas (URLs) se definen en los archivos cfg versionados.
+> **Las ConVars marcadas como `PROTECTED`** se crean con `FCVAR_PROTECTED`, así que su valor nunca se muestra a los clientes. Los secretos reales nunca van en los archivos de cfg versionados: el pipeline de deploy los escribe en `cfg/server_secrets_<publicId>.cfg`, para que nunca se filtren en el repositorio público; las demás ConVars protegidas (URLs) se definen en los archivos cfg versionados.
 
 Los mensajes de chat que ven los jugadores están en [`addons/sourcemod/translations/`](../../addons/sourcemod/translations/) (`<name>.phrases.txt`) y se pueden traducir/editar ahí.
 
@@ -74,9 +75,9 @@ Los mensajes de chat que ven los jugadores están en [`addons/sourcemod/translat
 
 ## l4d2_queue
 
-**Fuente:** [`scripting/l4d2_queue.sp`](../../addons/sourcemod/scripting/l4d2_queue.sp) · **Versión:** 2.0.0
+**Fuente:** [`scripting/l4d2_queue.sp`](../../addons/sourcemod/scripting/l4d2_queue.sp) · **Versión:** 2.0.1
 
-**Qué hace** — Mantiene una cola ordenada de todos los jugadores humanos del servidor, en el orden en que se conectaron, y la usa para decidir quién juega después. La cola se guarda en `addons/sourcemod/data/l4d2_queue.txt`, así que sobrevive a los cambios de mapa y a las recargas del plugin. Comportamiento que ven los jugadores:
+**Qué hace** — Mantiene una cola ordenada de todos los jugadores humanos del servidor, en el orden en que se conectaron, y la usa para decidir quién juega después. La cola se guarda en `addons/sourcemod/data/l4d2_queue_<id>.txt` (`<id>` es el valor de `l4d2_server_id`; `l4d2_queue.txt` cuando está vacío), así que sobrevive a los cambios de mapa y a las recargas del plugin, y cada servidor de juego de la máquina tiene su propia cola. El archivo se lee después de que corren las configs y se vuelve a leer cuando `l4d2_server_id` cambia de valor (el modo de partida carga el plugin antes de que el cfg del servidor lo defina). Comportamiento que ven los jugadores:
 
 - Cuando empieza un juego nuevo después de uno terminado, la cola se reordena: el equipo ganador pasa al frente y el equipo perdedor pasa al final, detrás de todos los que estaban esperando. Durante unos 60 segundos después de que empieza la ronda, los equipos se organizan automáticamente para que los primeros jugadores de la cola (saltando a quien tenga un lerp inválido) sean los que juegan. Usar `!slot` mientras tanto muestra *"The teams are being arranged automatically, please wait a moment."*
 - `!fila` / `!queue` muestra la lista de espera en orden (`Queue:` seguido de `1º`, `2º`…). Los jugadores de los equipos iniciales quedan fuera, los jugadores que están en un equipo aparecen resaltados, y no se muestra nada mientras no haya más jugadores que lugares.
@@ -100,6 +101,7 @@ Los mensajes de chat que ven los jugadores están en [`addons/sourcemod/translat
 | `l4d2_queue_disconnect_timeout` | `300` | Segundos que un jugador desconectado permanece en la cola antes de ser eliminado |
 | `l4d2_queue_endmap_delay` | `8.0` | Segundos después del final de la 2.ª ronda del mapa antes de mostrar la cola (espera primero el MVP/estadísticas) |
 | `l4d2_queue_max_claims` | `2` | Cuántas veces un jugador puede tomar el lugar del mismo jugador antes de que el juego empiece |
+| `l4d2_server_id` | `""` | ID del servidor de juego en L4D2 PlayStats Hub, definido en `cfg/<publicId>.cfg`; da nombre al archivo de la cola |
 
 **Comandos**
 
@@ -427,13 +429,13 @@ Un jugador no puede pedir: como espectador, en el ready-up, con la ronda termina
 
 # Plugins de estadísticas (l4d2-playstats-hub)
 
-`l4d2_playstats_sync`, `l4d2_gameinfo_sync`, `l4d2_ranking`, `l4d2_show_patent_icon` y `l4d2_weapon_skins`, con sus traducciones y `configs/weapon_skins.cfg`, no están en este repositorio. Se mantienen en [l4d2-playstats-hub](https://github.com/altair-sossai/l4d2-playstats-hub), junto con el sitio con el que hablan, l4d2.com.br. `l4d2_playstats`, el plugin de Competitive Rework que escribe los archivos de estadísticas, sigue aquí.
+`l4d2_playstats_sync`, `l4d2_gameinfo_sync`, `l4d2_ranking`, `l4d2_show_patent_icon` y `l4d2_weapon_skins`, con sus traducciones y `configs/weapon_skins.cfg`, no están en este repositorio. Se mantienen en [l4d2-playstats-hub](https://github.com/altair-sossai/l4d2-playstats-hub), junto con el sitio con el que hablan, l4d2.com.br. `l4d2_playstats`, el plugin de Competitive Rework que escribe los archivos de estadísticas, sigue aquí. Desde la versión 1.1.5 los escribe en `addons/sourcemod/logs/<id>/` cuando `l4d2_server_id` tiene valor (creando la carpeta), y en `logs/` cuando está vacío, para que los archivos de cada servidor de juego de la máquina queden separados; `l4d2_playstats_sync` lee la misma carpeta.
 
 - **Deploy** — en cada deploy, el pipeline de este repositorio ([`azure-pipelines.yml`](../../azure-pipelines.yml)) descarga `l4d2-playstats-hub-plugins.zip` de la [última release del hub](https://github.com/altair-sossai/l4d2-playstats-hub/releases/latest) y copia su carpeta `addons` sobre el servidor. `l4d2_gameinfo_sync` y `l4d2_weapon_skins` van a `plugins/` (carga automática); los otros tres van a `plugins/optional/`.
 - **Carga** — `cfg/cfgogl/<mod>/shared_plugins.cfg` los carga, como antes.
 - **Ajustes que quedan aquí** — las ConVars de cada modo en `shared_cvars.cfg` (`ranking_show_motd_panel`, `patent_icon_*`, `gameinfo_*`, `weapon_skins_*`).
 - **Dirección del sitio** — `cfg/server.cfg` define `playstats_url "http://124.198.128.43:5000"` (HTTP simple, para que el navegador del juego también la abra), `playstats_public_url "https://l4d2.com.br"` (la dirección que los jugadores leen en el chat) y `l4d2_web_url` (la lee el plugin del anti-cheat).
-- **Secretos** — fuera del repositorio. El pipeline escribe `cfg/server_secrets.cfg` a partir de variables secretas, y `server.cfg` lo ejecuta. Para rotar uno, cambia la variable del pipeline y haz el deploy de nuevo; para el token del anti-cheat, cambia también la clave de `l4d2-zone-server` en la API del anti-cheat.
+- **Secretos** — fuera del repositorio. El pipeline escribe un `cfg/server_secrets_<publicId>.cfg` por token de `PLAYSTATS_TOKENS`, y `cfg/<publicId>.cfg` lo ejecuta. La API del anti-cheat también acepta el servidor de juego por su `playstats_token`, así que no hay una clave propia del anti-cheat. Para rotar un token, genera una clave nueva para el servidor en el hub, cambia `PLAYSTATS_TOKENS` y haz el deploy de nuevo. Consulta [Varios servidores de juego](../maintenance/game-servers.es.md).
 - **Eliminados** — las ConVars antiguas `playstats_access_token` y `ranking_url`, y `playstats_url` apuntando a la API antigua de PlayStats.
 
 Qué hace cada plugin, sus ConVars y comandos: [Conectar un servidor de juego](https://github.com/altair-sossai/l4d2-playstats-hub/blob/main/docs/game-server.es.md) y la [carpeta de plugins](https://github.com/altair-sossai/l4d2-playstats-hub/blob/main/plugins/README.es.md) del hub. Para jugadores y admins: [tienda de skins](https://github.com/altair-sossai/l4d2-playstats-hub/blob/main/docs/manual/skin-shop.es.md), [servidor en vivo](https://github.com/altair-sossai/l4d2-playstats-hub/blob/main/docs/manual/live-server.es.md), [rangos](https://github.com/altair-sossai/l4d2-playstats-hub/blob/main/docs/manual/patents.es.md) y [páginas dentro del juego](https://github.com/altair-sossai/l4d2-playstats-hub/blob/main/docs/manual/in-game-pages.es.md).

@@ -440,6 +440,7 @@ Handle
 	g_hCvarDetailPercent = null,
 	g_hCvarWriteStats = null,
 	g_hCvarSkipMap = null,
+	g_hCvarServerId = null,
 	g_hTriePlayers = null,										// trie for getting player index
 	g_hTrieWeapons = null,										// trie for getting weapon type (from classname)
 	g_hTrieMaps = null,											// trie for getting finale maps
@@ -487,7 +488,7 @@ public Plugin myinfo =
 	name = "Player Statistics",
 	author = "Tabun, A1m`",
 	description = "Tracks statistics, even when clients disconnect. MVP, Skills, Accuracy, etc.",
-	version = "1.1.4",
+	version = "1.1.5",
 	url = "https://github.com/SirPlease/L4D2-Competitive-Rework"
 };
 
@@ -561,6 +562,12 @@ public void OnPluginStart()
 		"0",
 		"First round is ignored (for use with confogl/matchvotes - this will be automatically unset after a new map is loaded).",
 		_, true, 0.0, false, 0.0
+	);
+
+	g_hCvarServerId = CreateConVar(
+		"l4d2_server_id",
+		"",
+		"Id of this game server in L4D2 PlayStats Hub; stats are written to logs/<id>/ when set, logs/ otherwise."
 	);
 
 	// commands:
@@ -7207,6 +7214,43 @@ Action Timer_WriteStats(Handle hTimer, any iTeam)
 	return Plugin_Stop;
 }
 
+void BuildStatsDirectory(char[] sDirectory, int iMaxLength)
+{
+	char sServerId[64];
+	GetConVarString(g_hCvarServerId, sServerId, sizeof(sServerId));
+	TrimString(sServerId);
+
+	if (!IsValidServerId(sServerId))
+	{
+		strcopy(sDirectory, iMaxLength, DIR_OUTPUT);
+		return;
+	}
+
+	char sFullPath[PLATFORM_MAX_PATH];
+	BuildPath(Path_SM, sFullPath, sizeof(sFullPath), "%s%s", DIR_OUTPUT, sServerId);
+
+	if (!DirExists(sFullPath))
+	{
+		CreateDirectory(sFullPath, 511);
+	}
+
+	FormatEx(sDirectory, iMaxLength, "%s%s/", DIR_OUTPUT, sServerId);
+}
+
+bool IsValidServerId(const char[] sServerId)
+{
+	if (sServerId[0] == '\0')
+		return false;
+
+	for (int i = 0; sServerId[i] != '\0'; i++)
+	{
+		if (!IsCharAlpha(sServerId[i]) && !IsCharNumeric(sServerId[i]) && sServerId[i] != '-' && sServerId[i] != '_')
+			return false;
+	}
+
+	return true;
+}
+
 // write round stats to a text file
 void WriteStatsToFile(int iTeam, bool bSecondHalf)
 {
@@ -7222,7 +7266,8 @@ void WriteStatsToFile(int iTeam, bool bSecondHalf)
 	char sTmpMap[64];
 
 	// filename: <dir/> <date>_<time>_<roundno>_<mapname>.txt
-	char path[128];
+	char path[PLATFORM_MAX_PATH];
+	char sDirectory[PLATFORM_MAX_PATH];
 
 	// create the file
 	if (g_bModeCampaign || !bSecondHalf || !strlen(g_sStatsFile)) {
@@ -7237,7 +7282,8 @@ void WriteStatsToFile(int iTeam, bool bSecondHalf)
 	}
 
 	// add directory to filename
-	FormatEx(path, sizeof(path), "%s%s", DIR_OUTPUT, g_sStatsFile);
+	BuildStatsDirectory(sDirectory, sizeof(sDirectory));
+	FormatEx(path, sizeof(path), "%s%s", sDirectory, g_sStatsFile);
 	BuildPath(Path_SM, path, PLATFORM_MAX_PATH, path);
 
 	// build stats content

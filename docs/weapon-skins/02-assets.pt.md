@@ -222,7 +222,7 @@ Por quê: o anti-cheat confere os arquivos de skin enviados pelo servidor com o 
 ## Reiniciando o servidor de jogo
 
 1. Confira se ninguém está jogando: envie `status` para a sessão `screen` `27015` e veja a quantidade de jogadores.
-2. Reinicie usando só os scripts do servidor: `bash/stop.sh 27015`, espere alguns segundos, `bash/start.sh 27015 c2m1_highway`.
+2. Reinicie usando só os scripts do servidor: `bash/stop.sh 27015`, espere alguns segundos, `bash/start.sh 27015 c2m1_highway l4d2-com-br-competitive`.
 3. Confira `sm plugins info l4d2_weapon_skins` (status `running`) e o log de erros do SourceMod do dia.
 
 > **Não** rode os scripts de bootstrap ou de firewall remotamente: eles podem derrubar a sessão SSH.

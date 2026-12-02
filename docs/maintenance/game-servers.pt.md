@@ -1,0 +1,92 @@
+# Vários servidores de jogo
+
+🌐 [English](game-servers.md) | **Português** | [Español](game-servers.es.md)
+
+A máquina pode rodar mais de um servidor de jogo ao mesmo tempo, cada um na sua porta. Todos usam a mesma instalação do jogo (`/home/steam/l4d2`) e a mesma pasta `addons/sourcemod`, então cada plugin, config e atualização chega a todos de uma vez.
+
+## ID do servidor
+
+Cada servidor de jogo é identificado pelo seu **`PublicId` no L4D2 PlayStats Hub**: o ID em texto do servidor no hub, que nunca muda e é o prefixo do token dele (`<publicId>:<chave>`).
+
+| Porta | PublicId | Nome |
+|-------|----------|------|
+| `27015` | `l4d2-com-br-competitive` | l4d2.com.br \| Competitive |
+| `27016` | `l4d2-com-br-competitive-2` | l4d2.com.br \| Competitive #2 |
+
+O ID chega aos plugins pela ConVar `l4d2_server_id`, definida na config de cada servidor.
+
+## O que cada servidor tem de próprio
+
+| Item | Onde |
+|------|------|
+| Config | `cfg/<publicId>.cfg`, passado ao jogo com `+servercfgfile`. Executa o `server.cfg` (comum) e depois define `hostname`, `sv_search_key`, `l4d2_server_id` e executa o `server_secrets_<publicId>.cfg` |
+| Segredos | `cfg/server_secrets_<publicId>.cfg` (`rcon_password` e `playstats_token`), gravado pelo pipeline de deploy, permissão `600` |
+| Arquivos de estatísticas | `addons/sourcemod/logs/<publicId>/`, gravados pelo `l4d2_playstats` e enviados pelo `l4d2_playstats_sync` |
+| Fila de jogadores | `addons/sourcemod/data/l4d2_queue_<publicId>.txt`, mantida pelo `l4d2_queue` |
+| Porta | a linha do servidor no [`bash/servers.conf`](../../bash/servers.conf) |
+
+Todo o resto (`cfg/server.cfg`, as configs de partida, os plugins e os bans, que ficam no hub) é comum.
+
+## `bash/servers.conf`
+
+Lista os servidores que o [`start-all.sh`](../../bash/start-all.sh) inicia e o [`stop-all.sh`](../../bash/stop-all.sh) para, um por linha, no formato `<porta> <publicId> <mapa>`. Linhas que começam com `#` e linhas vazias são ignoradas.
+
+```
+27015 l4d2-com-br-competitive c2m1_highway
+# 27016 l4d2-com-br-competitive-2 c2m1_highway
+```
+
+- O [`bootstrap.sh`](../../bash/bootstrap.sh) (executado no boot pelo crontab) aplica o firewall e executa o `start-all.sh`.
+- O [`update.sh`](../../bash/update.sh) executa o `stop-all.sh`, atualiza o jogo e executa o `bootstrap.sh`.
+- O pipeline de atualização ([`devops/l4d2-update.yml`](../../devops/l4d2-update.yml)) confere se todas as portas do `servers.conf` estão escutando depois da atualização.
+- O [`start.sh`](../../bash/start.sh) `<porta> <mapa> <publicId>` inicia um único servidor, com `+servercfgfile <publicId>.cfg`; ele se recusa a iniciar quando o `cfg/<publicId>.cfg` não existe. O [`stop.sh`](../../bash/stop.sh) `<porta>` para um único servidor.
+
+> Não execute o `bootstrap.sh` nem o `iptables.sh` manualmente por SSH: eles recriam o firewall e podem bloquear o seu acesso à máquina. Para reiniciar um servidor de jogo, use `stop.sh <porta>` e `start.sh <porta> <mapa> <publicId>`, com o servidor vazio.
+
+O firewall ([`iptables.sh`](../../bash/iptables.sh)) já libera as portas `27015:27016`. Um terceiro servidor precisaria de uma faixa maior ali, aplicada no próximo boot.
+
+## Variável secreta `PLAYSTATS_TOKENS`
+
+O pipeline de deploy ([`azure-pipelines.yml`](../../azure-pipelines.yml)) lê duas variáveis secretas:
+
+| Variável | Conteúdo |
+|----------|----------|
+| `PLAYSTATS_TOKENS` | Os tokens do hub de todos os servidores, separados por espaço: `<publicId>:<chave> <publicId>:<chave>` |
+| `RCON_PASSWORD` | A senha do RCON, a mesma para todos os servidores |
+
+Para cada token, o pipeline grava o `cfg/server_secrets_<publicId>.cfg` com `rcon_password` e `playstats_token`. Ele falha quando a lista está vazia, quando um token não começa com um ID válido (letras minúsculas, dígitos e hífens seguidos de `:`) ou quando dois tokens têm o mesmo ID. Na máquina, o deploy aplica a permissão `600` nesses arquivos e apaga os antigos `cfg/server_secrets.cfg` e `cfg/playstats_token.cfg`.
+
+A API do anti-cheat aceita cada servidor de jogo pelo `playstats_token` dele, então não existe outra chave para guardar. Para rotacionar um token, gere uma chave nova para o servidor no hub, troque o `PLAYSTATS_TOKENS` e faça o deploy de novo.
+
+## Saindo do servidor único
+
+O servidor que estiver rodando quando este formato for publicado foi iniciado com `+servercfgfile server.cfg`. Ele guarda as configurações na memória, mas toda vez que reinicia sozinho (o `linux_auto_restart` o reinicia quando o último jogador sai) volta com a mesma linha de comando e executa só o `server.cfg` novo: sem `hostname`, sem `playstats_token` e sem `rcon_password`, até ser iniciado de novo com o `start.sh` novo. Por isso, publique e reinicie na mesma janela, com o servidor vazio:
+
+1. Antes: a release do hub com o `l4d2_playstats_sync` 2.0.3 ou mais novo, e a API e o plugin 1.7.0 do anti-cheat publicados juntos.
+2. Crie a variável secreta `PLAYSTATS_TOKENS` com o token atual (`l4d2-com-br-competitive:<chave>`). Mantenha a `RCON_PASSWORD`.
+3. Publique (commit e push).
+4. Na máquina, com o servidor vazio:
+   ```bash
+   sudo /home/steam/l4d2/left4dead2/bash/stop.sh 27015
+   cd /home/steam/l4d2/left4dead2/addons/sourcemod
+   sudo mkdir -p logs/l4d2-com-br-competitive
+   sudo mv logs/20??-??-??_*.txt logs/l4d2-com-br-competitive/ 2>/dev/null
+   sudo mv data/l4d2_queue.txt data/l4d2_queue_l4d2-com-br-competitive.txt 2>/dev/null
+   sudo /home/steam/l4d2/left4dead2/bash/start.sh 27015 c2m1_highway l4d2-com-br-competitive
+   ```
+   O `mv` dos logs só pega os arquivos de estatística, não os `.log` do SourceMod. O plugin do anti-cheat move o `data/anti_cheat_vote.cfg` para o arquivo do servidor sozinho.
+5. Confira: `hostname`, `l4d2_server_id` e `playstats_token` no console, nenhum aviso de ID na página do servidor no hub, arquivos de estatística novos em `logs/l4d2-com-br-competitive/` e só `server_secrets_*.cfg` (permissão `600`) em `cfg/`. Depois apague `PLAYSTATS_TOKEN` e `ANTI_CHEAT_ACCESS_TOKEN` do pipeline.
+
+## Adicionar um servidor
+
+1. Cadastre o servidor no hub, com nome e endereço (`<host>:<porta>`), e copie o token dele.
+2. Acrescente o token ao `PLAYSTATS_TOKENS` do pipeline, separado dos outros por um espaço.
+3. Crie o `cfg/<publicId>.cfg` como o [`l4d2-com-br-competitive.cfg`](../../cfg/l4d2-com-br-competitive.cfg), com `hostname`, `sv_search_key`, `l4d2_server_id` e `server_secrets_<publicId>.cfg` novos.
+4. Acrescente (ou descomente) a linha do servidor no `bash/servers.conf`. Se a porta estiver fora de `27015:27016`, amplie a faixa no `iptables.sh` também.
+5. Faça o deploy. O deploy não inicia servidores: inicie o novo com `start.sh <porta> <mapa> <publicId>` (ou espere o próximo boot). Os servidores que já estão rodando não são tocados.
+
+## Remover um servidor
+
+1. Pare-o com `stop.sh <porta>`, com o servidor vazio.
+2. Remova (ou comente) a linha dele no `bash/servers.conf`, o token dele do `PLAYSTATS_TOKENS` e, se ele não for voltar, o `cfg/<publicId>.cfg`.
+3. Faça o deploy. O antigo `cfg/server_secrets_<publicId>.cfg` fica na máquina até ser apagado à mão.

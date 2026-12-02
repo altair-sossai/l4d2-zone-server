@@ -42,11 +42,11 @@ cada inicialização, após um atraso de 5 segundos:
 @reboot sleep 5 && /home/steam/l4d2/left4dead2/bash/bootstrap.sh
 ```
 
-O [`bootstrap.sh`](../../bash/bootstrap.sh) define o fuso horário como `America/Sao_Paulo`, aplica as regras de firewall ([`iptables.sh`](../../bash/iptables.sh)) e inicia o servidor do jogo com o [`start.sh`](../../bash/start.sh) na porta `27015` (mapa `c2m1_highway`).
+O [`bootstrap.sh`](../../bash/bootstrap.sh) define o fuso horário como `America/Sao_Paulo`, aplica as regras de firewall ([`iptables.sh`](../../bash/iptables.sh)) e inicia todos os servidores de jogo do [`servers.conf`](../../bash/servers.conf) com o [`start-all.sh`](../../bash/start-all.sh) (hoje a porta `27015`, mapa `c2m1_highway`). Veja [Vários servidores de jogo](game-servers.pt.md).
 
 > Não execute o `bootstrap.sh` nem o `iptables.sh` manualmente por SSH: eles recriam o
 > firewall e podem bloquear o seu acesso ao servidor. Para reiniciar só o jogo, use
-> [`stop.sh`](../../bash/stop.sh) `<port>` e `start.sh` `<port> <map>`.
+> [`stop.sh`](../../bash/stop.sh) `<port>` e [`start.sh`](../../bash/start.sh) `<port> <map> <publicId>`.
 
 O `iptables.sh` também registra os pacotes que cada limite descarta (no máximo 6 linhas por minuto por jogador conectado, 6 por minuto para os outros limites) em `/var/log/l4d2-firewall.log`, rotacionado toda semana e guardado por 8 semanas. Um jogador que cai por timeout aparece lá em linhas `EST-DROP` com o IP e a porta dele:
 

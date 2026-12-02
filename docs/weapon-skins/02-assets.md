@@ -222,7 +222,7 @@ Why: the anti-cheat verifies the server-sent skin files against its manifest, so
 ## Restarting the game server
 
 1. Check that nobody is playing: send `status` to the `27015` screen session and read the player count.
-2. Restart with the server scripts only: `bash/stop.sh 27015`, wait a few seconds, `bash/start.sh 27015 c2m1_highway`.
+2. Restart with the server scripts only: `bash/stop.sh 27015`, wait a few seconds, `bash/start.sh 27015 c2m1_highway l4d2-com-br-competitive`.
 3. Check `sm plugins info l4d2_weapon_skins` (status `running`) and the SourceMod error log of the day.
 
 > Do **not** run the bootstrap or firewall scripts remotely: they can lock the SSH session out.

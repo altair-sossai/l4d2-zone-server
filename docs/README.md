@@ -12,6 +12,7 @@ Every document exists in three languages and follows the same naming rule: `name
 |---|---|
 | Player commands guide | [English](players/README.md) · [Português](players/README.pt.md) · [Español](players/README.es.md) |
 | Fixing the UDP connect retry issue | [English](tutorials/connect-fix/README.md) · [Português](tutorials/connect-fix/README.pt.md) · [Español](tutorials/connect-fix/README.es.md) |
+| Server changelog — December 1, 2026 | [English](changelog/2026-12-01.md) · [Português](changelog/2026-12-01.pt.md) · [Español](changelog/2026-12-01.es.md) |
 | Server changelog — November 29, 2026 | [English](changelog/2026-11-29.md) · [Português](changelog/2026-11-29.pt.md) · [Español](changelog/2026-11-29.es.md) |
 | Server changelog — November 28, 2026 | [English](changelog/2026-11-28.md) · [Português](changelog/2026-11-28.pt.md) · [Español](changelog/2026-11-28.es.md) |
 | Server changelog — November 27, 2026 | [English](changelog/2026-11-27.md) · [Português](changelog/2026-11-27.pt.md) · [Español](changelog/2026-11-27.es.md) |
@@ -40,6 +41,7 @@ Every document exists in three languages and follows the same naming rule: `name
 |---|---|
 | Compiling the custom plugins | [English](maintenance/compile-custom-plugins.md) · [Português](maintenance/compile-custom-plugins.pt.md) · [Español](maintenance/compile-custom-plugins.es.md) |
 | Ansible server setup | [English](maintenance/ansible.md) · [Português](maintenance/ansible.pt.md) · [Español](maintenance/ansible.es.md) |
+| Running several game servers | [English](maintenance/game-servers.md) · [Português](maintenance/game-servers.pt.md) · [Español](maintenance/game-servers.es.md) |
 
 ## Layout
 

@@ -10,6 +10,7 @@
 #define MAX_QUEUE_MESSAGE_LENGTH 120
 
 #define QUEUE_FILE "data/l4d2_queue.txt"
+#define QUEUE_SERVER_FILE "data/l4d2_queue_%s.txt"
 #define QUEUE_MAX_AGE (60 * 60)
 
 #define SLOT_TAG "{orange}[%t] {default}%t", "Slot"
@@ -18,6 +19,7 @@
 ConVar g_cvDisconnectTimeout,
        g_cvEndMapDelay,
        g_cvMaxClaims,
+       g_cvServerId,
        g_cvMinLerp,
        g_cvMaxLerp;
 
@@ -35,6 +37,8 @@ bool g_bLerpMonitorIsAvailable = false,
      g_bMixInProgress = false,
      g_bRoundOver = false;
 
+char g_sQueuePath[PLATFORM_MAX_PATH];
+
 enum struct Player
 {
     char steamId[64];
@@ -46,7 +50,7 @@ public Plugin myinfo =
     name = "L4D2 - Queue",
     author = "Altair Sossai",
     description = "Arranges players in a queue, showing who are the next players who should play",
-    version = "2.0.0",
+    version = "2.0.1",
     url = "https://github.com/altair-sossai/l4d2-zone-server"
 };
 
@@ -57,12 +61,11 @@ public void OnPluginStart()
     g_cvDisconnectTimeout = CreateConVar("l4d2_queue_disconnect_timeout", "300", "How many seconds a disconnected player stays in the queue before being removed", FCVAR_NOTIFY, true, 0.0);
     g_cvEndMapDelay = CreateConVar("l4d2_queue_endmap_delay", "8.0", "How many seconds after the map's second round ends before showing the queue to everyone (waits for the MVP/stats to be shown first)", FCVAR_NOTIFY, true, 0.0);
     g_cvMaxClaims = CreateConVar("l4d2_queue_max_claims", "2", "How many times a player can claim a slot from the same player before the game goes live", FCVAR_NOTIFY, true, 0.0);
+    g_cvServerId = CreateConVar("l4d2_server_id", "", "Id of this game server in L4D2 PlayStats Hub; the queue is saved to data/l4d2_queue_<id>.txt when set");
 
     g_aQueue = new ArrayList(sizeof(Player));
     g_aTeamA = new ArrayList(ByteCountToCells(64));
     g_aTeamB = new ArrayList(ByteCountToCells(64));
-
-    LoadQueue();
 
     HookEvent("round_start", RoundStart_Event, EventHookMode_PostNoCopy);
     HookEvent("player_team", PlayerTeam_Event, EventHookMode_Post);
@@ -80,6 +83,16 @@ public void OnConfigsExecuted()
 {
     g_cvMinLerp = FindConVar("sm_min_lerp");
     g_cvMaxLerp = FindConVar("sm_max_lerp");
+
+    char path[PLATFORM_MAX_PATH];
+    BuildQueuePath(path, sizeof(path));
+
+    if (StrEqual(path, g_sQueuePath))
+        return;
+
+    strcopy(g_sQueuePath, sizeof(g_sQueuePath), path);
+
+    LoadQueue();
 }
 
 public void OnAllPluginsLoaded()
@@ -987,6 +1000,21 @@ bool IsHumanClient(int client)
     return IsValidClient(client) && !IsFakeClient(client);
 }
 
+void BuildQueuePath(char[] path, int maxlength)
+{
+    char serverId[64];
+    g_cvServerId.GetString(serverId, sizeof(serverId));
+    TrimString(serverId);
+
+    if (serverId[0] == '\0')
+    {
+        BuildPath(Path_SM, path, maxlength, QUEUE_FILE);
+        return;
+    }
+
+    BuildPath(Path_SM, path, maxlength, QUEUE_SERVER_FILE, serverId);
+}
+
 void LoadQueue()
 {
     g_aQueue.Clear();
@@ -999,13 +1027,10 @@ void LoadQueue()
 
 void LoadQueueFromFile()
 {
-    char path[PLATFORM_MAX_PATH];
-    BuildPath(Path_SM, path, sizeof(path), QUEUE_FILE);
-
-    if (!FileExists(path))
+    if (!FileExists(g_sQueuePath))
         return;
 
-    File file = OpenFile(path, "r");
+    File file = OpenFile(g_sQueuePath, "r");
     if (file == null)
         return;
 
@@ -1014,7 +1039,7 @@ void LoadQueueFromFile()
     if (!file.ReadLine(line, sizeof(line)))
     {
         delete file;
-        DeleteFile(path);
+        DeleteFile(g_sQueuePath);
         return;
     }
 
@@ -1024,7 +1049,7 @@ void LoadQueueFromFile()
     if (now - savedAt > QUEUE_MAX_AGE)
     {
         delete file;
-        DeleteFile(path);
+        DeleteFile(g_sQueuePath);
         return;
     }
 
@@ -1067,25 +1092,25 @@ void LoadQueueFromFile()
     }
 
     delete file;
-    DeleteFile(path);
+    DeleteFile(g_sQueuePath);
 }
 
 void SaveQueue()
 {
-    RemoveExpiredPlayers();
+    if (g_sQueuePath[0] == '\0')
+        return;
 
-    char path[PLATFORM_MAX_PATH];
-    BuildPath(Path_SM, path, sizeof(path), QUEUE_FILE);
+    RemoveExpiredPlayers();
 
     if (g_aQueue.Length == 0)
     {
-        if (FileExists(path))
-            DeleteFile(path);
+        if (FileExists(g_sQueuePath))
+            DeleteFile(g_sQueuePath);
 
         return;
     }
 
-    File file = OpenFile(path, "w");
+    File file = OpenFile(g_sQueuePath, "w");
     if (file == null)
         return;
 

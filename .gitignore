@@ -27,4 +27,5 @@ $RECYCLE.BIN/
 
 # Ignore secrets file
 cfg/server_secrets.cfg
+cfg/server_secrets_*.cfg
 cfg/playstats_token.cfg

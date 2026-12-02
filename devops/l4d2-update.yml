@@ -28,14 +28,27 @@ stages:
 
                 grep -E '"buildid"|"LastUpdated"' /home/steam/l4d2/steamapps/appmanifest_222860.acf
 
+                ports=$(awk '{ sub(/\r$/, ""); sub(/#.*/, "") } NF { print $1 }' servers.conf)
+
+                if [ -z "$ports" ]; then
+                  echo "No server is listed in servers.conf"
+                  exit 1
+                fi
+
                 for attempt in $(seq 1 30); do
-                  if ss -uln | grep -q ':27015 '; then
-                    echo "Server is listening on UDP 27015"
+                  missing=""
+                  for port in $ports; do
+                    if ! ss -uln | grep -q ":$port "; then
+                      missing="$missing $port"
+                    fi
+                  done
+                  if [ -z "$missing" ]; then
+                    echo "Servers are listening on UDP" $ports
                     exit 0
                   fi
                   sleep 2
                 done
 
-                echo "Server is not listening on UDP 27015 after the update"
+                echo "Servers not listening on UDP after the update:$missing"
                 sudo screen -ls
                 exit 1
