@@ -10,6 +10,7 @@
 #include <ripext>
 
 #define MAX_STR_LEN 30
+#define ADMIN_OVERRIDE "sm_mix_admin"
 
 #define COND_HAS_ALREADY_VOTED 0
 #define COND_NEED_MORE_VOTES 1
@@ -104,7 +105,7 @@ public Plugin myinfo =
     name = "L4D2 Mix Manager",
     author = "Luckylock (co-author: Altair Sossai)",
     description = "Provides ability to pick captains and teams through menus",
-    version = "5.1.1",
+    version = "5.1.2",
     url = "https://github.com/LuckyServ/"
 };
 
@@ -192,6 +193,11 @@ public void OnClientDisconnect(int client)
  * Commands (sm_mix / sm_stopmix)
  * ========================================================================== */
 
+bool IsMixAdmin(int client)
+{
+    return CheckCommandAccess(client, ADMIN_OVERRIDE, ADMFLAG_CHANGEMAP, true);
+}
+
 Action Cmd_MixStart(int client, int args)
 {
     if (TeamSize() == 1)
@@ -223,7 +229,7 @@ Action Cmd_MixStart(int client, int args)
         return Plugin_Handled;
     }
 
-    if (args >= 1 && GetAdminFlag(GetUserAdmin(client), Admin_Changemap))
+    if (args >= 1 && IsMixAdmin(client))
     {
         char survivorAuthId[MAX_STR_LEN];
         char infectedAuthId[MAX_STR_LEN];
@@ -258,7 +264,7 @@ Action Cmd_MixStart(int client, int args)
         return Plugin_Handled;
     }
 
-    if (GetClientTeam(client) == L4D2Team_Spectator && !GetAdminFlag(GetUserAdmin(client), Admin_Changemap))
+    if (GetClientTeam(client) == L4D2Team_Spectator && !IsMixAdmin(client))
     {
         CPrintToChat(client, "%t %t", "MixTag", "SpectatorCannotStart");
         return Plugin_Handled;
@@ -715,7 +721,7 @@ Action Cmd_RankingMixStart(int client, int args)
         return Plugin_Handled;
     }
 
-    if (GetClientTeam(client) == L4D2Team_Spectator && !GetAdminFlag(GetUserAdmin(client), Admin_Changemap))
+    if (GetClientTeam(client) == L4D2Team_Spectator && !IsMixAdmin(client))
     {
         CPrintToChat(client, "%t %t", "MixTag", "SpectatorCannotStart");
         return Plugin_Handled;
@@ -753,7 +759,7 @@ int GetRankingMixConditionsAfterVote(int client)
     if (!SavePlayers())
         return COND_NO_PLAYERS;
 
-    if (GetAdminFlag(GetUserAdmin(client), Admin_Changemap))
+    if (IsMixAdmin(client))
         return COND_START_MIX_ADMIN;
 
     if (hasVoted)
@@ -1159,7 +1165,7 @@ int GetMixConditionsAfterVote(int client)
     if (!SavePlayers())
         return COND_NO_PLAYERS;
 
-    if (GetAdminFlag(GetUserAdmin(client), Admin_Changemap))
+    if (IsMixAdmin(client))
         return COND_START_MIX_ADMIN;
     else if (hasVoted)
         return COND_HAS_ALREADY_VOTED;

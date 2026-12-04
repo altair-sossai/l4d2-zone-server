@@ -271,7 +271,7 @@ Examples:
 !skin test default smg        -> removes the test skin from the SMG
 ```
 
-> The players' skin commands (`!skin`, `!skin <id>`, `!skin next`, `!skin prev`, `!skin default`, `!skin status`) are in the [Player Commands Guide](../players/README.md#weapon-skins). `!skin on/off` and `!skin test` only work for admins with **root** access.
+> The players' skin commands (`!skin`, `!skin <id>`, `!skin next`, `!skin prev`, `!skin default`, `!skin status`) are in the [Player Commands Guide](../players/README.md#weapon-skins). `!skin on/off` and `!skin test` only work for admins with the **config** flag (`i`) or root.
 
 ### Skin shop (site)
 
@@ -284,7 +284,7 @@ To check skins in game that nobody has bought yet:
 1. `!cvar weapon_skins_preview_all 1`
 2. Change the map, with `!fm zonemod` or `!map <map>`. The files of every skin go on the download list when the map loads.
 3. Leave and rejoin the server to download the files. If you see ERROR, close and reopen the game.
-4. Pick up the weapon and use `!skin next` / `!skin prev` to go through all of its skins, or `!skin <id>`. For root admins, purchase, team and ready-up are ignored.
+4. Pick up the weapon and use `!skin next` / `!skin prev` to go through all of its skins, or `!skin <id>`. For admins with the config flag (`i`) or root, purchase, team and ready-up are ignored.
 5. When done: `!cvar weapon_skins_preview_all 0` and change the map. Only what was bought is downloaded again.
 
 > ⚠️ While test mode is on, **every player who joins downloads every skin** (about 300 MB). Use it with the server empty and turn it off right after.

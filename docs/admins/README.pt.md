@@ -271,7 +271,7 @@ Exemplos:
 !skin test default smg        -> tira a skin de teste da SMG
 ```
 
-> Os comandos de skin dos jogadores (`!skin`, `!skin <id>`, `!skin next`, `!skin prev`, `!skin default`, `!skin status`) estão no [Guia de Comandos para Jogadores](../players/README.pt.md#skins-de-armas). `!skin on/off` e `!skin test` só funcionam para admins com acesso **root**.
+> Os comandos de skin dos jogadores (`!skin`, `!skin <id>`, `!skin next`, `!skin prev`, `!skin default`, `!skin status`) estão no [Guia de Comandos para Jogadores](../players/README.pt.md#skins-de-armas). `!skin on/off` e `!skin test` só funcionam para admins com a flag **config** (`i`) ou root.
 
 ### Loja de skins (site)
 
@@ -284,7 +284,7 @@ Para conferir no jogo skins que ninguém comprou ainda:
 1. `!cvar weapon_skins_preview_all 1`
 2. Troque de mapa, com `!fm zonemod` ou `!map <mapa>`. Os arquivos de todas as skins entram na lista de downloads no carregamento do mapa.
 3. Saia e entre de novo no servidor, para baixar os arquivos. Se aparecer ERROR, feche e abra o jogo.
-4. Pegue a arma e use `!skin next` / `!skin prev` para passar por todas as skins dela, ou `!skin <id>`. Para admins root, compra, time e ready-up são ignorados.
+4. Pegue a arma e use `!skin next` / `!skin prev` para passar por todas as skins dela, ou `!skin <id>`. Para admins com a flag config (`i`) ou root, compra, time e ready-up são ignorados.
 5. No fim: `!cvar weapon_skins_preview_all 0` e troque de mapa. Volta a ser baixado só o que foi comprado.
 
 > ⚠️ Enquanto o modo de teste estiver ligado, **todo jogador que entrar baixa todas as skins** (cerca de 300 MB). Use com o servidor vazio e desligue logo depois.

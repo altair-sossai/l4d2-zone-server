@@ -340,7 +340,7 @@ The players of this server are kept in the hub; the file only has an example.
 
 ## l4d2_campaign_vote
 
-**Source:** [`scripting/l4d2_campaign_vote.sp`](../../addons/sourcemod/scripting/l4d2_campaign_vote.sp) · **Version:** 1.0.0
+**Source:** [`scripting/l4d2_campaign_vote.sp`](../../addons/sourcemod/scripting/l4d2_campaign_vote.sp) · **Version:** 1.0.1
 
 **What it does** — Lets any player browse every installed campaign — official and custom — and start a map change vote from a menu, without needing admin rights. Typing `!votecampaign` (or `!votecamp`) opens a menu titled *"Choose a campaign to start a map change vote:"* listing all campaigns alphabetically. The list is built by reading the `missions/*.txt` files from inside the mounted VPK addons (via the Valve filesystem), so it always reflects what is actually installed. The 14 official campaigns show their English names (Dead Center, Dark Carnival, …); custom campaigns show the display title from their own VPK. Selecting an entry runs `callvote changemission <Name>` as if the player had typed it, starting the standard change-mission vote. If the campaign list can't be read, the player is told *"Could not read the campaign list."*
 
@@ -353,8 +353,8 @@ The players of this server are kept in the hub; the file only has an example.
 | Command | Access | Description |
 |---------|--------|-------------|
 | `sm_votecampaign` / `sm_votecamp` | all | Open the campaign menu and start a map change vote for the chosen campaign |
-| `sm_listcampaigns` | `ADMFLAG_GENERIC` | Print the raw name and DisplayTitle of every campaign found in the missions folder to console |
-| `sm_refreshcampaigns` | `ADMFLAG_GENERIC` | Reload `campaign_vote.cfg` and clear the cached campaign list so it's read again on the next menu open |
+| `sm_listcampaigns` | `ADMFLAG_CHANGEMAP` | Print the raw name and DisplayTitle of every campaign found in the missions folder to console |
+| `sm_refreshcampaigns` | `ADMFLAG_CHANGEMAP` | Reload `campaign_vote.cfg` and clear the cached campaign list so it's read again on the next menu open |
 
 **How to configure** — Optionally edit [`configs/campaign_vote.cfg`](../../addons/sourcemod/configs/campaign_vote.cfg) (KeyValues format) to hide campaigns from the menu (`IgnoredCampaigns`) or override a campaign's display title (`CustomTitles`); `<name>` must match the mission's raw `Name` exactly (see `sm_listcampaigns`). The file is read again on every config execution. Player-facing UI text (menu title and messages) is defined in [`addons/sourcemod/translations/l4d2_campaign_vote.phrases.txt`](../../addons/sourcemod/translations/l4d2_campaign_vote.phrases.txt) (English, Portuguese and Spanish). The `changemission` vote itself must be enabled in the server's vote settings for the vote to actually start.
 
@@ -386,7 +386,7 @@ The suggested commands (`cl_interp 0; cl_interp_ratio 0; rate 100000; cl_cmdrate
 
 ## l4d2_fix
 
-**Source:** [`scripting/l4d2_fix.sp`](../../addons/sourcemod/scripting/l4d2_fix.sp) · **Version:** 1.0.3
+**Source:** [`scripting/l4d2_fix.sp`](../../addons/sourcemod/scripting/l4d2_fix.sp) · **Version:** 1.0.4
 
 **What it does** — `!fix` opens a menu for the players themselves to fix, during the game, problems that only an admin could fix before: a survivor's health, a pills, a downed survivor or the Tank's health. The menu has four options:
 
@@ -400,7 +400,7 @@ The suggested commands (`cl_interp 0; cl_interp_ratio 0; rate 100000; cl_cmdrate
 The first three options are for survivors only (bots included). When nobody fits an option, it is shown disabled with *"(unavailable now)"*. After the choice, a confirmation menu shows the request (*"!fix: give pills to Feeh?"*).
 
 - **Players** start a Yes/No game vote (F1/F2) that **only the other team sees and votes on**: the infected vote on requests for survivors, and the survivors vote on the Tank health request. A requester who is on the voting team votes Yes automatically. The vote passes with more Yes than No among that team's votes; with no votes it does not pass. Before applying it, the plugin checks again that the request still makes sense (the round is still live and not paused, and the player is still alive, down, without pills and so on). If it does not, it says the situation changed and applies nothing.
-- **Admins** (override `sm_fix_admin`, kick flag by default) apply it right away, with no vote, from any team (spectators included) and at any time, ready-up included.
+- **Admins** (override `sm_fix_admin`, slay flag by default) apply it right away, with no vote, from any team (spectators included) and at any time, ready-up included.
 
 The chat tells everyone, in each player's language, when a request starts, passes, is refused or is applied by an admin, and every action goes to the SourceMod log (`LogAction`). The vote title on screen uses the server language.
 
@@ -448,7 +448,7 @@ What each plugin does, its ConVars and commands: [Connecting a game server](http
 
 > **Not original work.** This plugin was created by **Luckylock (LuckyServ)** — original repository: <https://github.com/LuckyServ/>. The copy in this repo has been **modified with fixes and adjustments for this server** (integration with the queue, translated/localized messages, and behavior tweaks). All credit for the original plugin goes to its author.
 
-**Source (this server's version):** [`scripting/l4d2_mix.sp`](../../addons/sourcemod/scripting/l4d2_mix.sp) · **Version:** 5.1.1
+**Source (this server's version):** [`scripting/l4d2_mix.sp`](../../addons/sourcemod/scripting/l4d2_mix.sp) · **Version:** 5.1.2
 
 **What it does** — Runs a "mix": players vote to start, everyone is moved to spectators, captains are chosen by vote, and the captains pick their teams through in-game menus. Messages players see (prefixed with *"Mix Manager:"*):
 

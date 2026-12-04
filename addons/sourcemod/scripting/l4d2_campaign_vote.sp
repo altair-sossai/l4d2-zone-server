@@ -41,7 +41,7 @@ public Plugin myinfo =
     name        = "L4D2 Campaign Vote",
     author      = "Altair Sossai",
     description = "Lets any player pick a campaign from a menu and start a changemission vote",
-    version     = "1.0.0",
+    version     = "1.0.1",
     url         = "https://github.com/altair-sossai/l4d2-zone-server"
 };
 
@@ -55,8 +55,8 @@ public void OnPluginStart()
     RegConsoleCmd("sm_votecampaign", VoteCampaignCmd, "Opens the campaign menu to start a map change vote");
     RegConsoleCmd("sm_votecamp", VoteCampaignCmd, "Opens the campaign menu to start a map change vote");
 
-    RegAdminCmd("sm_listcampaigns", ListCampaignsCmd, ADMFLAG_GENERIC, "Lists in console the raw name and DisplayTitle of every campaign found in the missions folder");
-    RegAdminCmd("sm_refreshcampaigns", RefreshCampaignsCmd, ADMFLAG_GENERIC, "Clears the cached campaign list and forces it to be read again");
+    RegAdminCmd("sm_listcampaigns", ListCampaignsCmd, ADMFLAG_CHANGEMAP, "Lists in console the raw name and DisplayTitle of every campaign found in the missions folder");
+    RegAdminCmd("sm_refreshcampaigns", RefreshCampaignsCmd, ADMFLAG_CHANGEMAP, "Clears the cached campaign list and forces it to be read again");
 }
 
 public void OnConfigsExecuted()

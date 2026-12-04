@@ -79,7 +79,7 @@ public Plugin myinfo =
     name        = "L4D2 Fix",
     author      = "Altair Sossai",
     description = "Lets players fix a survivor's health, give pills, revive a survivor or restore the Tank's health through a vote of the other team; admins apply it right away",
-    version     = "1.0.3",
+    version     = "1.0.4",
     url         = "https://github.com/altair-sossai/l4d2-zone-server"
 };
 
@@ -201,7 +201,7 @@ public Action FixCmd(int client, int args)
 
 bool IsFixAdmin(int client)
 {
-    return CheckCommandAccess(client, ADMIN_OVERRIDE, ADMFLAG_KICK, true);
+    return CheckCommandAccess(client, ADMIN_OVERRIDE, ADMFLAG_SLAY, true);
 }
 
 bool IsReadyUp()

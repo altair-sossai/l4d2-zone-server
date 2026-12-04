@@ -340,7 +340,7 @@ Os jogadores deste servidor ficam no hub; o arquivo tem só um exemplo.
 
 ## l4d2_campaign_vote
 
-**Fonte:** [`scripting/l4d2_campaign_vote.sp`](../../addons/sourcemod/scripting/l4d2_campaign_vote.sp) · **Versão:** 1.0.0
+**Fonte:** [`scripting/l4d2_campaign_vote.sp`](../../addons/sourcemod/scripting/l4d2_campaign_vote.sp) · **Versão:** 1.0.1
 
 **O que faz** — Permite que qualquer jogador navegue por todas as campanhas instaladas — oficiais e customizadas — e inicie uma votação de troca de mapa por um menu, sem precisar de permissão de admin. Digitar `!votecampaign` (ou `!votecamp`) abre um menu com o título *"Choose a campaign to start a map change vote:"* listando todas as campanhas em ordem alfabética. A lista é montada lendo os arquivos `missions/*.txt` de dentro dos addons VPK montados (pelo sistema de arquivos da Valve), então sempre reflete o que está realmente instalado. As 14 campanhas oficiais aparecem com o nome em inglês (Dead Center, Dark Carnival, …); campanhas customizadas aparecem com o título do próprio VPK. Selecionar um item executa `callvote changemission <Name>` como se o jogador tivesse digitado, iniciando a votação padrão de troca de campanha. Se a lista de campanhas não puder ser lida, o jogador recebe *"Could not read the campaign list."*
 
@@ -353,8 +353,8 @@ Os jogadores deste servidor ficam no hub; o arquivo tem só um exemplo.
 | Comando | Acesso | Descrição |
 |---------|--------|-------------|
 | `sm_votecampaign` / `sm_votecamp` | todos | Abre o menu de campanhas e inicia uma votação de troca de mapa para a campanha escolhida |
-| `sm_listcampaigns` | `ADMFLAG_GENERIC` | Mostra no console o nome bruto e o DisplayTitle de cada campanha encontrada na pasta missions |
-| `sm_refreshcampaigns` | `ADMFLAG_GENERIC` | Recarrega o `campaign_vote.cfg` e limpa a lista de campanhas em cache para que ela seja lida de novo na próxima abertura do menu |
+| `sm_listcampaigns` | `ADMFLAG_CHANGEMAP` | Mostra no console o nome bruto e o DisplayTitle de cada campanha encontrada na pasta missions |
+| `sm_refreshcampaigns` | `ADMFLAG_CHANGEMAP` | Recarrega o `campaign_vote.cfg` e limpa a lista de campanhas em cache para que ela seja lida de novo na próxima abertura do menu |
 
 **Como configurar** — Opcionalmente edite o [`configs/campaign_vote.cfg`](../../addons/sourcemod/configs/campaign_vote.cfg) (formato KeyValues) para esconder campanhas do menu (`IgnoredCampaigns`) ou trocar o título exibido de uma campanha (`CustomTitles`); `<name>` precisa ser exatamente o `Name` bruto da missão (veja `sm_listcampaigns`). O arquivo é lido de novo a cada execução de config. Os textos mostrados aos jogadores (título do menu e mensagens) ficam em [`addons/sourcemod/translations/l4d2_campaign_vote.phrases.txt`](../../addons/sourcemod/translations/l4d2_campaign_vote.phrases.txt) (inglês, português e espanhol). A votação `changemission` precisa estar habilitada nas configurações de votação do servidor para a votação realmente começar.
 
@@ -386,7 +386,7 @@ Os comandos sugeridos (`cl_interp 0; cl_interp_ratio 0; rate 100000; cl_cmdrate 
 
 ## l4d2_fix
 
-**Fonte:** [`scripting/l4d2_fix.sp`](../../addons/sourcemod/scripting/l4d2_fix.sp) · **Versão:** 1.0.3
+**Fonte:** [`scripting/l4d2_fix.sp`](../../addons/sourcemod/scripting/l4d2_fix.sp) · **Versão:** 1.0.4
 
 **O que faz** — `!fix` abre um menu para os próprios jogadores resolverem, durante o jogo, problemas que antes só um admin resolvia: a vida de um sobrevivente, uma pills, um sobrevivente caído ou a vida do Tank. O menu tem quatro opções:
 
@@ -400,7 +400,7 @@ Os comandos sugeridos (`cl_interp 0; cl_interp_ratio 0; rate 100000; cl_cmdrate 
 As três primeiras opções valem só para sobreviventes (bots incluídos). Quando não há ninguém para uma opção, ela aparece desativada com *"(indisponível agora)"*. Depois de escolher, um menu de confirmação mostra o pedido (*"!fix: dar pills para Feeh?"*).
 
 - **Jogadores** começam uma votação de Sim/Não do jogo (F1/F2) que **só o time adversário vê e vota**: os infectados votam os pedidos para sobreviventes, e os sobreviventes votam o pedido de vida do Tank. Quem pede e está no time que vota já entra com Sim. A votação passa com mais Sim do que Não entre os votos desse time; sem votos, não passa. Antes de aplicar, o plugin confere de novo se o pedido ainda faz sentido (o round continua valendo, sem pausa, e o jogador continua vivo, caído, sem pills etc.). Se não fizer, avisa que a situação mudou e não aplica.
-- **Admins** (override `sm_fix_admin`, padrão flag kick) aplicam na hora, sem votação, de qualquer time (inclusive espectador) e a qualquer momento, inclusive no ready-up.
+- **Admins** (override `sm_fix_admin`, padrão flag slay) aplicam na hora, sem votação, de qualquer time (inclusive espectador) e a qualquer momento, inclusive no ready-up.
 
 O chat avisa todo mundo, no idioma de cada um, quando um pedido começa, passa, é recusado ou é aplicado por um admin, e cada ação fica no log do SourceMod (`LogAction`). O título da votação na tela usa o idioma do servidor.
 
@@ -448,7 +448,7 @@ O que cada plugin faz, as ConVars e os comandos: [Conectando um servidor de jogo
 
 > **Não é obra original.** Este plugin foi criado por **Luckylock (LuckyServ)** — repositório original: <https://github.com/LuckyServ/>. A cópia neste repositório foi **modificada com correções e ajustes para este servidor** (integração com a fila, mensagens traduzidas/localizadas e ajustes de comportamento). Todo o crédito pelo plugin original é do seu autor.
 
-**Fonte (versão deste servidor):** [`scripting/l4d2_mix.sp`](../../addons/sourcemod/scripting/l4d2_mix.sp) · **Versão:** 5.1.1
+**Fonte (versão deste servidor):** [`scripting/l4d2_mix.sp`](../../addons/sourcemod/scripting/l4d2_mix.sp) · **Versão:** 5.1.2
 
 **O que faz** — Conduz um "mix": os jogadores votam para começar, todos são movidos para espectador, os capitães são escolhidos por votação e os capitães escolhem seus times por menus no jogo. Mensagens que os jogadores veem (com o prefixo *"Mix Manager:"*):
 

@@ -340,7 +340,7 @@ Los jugadores de este servidor están en el hub; el archivo solo tiene un ejempl
 
 ## l4d2_campaign_vote
 
-**Fuente:** [`scripting/l4d2_campaign_vote.sp`](../../addons/sourcemod/scripting/l4d2_campaign_vote.sp) · **Versión:** 1.0.0
+**Fuente:** [`scripting/l4d2_campaign_vote.sp`](../../addons/sourcemod/scripting/l4d2_campaign_vote.sp) · **Versión:** 1.0.1
 
 **Qué hace** — Permite que cualquier jugador explore todas las campañas instaladas — oficiales y personalizadas — e inicie una votación de cambio de mapa desde un menú, sin necesitar permisos de admin. Escribir `!votecampaign` (o `!votecamp`) abre un menú con el título *"Choose a campaign to start a map change vote:"* que lista todas las campañas en orden alfabético. La lista se arma leyendo los archivos `missions/*.txt` desde dentro de los addons VPK montados (mediante el sistema de archivos de Valve), así que siempre refleja lo que está realmente instalado. Las 14 campañas oficiales aparecen con su nombre en inglés (Dead Center, Dark Carnival, …); las campañas personalizadas aparecen con el título de su propio VPK. Seleccionar una entrada ejecuta `callvote changemission <Name>` como si el jugador lo hubiera escrito, iniciando la votación estándar de cambio de campaña. Si no se puede leer la lista de campañas, el jugador recibe *"Could not read the campaign list."*
 
@@ -353,8 +353,8 @@ Los jugadores de este servidor están en el hub; el archivo solo tiene un ejempl
 | Comando | Acceso | Descripción |
 |---------|--------|-------------|
 | `sm_votecampaign` / `sm_votecamp` | todos | Abre el menú de campañas e inicia una votación de cambio de mapa para la campaña elegida |
-| `sm_listcampaigns` | `ADMFLAG_GENERIC` | Muestra en la consola el nombre en bruto y el DisplayTitle de cada campaña encontrada en la carpeta missions |
-| `sm_refreshcampaigns` | `ADMFLAG_GENERIC` | Recarga `campaign_vote.cfg` y limpia la lista de campañas en caché para que se vuelva a leer la próxima vez que se abra el menú |
+| `sm_listcampaigns` | `ADMFLAG_CHANGEMAP` | Muestra en la consola el nombre en bruto y el DisplayTitle de cada campaña encontrada en la carpeta missions |
+| `sm_refreshcampaigns` | `ADMFLAG_CHANGEMAP` | Recarga `campaign_vote.cfg` y limpia la lista de campañas en caché para que se vuelva a leer la próxima vez que se abra el menú |
 
 **Cómo configurar** — Opcionalmente, edita [`configs/campaign_vote.cfg`](../../addons/sourcemod/configs/campaign_vote.cfg) (formato KeyValues) para ocultar campañas del menú (`IgnoredCampaigns`) o cambiar el título que se muestra de una campaña (`CustomTitles`); `<name>` debe coincidir exactamente con el `Name` en bruto de la misión (consulta `sm_listcampaigns`). El archivo se vuelve a leer en cada ejecución de config. Los textos que ven los jugadores (título del menú y mensajes) están en [`addons/sourcemod/translations/l4d2_campaign_vote.phrases.txt`](../../addons/sourcemod/translations/l4d2_campaign_vote.phrases.txt) (inglés, portugués y español). La votación `changemission` debe estar habilitada en la configuración de votaciones del servidor para que la votación realmente empiece.
 
@@ -386,7 +386,7 @@ Los comandos sugeridos (`cl_interp 0; cl_interp_ratio 0; rate 100000; cl_cmdrate
 
 ## l4d2_fix
 
-**Fuente:** [`scripting/l4d2_fix.sp`](../../addons/sourcemod/scripting/l4d2_fix.sp) · **Versión:** 1.0.3
+**Fuente:** [`scripting/l4d2_fix.sp`](../../addons/sourcemod/scripting/l4d2_fix.sp) · **Versión:** 1.0.4
 
 **Qué hace** — `!fix` abre un menú para que los propios jugadores resuelvan, durante el juego, problemas que antes solo un admin resolvía: la vida de un superviviente, unas pills, un superviviente caído o la vida del Tank. El menú tiene cuatro opciones:
 
@@ -400,7 +400,7 @@ Los comandos sugeridos (`cl_interp 0; cl_interp_ratio 0; rate 100000; cl_cmdrate
 Las tres primeras opciones valen solo para supervivientes (bots incluidos). Cuando no hay nadie para una opción, aparece desactivada con *"(no disponible ahora)"*. Después de elegir, un menú de confirmación muestra el pedido (*"!fix: ¿dar pills a Feeh?"*).
 
 - **Los jugadores** empiezan una votación de Sí/No del juego (F1/F2) que **solo el equipo contrario ve y vota**: los infectados votan los pedidos para supervivientes, y los supervivientes votan el pedido de vida del Tank. Quien pide y está en el equipo que vota ya entra con Sí. La votación pasa con más Sí que No entre los votos de ese equipo; sin votos, no pasa. Antes de aplicarla, el plugin comprueba de nuevo que el pedido todavía tiene sentido (la ronda sigue en juego y sin pausa, y el jugador sigue vivo, caído, sin pills, etc.). Si no, avisa que la situación cambió y no aplica nada.
-- **Los admins** (override `sm_fix_admin`, flag kick por defecto) lo aplican en el acto, sin votación, desde cualquier equipo (espectador incluido) y en cualquier momento, ready-up incluido.
+- **Los admins** (override `sm_fix_admin`, flag slay por defecto) lo aplican en el acto, sin votación, desde cualquier equipo (espectador incluido) y en cualquier momento, ready-up incluido.
 
 El chat avisa a todos, en el idioma de cada uno, cuando un pedido empieza, pasa, es rechazado o lo aplica un admin, y cada acción queda en el log de SourceMod (`LogAction`). El título de la votación en pantalla usa el idioma del servidor.
 
@@ -448,7 +448,7 @@ Qué hace cada plugin, sus ConVars y comandos: [Conectar un servidor de juego](h
 
 > **No es obra original.** Este plugin fue creado por **Luckylock (LuckyServ)** — repositorio original: <https://github.com/LuckyServ/>. La copia de este repositorio fue **modificada con correcciones y ajustes para este servidor** (integración con la cola, mensajes traducidos/localizados y ajustes de comportamiento). Todo el mérito del plugin original es de su autor.
 
-**Fuente (versión de este servidor):** [`scripting/l4d2_mix.sp`](../../addons/sourcemod/scripting/l4d2_mix.sp) · **Versión:** 5.1.1
+**Fuente (versión de este servidor):** [`scripting/l4d2_mix.sp`](../../addons/sourcemod/scripting/l4d2_mix.sp) · **Versión:** 5.1.2
 
 **Qué hace** — Organiza un "mix": los jugadores votan para empezar, todos pasan a espectador, los capitanes se eligen por votación y los capitanes eligen sus equipos mediante menús en el juego. Mensajes que ven los jugadores (con el prefijo *"Mix Manager:"*):
 
