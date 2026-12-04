@@ -484,7 +484,7 @@ O que cada plugin faz, as ConVars e os comandos: [Conectando um servidor de jogo
 | `sm_rmix` | todos | Vota para começar um mix com os times divididos pelo ranking da comunidade; um admin com `ADMFLAG_CHANGEMAP` começa na hora |
 | `sm_stopmix` | `ADMFLAG_CHANGEMAP` | Para o mix atual |
 
-**Como configurar** — Defina as ConVars no `shared_cvars.cfg`, por exemplo `confogl_addcvar l4d2_mix_start_votes 2`.
+**Como configurar** — Defina as ConVars no `shared_cvars.cfg`, por exemplo `confogl_addcvar l4d2_mix_start_votes 2`. Para mudar quem começa um mix sem votação, ajuste o override `sm_mix_admin` no `admin_overrides.cfg` (padrão flag change map).
 
 ---
 

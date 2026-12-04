@@ -484,7 +484,7 @@ What each plugin does, its ConVars and commands: [Connecting a game server](http
 | `sm_rmix` | all | Vote to start a mix with the teams split by the community ranking; an admin with `ADMFLAG_CHANGEMAP` starts it right away |
 | `sm_stopmix` | `ADMFLAG_CHANGEMAP` | Stop the current mix |
 
-**How to configure** — Set the ConVars in `shared_cvars.cfg`, e.g. `confogl_addcvar l4d2_mix_start_votes 2`.
+**How to configure** — Set the ConVars in `shared_cvars.cfg`, e.g. `confogl_addcvar l4d2_mix_start_votes 2`. To change who starts a mix without a vote, set the `sm_mix_admin` override in `admin_overrides.cfg` (change map flag by default).
 
 ---
 
