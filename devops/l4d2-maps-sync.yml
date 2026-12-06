@@ -47,3 +47,4 @@ stages:
                 cd /home/steam/l4d2/left4dead2/addons
                 chmod +x /home/steam/l4d2/left4dead2/bash/l4d2center-maps-sync.sh
                 /home/steam/l4d2/left4dead2/bash/l4d2center-maps-sync.sh
+                sudo /home/steam/l4d2/left4dead2/bash/permissions.sh

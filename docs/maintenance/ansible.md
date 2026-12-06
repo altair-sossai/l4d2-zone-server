@@ -42,7 +42,7 @@ every boot, after a 5-second delay:
 @reboot sleep 5 && /home/steam/l4d2/left4dead2/bash/bootstrap.sh
 ```
 
-[`bootstrap.sh`](../../bash/bootstrap.sh) sets the time zone to `America/Sao_Paulo`, applies the firewall rules ([`iptables.sh`](../../bash/iptables.sh)) and starts every game server listed in [`servers.conf`](../../bash/servers.conf) with [`start-all.sh`](../../bash/start-all.sh) (today port `27015`, map `c2m1_highway`). See [Running several game servers](game-servers.md).
+[`bootstrap.sh`](../../bash/bootstrap.sh) sets the time zone to `America/Sao_Paulo`, prepares the [game user](game-servers.md#game-user) with [`permissions.sh`](../../bash/permissions.sh), applies the firewall rules ([`iptables.sh`](../../bash/iptables.sh)) and starts every game server listed in [`servers.conf`](../../bash/servers.conf) with [`start-all.sh`](../../bash/start-all.sh) (today port `27015`, map `c2m1_highway`). See [Running several game servers](game-servers.md).
 
 > Do not run `bootstrap.sh` or `iptables.sh` by hand over SSH: they rebuild the
 > firewall and can lock you out of the server. To restart only the game, use

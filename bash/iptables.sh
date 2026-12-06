@@ -20,6 +20,11 @@ CMD_LIMIT=100
 #### Add a space between IP addresses. (ie. WHITELISTEd_IPS="1.2.3.4 127.0.0.1 10.0.0.1")
 WHITELISTED_IPS=""
 
+GAME_USER="l4d2"
+GAME_OUTPUT_TCP_PORTS="53,80,443,27000:27100"
+GAME_OUTPUT_UDP_PORTS="53,27000:27100"
+TRUSTED_HOSTS="124.198.128.43"
+
 #### Dropped packets are logged (rate limited) to this file, through rsyslog.
 #### Query it with: sudo grep "EST-DROP" /var/log/l4d2-firewall.log
 LOG_FILE="/var/log/l4d2-firewall.log"
@@ -161,6 +166,7 @@ sudo iptables -N A2S_LIMITS
 sudo iptables -N A2S_PLAYERS_LIMITS
 sudo iptables -N A2S_RULES_LIMITS
 sudo iptables -N STEAM_GROUP_LIMITS
+sudo iptables -N GAME_OUTPUT
 ##---------------------
 
 
@@ -190,6 +196,17 @@ sudo iptables -A A2S_RULES_LIMITS -j DROP
 sudo iptables -A STEAM_GROUP_LIMITS -m hashlimit --hashlimit-upto 1/sec --hashlimit-burst 3 --hashlimit-mode srcip,dstport --hashlimit-name STEAMGROUPFilter --hashlimit-htable-expire 5000 -j ACCEPT
 sudo iptables -A STEAM_GROUP_LIMITS -m limit --limit 6/min --limit-burst 6 -j LOG --log-prefix "$LOG_PREFIX STEAM-GROUP-DROP: "
 sudo iptables -A STEAM_GROUP_LIMITS -j DROP
+sudo iptables -A GAME_OUTPUT -o lo -j ACCEPT
+sudo iptables -A GAME_OUTPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+sudo iptables -A GAME_OUTPUT -p udp -m multiport --sports $GAMESERVERPORTS -j ACCEPT
+sudo iptables -A GAME_OUTPUT -p udp -m multiport --dports $GAME_OUTPUT_UDP_PORTS -j ACCEPT
+sudo iptables -A GAME_OUTPUT -p tcp -m multiport --dports $GAME_OUTPUT_TCP_PORTS -j ACCEPT
+for ip in $TRUSTED_HOSTS; do
+    sudo iptables -A GAME_OUTPUT -d $ip -j ACCEPT
+done
+sudo iptables -A GAME_OUTPUT -m limit --limit 6/min --limit-burst 6 -j LOG --log-prefix "$LOG_PREFIX OUT-DROP: " --log-uid
+sudo iptables -A GAME_OUTPUT -p tcp -j REJECT --reject-with tcp-reset
+sudo iptables -A GAME_OUTPUT -j REJECT
 
 #### Allow Self
 sudo iptables -A INPUT -i lo -j ACCEPT
@@ -227,5 +244,10 @@ sudo iptables -A INPUT -p icmp --icmp-type echo-request -m limit --limit 10/s -j
 ##--------------------
 sudo iptables -A INPUT -j DROP
 sudo iptables -A FORWARD -j DROP
+if id -u "$GAME_USER" > /dev/null 2>&1; then
+    sudo iptables -A OUTPUT -m owner --uid-owner "$GAME_USER" -j GAME_OUTPUT
+else
+    echo "The user '$GAME_USER' does not exist: run permissions.sh first. Its outgoing traffic is not limited."
+fi
 sudo iptables -A OUTPUT -j ACCEPT
 ##--------------------

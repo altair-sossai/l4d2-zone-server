@@ -8,7 +8,9 @@ fi
 port=$1
 map=$2
 server_id=$3
+script_dir="$(dirname "$(readlink -f "$0")")"
 cfg_dir="/home/steam/l4d2/left4dead2/cfg"
+game_user="l4d2"
 
 if [[ ! "$port" =~ ^[0-9]+$ ]]; then
     echo "Invalid port '$port': use digits only."
@@ -40,7 +42,19 @@ if sudo screen -list | sudo grep -P "\d+\.$port\b"; then
     exit 1
 fi
 
+if ! "$script_dir/permissions.sh"; then
+    echo "Could not prepare the user '$game_user' and the permissions of the game folder."
+    exit 1
+fi
+
 command=(
+    setpriv
+    --reuid="$game_user"
+    --regid="$game_user"
+    --init-groups
+    --reset-env
+    --no-new-privs
+    --
     /home/steam/l4d2/srcds_run
     -game left4dead2
     -insecure

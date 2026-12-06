@@ -36,7 +36,7 @@ Lista os servidores que o [`start-all.sh`](../../bash/start-all.sh) inicia e o [
 27016 l4d2-com-br-competitive-2 c2m1_highway
 ```
 
-- O [`bootstrap.sh`](../../bash/bootstrap.sh) (executado no boot pelo crontab) aplica o firewall e executa o `start-all.sh`.
+- O [`bootstrap.sh`](../../bash/bootstrap.sh) (executado no boot pelo crontab) executa o `permissions.sh`, aplica o firewall e executa o `start-all.sh`.
 - O [`update.sh`](../../bash/update.sh) executa o `stop-all.sh`, atualiza o jogo e executa o `start-all.sh`. Ele não executa o `bootstrap.sh`, então nunca mexe no firewall (`iptables.sh`): o pipeline de atualização o executa por SSH, e o firewall só é aplicado no boot.
 - O pipeline de atualização ([`devops/l4d2-update.yml`](../../devops/l4d2-update.yml)) confere se todas as portas do `servers.conf` estão escutando depois da atualização.
 - O [`start.sh`](../../bash/start.sh) `<porta> <mapa> <publicId>` inicia um único servidor, com `+servercfgfile <publicId>.cfg`; ele se recusa a iniciar quando a porta, o mapa ou o publicId não são válidos (dígitos; letras, dígitos e `_`; letras minúsculas, dígitos e `-`) ou quando o `cfg/<publicId>.cfg` ou o `cfg/server_secrets_<publicId>.cfg` não existe. O `start-all.sh` confere o mesmo e pula linhas com porta ou publicId repetidos. O [`stop.sh`](../../bash/stop.sh) `<porta>` para um único servidor.
@@ -44,6 +44,25 @@ Lista os servidores que o [`start-all.sh`](../../bash/start-all.sh) inicia e o [
 > Não execute o `bootstrap.sh` nem o `iptables.sh` manualmente por SSH: eles recriam o firewall e podem bloquear o seu acesso à máquina. Para reiniciar um servidor de jogo, use `stop.sh <porta>` e `start.sh <porta> <mapa> <publicId>`, com o servidor vazio.
 
 O firewall ([`iptables.sh`](../../bash/iptables.sh)) já libera as portas `27015:27016`. Um terceiro servidor precisaria de uma faixa maior ali, aplicada no próximo boot.
+
+## Usuário do jogo
+
+Os servidores de jogo não rodam como root. O [`start.sh`](../../bash/start.sh) inicia o `srcds_run` pelo `setpriv` com o usuário `l4d2`, sem capabilities, sem `sudo` e com `no_new_privs`, então uma falha no motor do jogo não consegue tomar a máquina. O `screen` e o `nice -n -20` continuam com o root, então o `stop.sh` e o pipeline de atualização funcionam como antes.
+
+O [`permissions.sh`](../../bash/permissions.sh) cria o usuário (usuário de sistema, sem login, com home `/home/l4d2`) e entrega a ele a pasta do jogo `/home/steam/l4d2`, menos:
+
+- `left4dead2/bash/`, do root e sem escrita para o jogo, porque o root executa esses scripts no boot e nos pipelines;
+- as próprias `/home/steam/l4d2` e `left4dead2/`, do root com grupo `l4d2` e permissão `1775`: o jogo pode criar arquivos nelas, mas não pode renomear nem apagar o que é do root (a pasta `bash`).
+
+O `start.sh` o executa antes de cada início, o `bootstrap.sh` antes do firewall, o deploy depois de extrair os arquivos (que chegam com o dono do pipeline) e o pipeline de sincronização de mapas depois dos mapas. Ele só muda o que ainda não está certo, então depois da primeira vez leva uma fração de segundo.
+
+O firewall limita o que o usuário `l4d2` pode abrir para a internet (chain `GAME_OUTPUT`): respostas a conexões, UDP saindo das portas do jogo, DNS, TCP `80`, `443` e `27000:27100` (Steam), UDP `27000:27100` e qualquer porta dos `TRUSTED_HOSTS` (a máquina do PlayStats e do anti-cheat). O resto é recusado e registrado como `OUT-DROP`:
+
+```bash
+sudo grep "OUT-DROP" /var/log/l4d2-firewall.log
+```
+
+Um plugin que precise de outra porta ou outro host entra em `GAME_OUTPUT_TCP_PORTS`, `GAME_OUTPUT_UDP_PORTS` ou `TRUSTED_HOSTS` no `iptables.sh`, aplicado no próximo boot. O root e os outros usuários não são limitados.
 
 ## Variável secreta `PLAYSTATS_TOKENS`
 
@@ -54,7 +73,7 @@ O pipeline de deploy ([`azure-pipelines.yml`](../../azure-pipelines.yml)) lê du
 | `PLAYSTATS_TOKENS` | Os tokens do hub de todos os servidores, separados por espaço ou quebra de linha: `<publicId>:<chave> <publicId>:<chave>` |
 | `RCON_PASSWORD` | A senha do RCON, a mesma para todos os servidores |
 
-Para cada token, o pipeline grava o `cfg/server_secrets_<publicId>.cfg` com `rcon_password` e `playstats_token`. Ele falha quando a lista está vazia, quando um token não começa com um ID válido (letras minúsculas, dígitos e hífens seguidos de `:`), quando dois tokens têm o mesmo ID, quando um servidor listado no `bash/servers.conf` não tem token ou quando o `RCON_PASSWORD` tem `"`. A pasta de upload na máquina (`/home/devops/<build>`) tem permissão `700`, então um deploy que falha nunca deixa o `cfg.tar.gz` legível por outros usuários. Na máquina, o deploy aplica a permissão `600` nesses arquivos e apaga os antigos `cfg/server_secrets.cfg` e `cfg/playstats_token.cfg`.
+Para cada token, o pipeline grava o `cfg/server_secrets_<publicId>.cfg` com `rcon_password` e `playstats_token`. Ele falha quando a lista está vazia, quando um token não começa com um ID válido (letras minúsculas, dígitos e hífens seguidos de `:`), quando dois tokens têm o mesmo ID, quando um servidor listado no `bash/servers.conf` não tem token ou quando o `RCON_PASSWORD` tem `"`. A pasta de upload na máquina (`/home/devops/<build>`) tem permissão `700`, então um deploy que falha nunca deixa o `cfg.tar.gz` legível por outros usuários. Na máquina, o deploy aplica a permissão `600` nesses arquivos, os entrega ao [usuário do jogo](#usuário-do-jogo) e apaga os antigos `cfg/server_secrets.cfg` e `cfg/playstats_token.cfg`.
 
 A API do anti-cheat aceita cada servidor de jogo pelo `playstats_token` dele, então não existe outra chave para guardar. Para rotacionar um token, gere uma chave nova para o servidor no hub, troque o `PLAYSTATS_TOKENS` e faça o deploy de novo.
 
