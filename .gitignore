@@ -29,3 +29,6 @@ $RECYCLE.BIN/
 cfg/server_secrets.cfg
 cfg/server_secrets_*.cfg
 cfg/playstats_token.cfg
+
+# Written by the deploy pipeline from the secret SECURITY_WEBHOOK_URL
+bash/security_webhook.txt

@@ -36,7 +36,7 @@ Lista los servidores que [`start-all.sh`](../../bash/start-all.sh) inicia y [`st
 27016 l4d2-com-br-competitive-2 c2m1_highway
 ```
 
-- [`bootstrap.sh`](../../bash/bootstrap.sh) (lo ejecuta el crontab al arrancar) ejecuta `permissions.sh`, aplica el firewall y ejecuta `start-all.sh`.
+- [`bootstrap.sh`](../../bash/bootstrap.sh) (lo ejecuta el crontab al arrancar) ejecuta `permissions.sh` y `audit.sh`, aplica el firewall y ejecuta `start-all.sh`.
 - [`update.sh`](../../bash/update.sh) ejecuta `stop-all.sh`, actualiza el juego y ejecuta `start-all.sh`. No ejecuta `bootstrap.sh`, así que nunca toca el firewall (`iptables.sh`): el pipeline de actualización lo ejecuta por SSH, y el firewall solo se aplica al arrancar.
 - El pipeline de actualización ([`devops/l4d2-update.yml`](../../devops/l4d2-update.yml)) comprueba que todos los puertos de `servers.conf` estén escuchando después de la actualización.
 - [`start.sh`](../../bash/start.sh) `<puerto> <mapa> <publicId>` inicia un solo servidor, con `+servercfgfile <publicId>.cfg`; se niega a iniciar cuando el puerto, el mapa o el publicId no son válidos (dígitos; letras, dígitos y `_`; letras minúsculas, dígitos y `-`) o cuando `cfg/<publicId>.cfg` o `cfg/server_secrets_<publicId>.cfg` no existe. `start-all.sh` comprueba lo mismo y omite las líneas con puerto o publicId repetidos. [`stop.sh`](../../bash/stop.sh) `<puerto>` detiene un solo servidor.
@@ -49,12 +49,22 @@ El firewall ([`iptables.sh`](../../bash/iptables.sh)) ya permite los puertos `27
 
 Los servidores de juego no se ejecutan como root. [`start.sh`](../../bash/start.sh) inicia `srcds_run` mediante `setpriv` con el usuario `l4d2`, sin capabilities, sin `sudo` y con `no_new_privs`, así que un fallo en el motor del juego no puede tomar la máquina. `screen` y `nice -n -20` siguen con root, así que `stop.sh` y el pipeline de actualización funcionan como antes.
 
-[`permissions.sh`](../../bash/permissions.sh) crea el usuario (usuario de sistema, sin login, con home `/home/l4d2`) y le entrega la carpeta del juego `/home/steam/l4d2`, salvo:
+### Carpeta del juego de solo lectura
 
-- `left4dead2/bash/`, de root y sin escritura para el juego, porque root ejecuta esos scripts al arrancar y en los pipelines;
-- las propias `/home/steam/l4d2` y `left4dead2/`, de root con grupo `l4d2` y permiso `1775`: el juego puede crear archivos en ellas, pero no puede renombrar ni borrar lo que es de root (la carpeta `bash`).
+[`permissions.sh`](../../bash/permissions.sh) crea el usuario (usuario de sistema, sin login, con home `/home/l4d2`) y deja toda la carpeta del juego `/home/steam/l4d2` con root y de solo lectura para el juego: binarios, plugins, extensiones, gamedata, configs y los scripts de `bash/`. Un código ejecutado dentro del juego no puede cambiar un plugin para seguir activo después de un reinicio ni dejar una biblioteca junto a los binarios. El juego solo escribe en:
 
-Lo ejecutan `start.sh` antes de cada inicio, `bootstrap.sh` antes del firewall, el deploy después de extraer los archivos (que llegan con el dueño del pipeline) y el pipeline de sincronización de mapas después de los mapas. Solo cambia lo que todavía no está bien, así que después de la primera vez tarda una fracción de segundo.
+| Ruta | Qué |
+|------|-----|
+| `left4dead2/logs/`, `left4dead2/addons/sourcemod/logs/` | Logs del juego y de SourceMod, y los archivos de estadísticas |
+| `left4dead2/addons/sourcemod/data/` | Cola, admins, cachés del anti-cheat y de las skins, base de datos de clientprefs |
+| `left4dead2/downloads/` | Archivos subidos por los jugadores (apagado desde `sv_allowupload 0`) |
+| `steam_appid.txt`, `left4dead2/addonlist.txt`, `left4dead2/stats.txt`, `left4dead2/modelsounds.cache` | Archivos que el juego reescribe al arrancar |
+
+Los `cfg/server_secrets_<publicId>.cfg` quedan con root, grupo `l4d2` y permiso `640`, así que el juego los lee y nadie más. `security_webhook.txt` queda con root y `600`.
+
+Lo ejecutan `start.sh` antes de cada inicio, `bootstrap.sh` al arrancar, el deploy después de extraer los archivos y el pipeline de sincronización de mapas después de los mapas. Solo cambia lo que todavía no está bien, así que tarda una fracción de segundo. Un plugin que necesite escribir en otro lugar (por ejemplo, el primer `cfg/sourcemod/<plugin>.cfg` de `AutoExecConfig`) no puede: sube ese archivo al repositorio o agrega la carpeta a `writable_dirs` en `permissions.sh`. La actualización automática de SourceMod está apagada (`DisableAutoUpdate` en `core.cfg`): el gamedata viene solo del repositorio.
+
+### Tráfico de salida
 
 El firewall limita lo que el usuario `l4d2` puede abrir hacia internet, por IPv4 e IPv6 (chain `GAME_OUTPUT` de `iptables` y de `ip6tables`): respuestas a conexiones, UDP desde los puertos del juego, DNS, TCP `80`, `443` y `27000:27100` (Steam), UDP `27000:27100` y, solo por IPv4, cualquier puerto de `TRUSTED_HOSTS` (la máquina de PlayStats y del anti-cheat). Todo lo demás se rechaza y se registra como `OUT-DROP`:
 
@@ -66,14 +76,24 @@ Un plugin que necesite otro puerto u otro host va en `GAME_OUTPUT_TCP_PORTS`, `G
 
 Los servidores de juego solo escuchan en IPv4, así que IPv6 solo acepta SSH (con el mismo límite de conexiones nuevas que IPv4), ICMPv6 (que IPv6 necesita para funcionar) y respuestas; todo lo demás se descarta.
 
+### Alerta de programas inesperados
+
+[`audit.sh`](../../bash/audit.sh) (lo ejecutan el arranque y el deploy) instala `auditd` cuando falta y registra todo programa que ejecuta el usuario `l4d2` (clave `l4d2_exec`). Cada 5 minutos [`exec-check.sh`](../../bash/exec-check.sh) (`/etc/cron.d/l4d2-exec-check`) lee los registros nuevos y los compara con lo que el juego ejecuta normalmente: `srcds_run` (`dash`), `srcds_linux`, `date`, `sleep`, `cat` y `rm`. Cualquier otro es una señal fuerte de exploit y va a `/var/log/l4d2-security.log`, al log del sistema (`l4d2-security`) y, cuando existe la variable secreta `SECURITY_WEBHOOK_URL`, a ese webhook de Discord:
+
+```bash
+sudo cat /var/log/l4d2-security.log
+sudo ausearch -k l4d2_exec -i --format text | tail
+```
+
 ## Variable secreta `PLAYSTATS_TOKENS`
 
-El pipeline de deploy ([`azure-pipelines.yml`](../../azure-pipelines.yml)) lee dos variables secretas:
+El pipeline de deploy ([`azure-pipelines.yml`](../../azure-pipelines.yml)) lee dos variables secretas y una tercera opcional:
 
 | Variable | Contenido |
 |----------|-----------|
 | `PLAYSTATS_TOKENS` | Los tokens del hub de todos los servidores, separados por espacios o saltos de línea: `<publicId>:<clave> <publicId>:<clave>` |
 | `RCON_PASSWORD` | La contraseña de RCON, la misma para todos los servidores |
+| `SECURITY_WEBHOOK_URL` | Opcional: un webhook de Discord (`https://...`) para la [alerta de programas inesperados](#alerta-de-programas-inesperados). El deploy lo escribe en `bash/security_webhook.txt` (root, `600`) y borra el archivo cuando la variable deja de existir |
 
 Para cada token, el pipeline escribe `cfg/server_secrets_<publicId>.cfg` con `rcon_password` y `playstats_token`. Falla cuando la lista está vacía, cuando un token no empieza con un ID válido (letras minúsculas, dígitos y guiones seguidos de `:`), cuando dos tokens tienen el mismo ID, cuando un servidor listado en `bash/servers.conf` no tiene token o cuando `RCON_PASSWORD` tiene `"`. La carpeta de subida en la máquina (`/home/devops/<build>`) tiene permiso `700`, así que un deploy fallido nunca deja `cfg.tar.gz` legible para otros usuarios. En la máquina, el deploy aplica el permiso `600` a esos archivos, se los entrega al [usuario del juego](#usuario-del-juego) y borra los antiguos `cfg/server_secrets.cfg` y `cfg/playstats_token.cfg`.
 

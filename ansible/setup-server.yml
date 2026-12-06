@@ -53,6 +53,7 @@
           - wget
           - tar
           - dos2unix
+          - auditd
         state: present
 
     - name: Ensure the steam folder exists
