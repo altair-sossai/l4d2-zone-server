@@ -78,11 +78,11 @@ Os servidores de jogo só escutam em IPv4, então o IPv6 só aceita SSH (com o m
 
 ### Alerta de programas inesperados
 
-O [`audit.sh`](../../bash/audit.sh) (executado no boot e pelo deploy) instala o `auditd` quando falta e registra todo programa que o usuário `l4d2` executa (chave `l4d2_exec`). A cada 5 minutos o [`exec-check.sh`](../../bash/exec-check.sh) (`/etc/cron.d/l4d2-exec-check`) lê os registros novos e os compara com o que o jogo executa normalmente: `srcds_run` (`dash`), `srcds_linux`, `date`, `sleep`, `cat` e `rm`. Qualquer outro é um sinal forte de exploit e vai para `/var/log/l4d2-security.log`, para o log do sistema (`l4d2-security`) e, quando a variável secreta `SECURITY_WEBHOOK_URL` existe, para esse webhook do Discord:
+O [`audit.sh`](../../bash/audit.sh) (executado no boot e pelo deploy) instala o `auditd` quando falta e registra todo programa que o usuário `l4d2` executa (chave `l4d2_exec`). A cada 5 minutos o [`exec-check.sh`](../../bash/exec-check.sh) (`/etc/cron.d/l4d2-exec-check`) lê os registros novos e os compara com o que o jogo executa normalmente: `srcds_run` (`dash`), `srcds_linux`, `dirname`, `id`, `date`, `sleep`, `cat` e `rm`. Qualquer outro é um sinal forte de exploit e vai para `/var/log/l4d2-security.log`, para o log do sistema (`l4d2-security`) e, quando a variável secreta `SECURITY_WEBHOOK_URL` existe, para esse webhook do Discord:
 
 ```bash
 sudo cat /var/log/l4d2-security.log
-sudo ausearch -k l4d2_exec -i --format text | tail
+sudo ausearch --input-logs -k l4d2_exec --format text | tail
 ```
 
 ## Variável secreta `PLAYSTATS_TOKENS`
