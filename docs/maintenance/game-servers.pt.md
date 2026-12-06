@@ -56,13 +56,15 @@ O [`permissions.sh`](../../bash/permissions.sh) cria o usuário (usuário de sis
 
 O `start.sh` o executa antes de cada início, o `bootstrap.sh` antes do firewall, o deploy depois de extrair os arquivos (que chegam com o dono do pipeline) e o pipeline de sincronização de mapas depois dos mapas. Ele só muda o que ainda não está certo, então depois da primeira vez leva uma fração de segundo.
 
-O firewall limita o que o usuário `l4d2` pode abrir para a internet (chain `GAME_OUTPUT`): respostas a conexões, UDP saindo das portas do jogo, DNS, TCP `80`, `443` e `27000:27100` (Steam), UDP `27000:27100` e qualquer porta dos `TRUSTED_HOSTS` (a máquina do PlayStats e do anti-cheat). O resto é recusado e registrado como `OUT-DROP`:
+O firewall limita o que o usuário `l4d2` pode abrir para a internet, por IPv4 e IPv6 (chain `GAME_OUTPUT` do `iptables` e do `ip6tables`): respostas a conexões, UDP saindo das portas do jogo, DNS, TCP `80`, `443` e `27000:27100` (Steam), UDP `27000:27100` e, só por IPv4, qualquer porta dos `TRUSTED_HOSTS` (a máquina do PlayStats e do anti-cheat). O resto é recusado e registrado como `OUT-DROP`:
 
 ```bash
 sudo grep "OUT-DROP" /var/log/l4d2-firewall.log
 ```
 
 Um plugin que precise de outra porta ou outro host entra em `GAME_OUTPUT_TCP_PORTS`, `GAME_OUTPUT_UDP_PORTS` ou `TRUSTED_HOSTS` no `iptables.sh`, aplicado no próximo boot. O root e os outros usuários não são limitados.
+
+Os servidores de jogo só escutam em IPv4, então o IPv6 só aceita SSH (com o mesmo limite de conexões novas do IPv4), ICMPv6 (de que o IPv6 precisa para funcionar) e respostas; o resto é descartado.
 
 ## Variável secreta `PLAYSTATS_TOKENS`
 

@@ -146,6 +146,13 @@ sudo iptables -t nat -F
 sudo iptables -t nat -X
 sudo iptables -t mangle -F
 sudo iptables -t mangle -X
+sudo ip6tables -P INPUT ACCEPT
+sudo ip6tables -P FORWARD ACCEPT
+sudo ip6tables -P OUTPUT ACCEPT
+sudo ip6tables -F
+sudo ip6tables -X
+sudo ip6tables -t mangle -F
+sudo ip6tables -t mangle -X
 ##--------------------
 
 
@@ -167,6 +174,7 @@ sudo iptables -N A2S_PLAYERS_LIMITS
 sudo iptables -N A2S_RULES_LIMITS
 sudo iptables -N STEAM_GROUP_LIMITS
 sudo iptables -N GAME_OUTPUT
+sudo ip6tables -N GAME_OUTPUT
 ##---------------------
 
 
@@ -196,17 +204,21 @@ sudo iptables -A A2S_RULES_LIMITS -j DROP
 sudo iptables -A STEAM_GROUP_LIMITS -m hashlimit --hashlimit-upto 1/sec --hashlimit-burst 3 --hashlimit-mode srcip,dstport --hashlimit-name STEAMGROUPFilter --hashlimit-htable-expire 5000 -j ACCEPT
 sudo iptables -A STEAM_GROUP_LIMITS -m limit --limit 6/min --limit-burst 6 -j LOG --log-prefix "$LOG_PREFIX STEAM-GROUP-DROP: "
 sudo iptables -A STEAM_GROUP_LIMITS -j DROP
-sudo iptables -A GAME_OUTPUT -o lo -j ACCEPT
-sudo iptables -A GAME_OUTPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
-sudo iptables -A GAME_OUTPUT -p udp -m multiport --sports $GAMESERVERPORTS -j ACCEPT
-sudo iptables -A GAME_OUTPUT -p udp -m multiport --dports $GAME_OUTPUT_UDP_PORTS -j ACCEPT
-sudo iptables -A GAME_OUTPUT -p tcp -m multiport --dports $GAME_OUTPUT_TCP_PORTS -j ACCEPT
-for ip in $TRUSTED_HOSTS; do
-    sudo iptables -A GAME_OUTPUT -d $ip -j ACCEPT
+for table in iptables ip6tables; do
+    sudo $table -A GAME_OUTPUT -o lo -j ACCEPT
+    sudo $table -A GAME_OUTPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+    sudo $table -A GAME_OUTPUT -p udp -m multiport --sports $GAMESERVERPORTS -j ACCEPT
+    sudo $table -A GAME_OUTPUT -p udp -m multiport --dports $GAME_OUTPUT_UDP_PORTS -j ACCEPT
+    sudo $table -A GAME_OUTPUT -p tcp -m multiport --dports $GAME_OUTPUT_TCP_PORTS -j ACCEPT
+    if [ "$table" = "iptables" ]; then
+        for ip in $TRUSTED_HOSTS; do
+            sudo $table -A GAME_OUTPUT -d $ip -j ACCEPT
+        done
+    fi
+    sudo $table -A GAME_OUTPUT -m limit --limit 6/min --limit-burst 6 -j LOG --log-prefix "$LOG_PREFIX OUT-DROP: " --log-uid
+    sudo $table -A GAME_OUTPUT -p tcp -j REJECT --reject-with tcp-reset
+    sudo $table -A GAME_OUTPUT -j REJECT
 done
-sudo iptables -A GAME_OUTPUT -m limit --limit 6/min --limit-burst 6 -j LOG --log-prefix "$LOG_PREFIX OUT-DROP: " --log-uid
-sudo iptables -A GAME_OUTPUT -p tcp -j REJECT --reject-with tcp-reset
-sudo iptables -A GAME_OUTPUT -j REJECT
 
 #### Allow Self
 sudo iptables -A INPUT -i lo -j ACCEPT
@@ -240,14 +252,23 @@ sudo iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
 sudo iptables -A INPUT -p tcp --dport $SSH_PORT -m state --state NEW -m hashlimit --hashlimit-upto 2/sec --hashlimit-burst 5 --hashlimit-mode dstport --hashlimit-name SSHPROTECT -j ACCEPT
 sudo iptables -A INPUT -p icmp --icmp-type echo-request -m limit --limit 10/s -j ACCEPT
 
+sudo ip6tables -A INPUT -i lo -j ACCEPT
+sudo ip6tables -A INPUT -p ipv6-icmp -j ACCEPT
+sudo ip6tables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+sudo ip6tables -A INPUT -p tcp --dport $SSH_PORT -m state --state NEW -m hashlimit --hashlimit-upto 2/sec --hashlimit-burst 5 --hashlimit-mode dstport --hashlimit-name SSHPROTECT6 -j ACCEPT
+
 ## Drop everything else!
 ##--------------------
 sudo iptables -A INPUT -j DROP
 sudo iptables -A FORWARD -j DROP
+sudo ip6tables -P INPUT DROP
+sudo ip6tables -P FORWARD DROP
 if id -u "$GAME_USER" > /dev/null 2>&1; then
     sudo iptables -A OUTPUT -m owner --uid-owner "$GAME_USER" -j GAME_OUTPUT
+    sudo ip6tables -A OUTPUT -m owner --uid-owner "$GAME_USER" -j GAME_OUTPUT
 else
     echo "The user '$GAME_USER' does not exist: run permissions.sh first. Its outgoing traffic is not limited."
 fi
 sudo iptables -A OUTPUT -j ACCEPT
+sudo ip6tables -A OUTPUT -j ACCEPT
 ##--------------------

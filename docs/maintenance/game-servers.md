@@ -56,13 +56,15 @@ The game servers do not run as root. [`start.sh`](../../bash/start.sh) starts `s
 
 `start.sh` runs it before every start, `bootstrap.sh` before the firewall, the deploy after extracting the files (which come with the owner of the pipeline) and the map sync pipeline after the maps. It only changes what is not right yet, so after the first run it takes a fraction of a second.
 
-The firewall limits what the user `l4d2` can open towards the internet (chain `GAME_OUTPUT`): answers to connections, UDP from the game ports, DNS, TCP `80`, `443` and `27000:27100` (Steam), UDP `27000:27100` and every port of `TRUSTED_HOSTS` (the PlayStats and anti-cheat machine). Anything else is refused and logged as `OUT-DROP`:
+The firewall limits what the user `l4d2` can open towards the internet, over IPv4 and IPv6 (chain `GAME_OUTPUT` of `iptables` and `ip6tables`): answers to connections, UDP from the game ports, DNS, TCP `80`, `443` and `27000:27100` (Steam), UDP `27000:27100` and, over IPv4 only, every port of `TRUSTED_HOSTS` (the PlayStats and anti-cheat machine). Anything else is refused and logged as `OUT-DROP`:
 
 ```bash
 sudo grep "OUT-DROP" /var/log/l4d2-firewall.log
 ```
 
 A plugin that needs another port or host goes into `GAME_OUTPUT_TCP_PORTS`, `GAME_OUTPUT_UDP_PORTS` or `TRUSTED_HOSTS` in `iptables.sh`, applied on the next boot. Root and the other users are not limited.
+
+The game servers listen only on IPv4, so IPv6 only accepts SSH (with the same limit of new connections as IPv4), ICMPv6 (which IPv6 needs to work) and answers; the rest is dropped.
 
 ## Secret variable `PLAYSTATS_TOKENS`
 
