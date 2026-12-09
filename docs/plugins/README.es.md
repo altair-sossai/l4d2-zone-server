@@ -55,7 +55,6 @@ Los mensajes de chat que ven los jugadores están en [`addons/sourcemod/translat
 | [l4d2_campaign_vote](#l4d2_campaign_vote) | Permite que cualquier jugador vote para cambiar a cualquier campaña instalada |
 | [l4d2_lerp_advisor](#l4d2_lerp_advisor) | Indica a los jugadores con un lerp inválido qué comandos de red ejecutar |
 | [l4d2_fix](#l4d2_fix) | Deja que los jugadores ajusten la vida de un superviviente, den pills, levanten a un caído o restauren la vida del Tank por votación del equipo contrario |
-| [l4d2_fun_sounds](#l4d2_fun_sounds) | Reproduce un sonido gracioso para todos cuando ocurren ciertos eventos, como un Tank que muere sin causar daño |
 
 **Plugins de estadísticas (mantenidos en l4d2-playstats-hub)**
 
@@ -425,52 +424,6 @@ Un jugador no puede pedir: como espectador, en el ready-up, con la ronda termina
 | `sm_fix` | todos (supervivientes e infectados) | Abre el menú. Para quien tiene el override `sm_fix_admin`, aplica sin votación |
 
 **Cómo configurar** — Define las ConVars en `shared_cvars.cfg`. Para cambiar quién aplica sin votación, ajusta el override `sm_fix_admin` en `admin_overrides.cfg`. Requiere `left4dhooks` y la extensión `builtinvotes`; usa `readyup` y `pause` cuando están cargados. Los textos están en [`addons/sourcemod/translations/l4d2_fix.phrases.txt`](../../addons/sourcemod/translations/l4d2_fix.phrases.txt) (inglés, portugués y español).
-
----
-
-## l4d2_fun_sounds
-
-**Fuente:** [`scripting/l4d2_fun_sounds.sp`](../../addons/sourcemod/scripting/l4d2_fun_sounds.sp) · **Versión:** 1.1.1
-
-**Qué hace** — Reproduce un sonido para todos cuando ocurren ciertos eventos en el juego. Cada evento tiene una ConVar que lo activa o desactiva y una lista de sonidos en [`configs/l4d2_fun_sounds.cfg`](../../addons/sourcemod/configs/l4d2_fun_sounds.cfg). Cuando ocurre el evento, el plugin sortea un sonido de la lista y, si tiene más de uno, no repite el último. Por ahora hay un evento:
-
-| Evento | Cuándo suena |
-|---|---|
-| `tank_no_damage` | Un Tank muere sin haber causado daño a ningún superviviente. Cuenta cualquier daño del Tank a un superviviente (golpe, roca, objeto lanzado), incluso a uno caído. Si el control del Tank pasa a otro jugador o a un bot, el daño que ya causó sigue contando |
-
-El sonido suena para todos los jugadores al mismo tiempo, sin posición en el mapa, y se corta después de `l4d2_fun_sounds_max_duration` segundos, así que un archivo demasiado largo no sigue sonando. Los sonidos son rutas relativas a la carpeta `sound/`, por ejemplo `npc/moustachio/strengthlvl1_littlepeanut.wav`. Al inicio de cada mapa el plugin lee el config, hace el precache de cada sonido y, si el archivo está en el servidor, lo agrega a la lista de descargas. Un sonido que no está en el servidor queda registrado en el log.
-
-**Objetivo** — Relajar la partida con sonidos en momentos graciosos, con los eventos activados por ConVar y los sonidos cambiados en el config, sin tocar el código. El plugin no muestra ningún mensaje a los jugadores: ni cuando suena el sonido, ni cuando cambia una ConVar (no anuncian el cambio en el chat). Solo responden los comandos de prueba, y solo a quien los ejecutó.
-
-**ConVars**
-
-| ConVar | Predeterminado | Descripción |
-|--------|---------|-------------|
-| `l4d2_fun_sounds_volume` | `1.0` | Volumen de los sonidos, de `0.0` a `1.0` |
-| `l4d2_fun_sounds_max_duration` | `5.0` | Segundos después de los cuales se corta el sonido (`0` = nunca) |
-| `l4d2_fun_sounds_tank_no_damage` | `1` | Activa / desactiva el sonido del Tank que muere sin causar daño |
-
-**Comandos**
-
-| Comando | Acceso | Descripción |
-|---------|--------|-------------|
-| `sm_funsound` | `ADMFLAG_GENERIC` | Sin argumentos, lista los eventos, si están activados y los sonidos numerados de cada uno. `sm_funsound tank_no_damage` reproduce un sonido sorteado del evento, `sm_funsound tank_no_damage 2` reproduce el segundo sonido de la lista y `sm_funsound level/gnomeftw.wav` reproduce cualquier archivo. El sonido suena en el momento **solo para quien lo ejecutó**, aunque el evento esté desactivado, y se corta como en el evento. Avisa cuando el archivo no está en el servidor. Reproducir solo funciona dentro del juego |
-| `sm_funsound_reload` | `ADMFLAG_CONFIG` | Lee el config de nuevo sin esperar al próximo mapa. Un sonido nuevo solo lo descargan quienes se conectan o cambian de mapa después |
-
-**Cómo configurar** — Activa los eventos y ajusta el volumen y el corte en el `shared_cvars.cfg` de ZoneMod y de NeoMod. Para cambiar los sonidos de un evento, edita su sección en `l4d2_fun_sounds.cfg`, con una línea `"sound"` por sonido, tantas como quieras:
-
-```
-"FunSounds"
-{
-	"tank_no_damage"
-	{
-		"sound"	"npc/moustachio/strengthlvl1_littlepeanut.wav"
-		"sound"	"l4d2br/fun/tank_no_damage_1.mp3"
-	}
-}
-```
-
-Los sonidos del propio juego funcionan para todos sin descarga. Un sonido personalizado tiene que estar en el servidor y en el FastDL, en la misma ruta dentro de `sound/`, en WAV PCM de 16 bits o MP3, ambos a 44,1 kHz y de hasta 5 segundos. Quien desactivó la descarga de sonidos en el juego (`cl_downloadfilter` en `nosounds` o `none`) no lo oye. Para cambiar un sonido personalizado, usa un nombre nuevo: quien ya descargó el archivo anterior se queda con él. Los textos de los comandos están en [`addons/sourcemod/translations/l4d2_fun_sounds.phrases.txt`](../../addons/sourcemod/translations/l4d2_fun_sounds.phrases.txt) (inglés, portugués y español).
 
 ---
 

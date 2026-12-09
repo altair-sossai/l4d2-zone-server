@@ -30,7 +30,7 @@ Toda execução faz tudo o que está abaixo, nesta ordem:
 | `bash/*.sh`                                           | `dos2unix` + `chmod +x` aplicados           |
 | `sound/` (repo `l4d2-zone-server-check`)              | `/home/steam/l4d2/left4dead2/sound/`        |
 | `whitelist.cfg` (repo `l4d2-zone-server-check`)       | `/home/steam/l4d2/left4dead2/`              |
-| `models/ materials/ sound/` (repo `l4d2-zone-server-assets`) | `/home/steam/l4d2/left4dead2/<mesma pasta>` |
+| `models/ materials/` (repo `l4d2-zone-server-assets`) | `/home/steam/l4d2/left4dead2/<mesma pasta>` |
 
 > `assets/` e `fastdl/` (repo assets) **não** são copiados: nos pipelines eles
 > são enviados para o Azure Blob Storage, não para o servidor.

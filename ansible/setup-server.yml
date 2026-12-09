@@ -162,14 +162,13 @@
 
     # assets/ and fastdl/ are intentionally left out — in the pipeline they go
     # to Azure Blob Storage, not to the server.
-    - name: Copy models, materials and sounds from the assets repo
+    - name: Copy models and materials from the assets repo
       copy:
         src: "{{ assets_path }}/{{ item }}/"
         dest: "/home/steam/l4d2/left4dead2/{{ item }}/"
       loop:
         - models
         - materials
-        - sound
 
     # ------------------------------------------------------------------ CRONTAB
     - name: Run bootstrap.sh on server boot (5s delay)
