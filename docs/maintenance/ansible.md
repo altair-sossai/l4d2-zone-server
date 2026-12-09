@@ -30,7 +30,7 @@ Every run does all of the following, in order:
 | `bash/*.sh`                                           | `dos2unix` + `chmod +x` applied             |
 | `sound/` (`l4d2-zone-server-check` repo)              | `/home/steam/l4d2/left4dead2/sound/`        |
 | `whitelist.cfg` (`l4d2-zone-server-check` repo)       | `/home/steam/l4d2/left4dead2/`              |
-| `models/ materials/` (`l4d2-zone-server-assets` repo) | `/home/steam/l4d2/left4dead2/<same folder>` |
+| `models/ materials/ sound/` (`l4d2-zone-server-assets` repo) | `/home/steam/l4d2/left4dead2/<same folder>` |
 
 > `assets/` and `fastdl/` (assets repo) are **not** copied: in the pipelines they
 > are uploaded to Azure Blob Storage, not to the server.

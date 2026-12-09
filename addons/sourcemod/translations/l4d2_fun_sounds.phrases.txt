@@ -1,0 +1,50 @@
+"Phrases"
+{
+    "FunSoundUsage"
+    {
+        "en"    "{olive}[FunSound]{default} Usage: sm_funsound <event> [number] or sm_funsound <file>. Events:"
+    }
+    "FunSoundEventLine"
+    {
+        "#format"    "{1:s},{2:s}"
+        "en"    "{olive}{1}{default}: {2}"
+    }
+    "FunSoundSoundLine"
+    {
+        "#format"    "{1:d},{2:s}"
+        "en"    "  {1}. {2}"
+    }
+    "FunSoundEnabled"
+    {
+        "en"    "on"
+    }
+    "FunSoundDisabled"
+    {
+        "en"    "off"
+    }
+    "FunSoundNoSounds"
+    {
+        "#format"    "{1:s}"
+        "en"    "{olive}[FunSound]{default} The event {1} has no sounds in l4d2_fun_sounds.cfg."
+    }
+    "FunSoundInvalidNumber"
+    {
+        "#format"    "{1:s},{2:d}"
+        "en"    "{olive}[FunSound]{default} The event {1} has sounds 1 to {2}."
+    }
+    "FunSoundMissing"
+    {
+        "#format"    "{1:s}"
+        "en"    "{olive}[FunSound]{default} {1} is not on the server: you only hear it if your game already has it."
+    }
+    "FunSoundPlaying"
+    {
+        "#format"    "{1:s}"
+        "en"    "{olive}[FunSound]{default} Playing {1}, only for you."
+    }
+    "FunSoundReloaded"
+    {
+        "#format"    "{1:d}"
+        "en"    "{olive}[FunSound]{default} Sounds read again: {1} in total."
+    }
+}

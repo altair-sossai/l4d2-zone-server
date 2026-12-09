@@ -61,6 +61,7 @@ $targets = @(
     @{ src = "l4d2_lerp_advisor.sp";                out = "optional\l4d2_lerp_advisor.smx" },
     @{ src = "l4d2_fix.sp";                         out = "optional\l4d2_fix.smx" },
     @{ src = "l4d2_playstats.sp";                   out = "optional\l4d2_playstats.smx" },
+    @{ src = "l4d2_fun_sounds.sp";                  out = "optional\l4d2_fun_sounds.smx" },
     @{ src = "slots_vote.sp";                       out = "optional\slots_vote.smx" }
 )
 
