@@ -1,0 +1,7 @@
+"Phrases"
+{
+    "OnlySpectators"
+    {
+        "en"    "{green}[Chat]{default} While the game is live, only the spectators read your messages. The public chat opens in the {olive}ready-up{default} and in the {olive}pause{default}."
+    }
+}

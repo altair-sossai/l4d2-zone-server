@@ -53,6 +53,7 @@ $targets = @(
     @{ src = "map-decals.sp";                       out = "optional\map-decals.smx" },
     @{ src = "l4d2_early_victory.sp";               out = "optional\l4d2_early_victory.smx" },
     @{ src = "l4d2_afk_to_spec.sp";                 out = "optional\l4d2_afk_to_spec.smx" },
+    @{ src = "l4d2_spec_chat.sp";                   out = "optional\l4d2_spec_chat.smx" },
     @{ src = "l4d2_spec_lister.sp";                 out = "optional\l4d2_spec_lister.smx" },
     @{ src = "l4d2_block_spec_during_tank.sp";      out = "optional\l4d2_block_spec_during_tank.smx" },
     @{ src = "l4d2_custom_commands.sp";             out = "optional\l4d2_custom_commands.smx" },

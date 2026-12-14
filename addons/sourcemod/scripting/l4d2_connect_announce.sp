@@ -6,6 +6,7 @@
 #include <colors>
 
 #define EARLY_GRACE_PERIOD 25.0
+#define CHAMPIONSHIP_GAME_CVAR "l4d2_championship_game"
 
 bool g_bEarly;
 
@@ -13,8 +14,8 @@ public Plugin myinfo =
 {
 	name		= "L4D2 - Connect Announce",
 	author		= "pa4H",
-	description = "Announces in chat when a player connects, ignoring the initial rush right after the map loads",
-	version		= "1.0.0",
+	description = "Announces in chat when a player connects, ignoring the initial rush right after the map loads and championship games",
+	version		= "1.1.0",
 	url			= "vk.com/pa4h1337"
 };
 
@@ -39,8 +40,15 @@ Action EndEarlyGrace_Timer(Handle timer)
 
 public void OnClientAuthorized(int client)
 {
-	if (g_bEarly || IsFakeClient(client))
+	if (g_bEarly || IsFakeClient(client) || IsChampionshipGame())
 		return;
 
 	CPrintToChatAll("%t", "PlayerLoading", client);
+}
+
+bool IsChampionshipGame()
+{
+	ConVar championshipGame = FindConVar(CHAMPIONSHIP_GAME_CVAR);
+
+	return championshipGame != null && championshipGame.BoolValue;
 }

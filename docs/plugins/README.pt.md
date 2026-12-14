@@ -46,6 +46,7 @@ As mensagens de chat mostradas aos jogadores ficam em [`addons/sourcemod/transla
 | [l4d2_friendly_fire_control](#l4d2_friendly_fire_control) | Expulsa jogadores que passam de um limite de fogo amigo |
 | [l4d2_early_victory](#l4d2_early_victory) | Pula o último mapa quando a partida já está decidida |
 | [l4d2_afk_to_spec](#l4d2_afk_to_spec) | Move jogadores AFK para espectador durante o ready-up |
+| [l4d2_spec_chat](#l4d2_spec_chat) | Envia o chat público dos espectadores só para os espectadores com o jogo em andamento |
 | [l4d2_block_spec_during_tank](#l4d2_block_spec_during_tank) | Impede que sobreviventes troquem de time enquanto o tank está vivo |
 | [l4d2_no_skip_getup_animation](#l4d2_no_skip_getup_animation) | Impede pular a animação de levantar trocando de time |
 | [l4d2_alltalk_before_round_start](#l4d2_alltalk_before_round_start) | Ativa o all-talk antes de a primeira rodada começar |
@@ -199,9 +200,9 @@ l4d2_early_victory_queue_lock
 
 ## l4d2_afk_to_spec
 
-**Fonte:** [`scripting/l4d2_afk_to_spec.sp`](../../addons/sourcemod/scripting/l4d2_afk_to_spec.sp) · **Versão:** 1.0.0
+**Fonte:** [`scripting/l4d2_afk_to_spec.sp`](../../addons/sourcemod/scripting/l4d2_afk_to_spec.sp) · **Versão:** 1.1.0
 
-**O que faz** — Durante o ready-up, observa jogadores AFK (sem mexer o mouse, apertar teclas ou mandar mensagem no chat). Quando os dois times estão cheios e pelo menos um espectador está esperando para jogar, um jogador que está AFK há mais tempo que o limite é movido para espectador para liberar a vaga, e todos veem *"{player} was moved to spectators after being AFK for {n} seconds."* O limite depende do jogo: `new_game_timeout` enquanto o placar é 0–0, `ongoing_game_timeout` depois que o jogo começou. Só age durante o ready-up, então uma rodada valendo nunca é atrapalhada.
+**O que faz** — Durante o ready-up, observa jogadores AFK (sem mexer o mouse, apertar teclas ou mandar mensagem no chat). Quando os dois times estão cheios e pelo menos um espectador está esperando para jogar, um jogador que está AFK há mais tempo que o limite é movido para espectador para liberar a vaga, e todos veem *"{player} was moved to spectators after being AFK for {n} seconds."* O limite depende do jogo: `new_game_timeout` enquanto o placar é 0–0, `ongoing_game_timeout` depois que o jogo começou. Só age durante o ready-up, então uma rodada valendo nunca é atrapalhada. Durante um jogo do campeonato (quando o `l4d2_championship_access` do L4D2 PlayStats Hub define `l4d2_championship_game` como `1`) ele não move ninguém, pois os espectadores não estão esperando uma vaga.
 
 **Objetivo** — Impedir que jogadores AFK segurem uma vaga enquanto jogadores ativos esperam, sem interferir em uma rodada em andamento.
 
@@ -215,6 +216,26 @@ l4d2_early_victory_queue_lock
 **Comandos** — Nenhum.
 
 **Como configurar** — Defina os dois limites no `shared_cvars.cfg`.
+
+---
+
+## l4d2_spec_chat
+
+**Fonte:** [`scripting/l4d2_spec_chat.sp`](../../addons/sourcemod/scripting/l4d2_spec_chat.sp) · **Versão:** 1.0.0
+
+**O que faz** — Com o jogo em andamento, a mensagem que um espectador manda no chat público vai para o chat de equipe, então só os espectadores leem. O chat público dos espectadores abre no ready-up e na pausa. Na primeira vez em cada rodada, o espectador lê o motivo. Comandos como `!slot` ficam como estão, pois o `bequiet` já os esconde de todos, e um administrador ainda pode falar com todos usando `@mensagem` (`sm_say`). Quem está nos times nunca é afetado. Sem o `readyup.smx` carregado, nada muda.
+
+**Objetivo** — Impedir que espectadores passem informação aos jogadores, ou os distraiam, durante o jogo.
+
+**ConVars**
+
+| ConVar | Padrão | Descrição |
+|--------|--------|-----------|
+| `l4d2_spec_chat_mode` | `1` | `0` = nunca; `1` = só durante um jogo de campeonato (quando o `l4d2_championship_access` do L4D2 PlayStats Hub define `l4d2_championship_game` como `1`); `2` = em todo jogo |
+
+**Comandos** — Nenhum.
+
+**Como configurar** — Defina o modo no `shared_cvars.cfg`. Carregue-o antes do `l4d2_gameinfo_sync.smx`, para o site não registrar a mensagem duas vezes.
 
 ---
 

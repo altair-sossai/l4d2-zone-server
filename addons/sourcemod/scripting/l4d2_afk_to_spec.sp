@@ -7,6 +7,8 @@
 #include <readyup>
 #include <colors>
 
+#define CHAMPIONSHIP_GAME_CVAR "l4d2_championship_game"
+
 ConVar g_cvNewGameTimeout;
 ConVar g_cvOngoingGameTimeout;
 ConVar g_cvSurvivorLimit;
@@ -20,8 +22,8 @@ public Plugin myinfo =
 {
     name = "L4D2 - AFK to Spectator",
     author = "Altair Sossai",
-    description = "Moves AFK players to spectators during ready-up when another player is waiting",
-    version = "1.0.0",
+    description = "Moves AFK players to spectators during ready-up when another player is waiting, except in championship games",
+    version = "1.1.0",
     url = "https://github.com/altair-sossai/l4d2-zone-server"
 };
 
@@ -134,7 +136,7 @@ public Action OnClientSayCommand(int client, const char[] command, const char[] 
 
 Action CheckAfk_Timer(Handle timer)
 {
-    if (!g_bShouldCheckAfk || !TeamsAreFull() || !HasWaitingSpectator())
+    if (!g_bShouldCheckAfk || IsChampionshipGame() || !TeamsAreFull() || !HasWaitingSpectator())
         return Plugin_Continue;
 
     float timeout = IsNewGame()
@@ -197,6 +199,13 @@ int CountHumanPlayers(int team)
     }
 
     return count;
+}
+
+bool IsChampionshipGame()
+{
+    ConVar championshipGame = FindConVar(CHAMPIONSHIP_GAME_CVAR);
+
+    return championshipGame != null && championshipGame.BoolValue;
 }
 
 bool IsNewGame()

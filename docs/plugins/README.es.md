@@ -46,6 +46,7 @@ Los mensajes de chat que ven los jugadores están en [`addons/sourcemod/translat
 | [l4d2_friendly_fire_control](#l4d2_friendly_fire_control) | Expulsa a los jugadores que superan un límite de fuego amigo |
 | [l4d2_early_victory](#l4d2_early_victory) | Salta el último mapa cuando la partida ya está decidida |
 | [l4d2_afk_to_spec](#l4d2_afk_to_spec) | Mueve a los jugadores AFK a espectador durante el ready-up |
+| [l4d2_spec_chat](#l4d2_spec_chat) | Envía el chat público de los espectadores solo a los espectadores con la partida en curso |
 | [l4d2_block_spec_during_tank](#l4d2_block_spec_during_tank) | Impide que los supervivientes cambien de equipo mientras el tank está vivo |
 | [l4d2_no_skip_getup_animation](#l4d2_no_skip_getup_animation) | Impide saltarse la animación de levantarse cambiando de equipo |
 | [l4d2_alltalk_before_round_start](#l4d2_alltalk_before_round_start) | Activa el all-talk antes de que empiece la primera ronda |
@@ -199,9 +200,9 @@ l4d2_early_victory_queue_lock
 
 ## l4d2_afk_to_spec
 
-**Fuente:** [`scripting/l4d2_afk_to_spec.sp`](../../addons/sourcemod/scripting/l4d2_afk_to_spec.sp) · **Versión:** 1.0.0
+**Fuente:** [`scripting/l4d2_afk_to_spec.sp`](../../addons/sourcemod/scripting/l4d2_afk_to_spec.sp) · **Versión:** 1.1.0
 
-**Qué hace** — Durante el ready-up, vigila a los jugadores AFK (sin mover el ratón, pulsar teclas ni escribir en el chat). Cuando los dos equipos están llenos y al menos un espectador está esperando para jugar, un jugador que lleva AFK más tiempo que el límite pasa a espectador para liberar su lugar, y todos ven *"{player} was moved to spectators after being AFK for {n} seconds."* El límite depende del juego: `new_game_timeout` mientras el marcador es 0–0, `ongoing_game_timeout` una vez que el juego ha empezado. Solo actúa durante el ready-up, así que una ronda en juego nunca se interrumpe.
+**Qué hace** — Durante el ready-up, vigila a los jugadores AFK (sin mover el ratón, pulsar teclas ni escribir en el chat). Cuando los dos equipos están llenos y al menos un espectador está esperando para jugar, un jugador que lleva AFK más tiempo que el límite pasa a espectador para liberar su lugar, y todos ven *"{player} was moved to spectators after being AFK for {n} seconds."* El límite depende del juego: `new_game_timeout` mientras el marcador es 0–0, `ongoing_game_timeout` una vez que el juego ha empezado. Solo actúa durante el ready-up, así que una ronda en juego nunca se interrumpe. Durante un partido del campeonato (cuando `l4d2_championship_access` de L4D2 PlayStats Hub define `l4d2_championship_game` como `1`) no mueve a nadie, pues los espectadores no están esperando un lugar.
 
 **Objetivo** — Evitar que los jugadores AFK ocupen un lugar mientras los jugadores activos esperan, sin interferir en una ronda en curso.
 
@@ -215,6 +216,26 @@ l4d2_early_victory_queue_lock
 **Comandos** — Ninguno.
 
 **Cómo configurar** — Define los dos límites en `shared_cvars.cfg`.
+
+---
+
+## l4d2_spec_chat
+
+**Fuente:** [`scripting/l4d2_spec_chat.sp`](../../addons/sourcemod/scripting/l4d2_spec_chat.sp) · **Versión:** 1.0.0
+
+**Qué hace** — Con la partida en curso, el mensaje que un espectador envía al chat público va al chat de equipo, así que solo lo leen los espectadores. El chat público de los espectadores se abre en el ready-up y en la pausa. La primera vez en cada ronda, el espectador lee el motivo. Los comandos como `!slot` quedan como están, pues `bequiet` ya los oculta a todos, y un administrador todavía puede hablar con todos con `@mensaje` (`sm_say`). Quien está en los equipos nunca se ve afectado. Sin el `readyup.smx` cargado, nada cambia.
+
+**Objetivo** — Impedir que los espectadores pasen información a los jugadores, o los distraigan, durante la partida.
+
+**ConVars**
+
+| ConVar | Predeterminado | Descripción |
+|--------|----------------|-------------|
+| `l4d2_spec_chat_mode` | `1` | `0` = nunca; `1` = solo durante un juego de campeonato (cuando `l4d2_championship_access` de L4D2 PlayStats Hub define `l4d2_championship_game` como `1`); `2` = en toda partida |
+
+**Comandos** — Ninguno.
+
+**Cómo configurar** — Define el modo en `shared_cvars.cfg`. Cárgalo antes de `l4d2_gameinfo_sync.smx`, para que el sitio no registre el mensaje dos veces.
 
 ---
 

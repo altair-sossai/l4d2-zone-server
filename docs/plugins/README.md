@@ -46,6 +46,7 @@ Chat messages shown to players are defined in [`addons/sourcemod/translations/`]
 | [l4d2_friendly_fire_control](#l4d2_friendly_fire_control) | Kicks players who exceed a friendly-fire limit |
 | [l4d2_early_victory](#l4d2_early_victory) | Skips the last map when the match is already decided |
 | [l4d2_afk_to_spec](#l4d2_afk_to_spec) | Moves AFK players to spectator during ready-up |
+| [l4d2_spec_chat](#l4d2_spec_chat) | Sends the public chat of the spectators only to the spectators while the game is live |
 | [l4d2_block_spec_during_tank](#l4d2_block_spec_during_tank) | Blocks survivors from changing team while the tank is alive |
 | [l4d2_no_skip_getup_animation](#l4d2_no_skip_getup_animation) | Prevents skipping the get-up animation via team change |
 | [l4d2_alltalk_before_round_start](#l4d2_alltalk_before_round_start) | Enables all-talk before the first round goes live |
@@ -199,9 +200,9 @@ l4d2_early_victory_queue_lock
 
 ## l4d2_afk_to_spec
 
-**Source:** [`scripting/l4d2_afk_to_spec.sp`](../../addons/sourcemod/scripting/l4d2_afk_to_spec.sp) · **Version:** 1.0.0
+**Source:** [`scripting/l4d2_afk_to_spec.sp`](../../addons/sourcemod/scripting/l4d2_afk_to_spec.sp) · **Version:** 1.1.0
 
-**What it does** — During ready-up, watches for players who are AFK (no mouse movement, key press or chat message). When both teams are full and at least one spectator is waiting to play, a player who has been AFK longer than the timeout is moved to spectator to free their slot, and everyone sees *"{player} was moved to spectators after being AFK for {n} seconds."* The timeout depends on the game: `new_game_timeout` while the score is 0–0, `ongoing_game_timeout` after the game has started. It only acts during ready-up, so a live round is never disrupted.
+**What it does** — During ready-up, watches for players who are AFK (no mouse movement, key press or chat message). When both teams are full and at least one spectator is waiting to play, a player who has been AFK longer than the timeout is moved to spectator to free their slot, and everyone sees *"{player} was moved to spectators after being AFK for {n} seconds."* The timeout depends on the game: `new_game_timeout` while the score is 0–0, `ongoing_game_timeout` after the game has started. It only acts during ready-up, so a live round is never disrupted. During a championship game (when `l4d2_championship_access` of L4D2 PlayStats Hub sets `l4d2_championship_game` to `1`) it moves nobody, since the spectators are not waiting for a slot.
 
 **Objective** — Stop AFK players from holding a slot while active players wait, without interfering with an ongoing round.
 
@@ -215,6 +216,26 @@ l4d2_early_victory_queue_lock
 **Commands** — None.
 
 **How to configure** — Set both timeouts in `shared_cvars.cfg`.
+
+---
+
+## l4d2_spec_chat
+
+**Source:** [`scripting/l4d2_spec_chat.sp`](../../addons/sourcemod/scripting/l4d2_spec_chat.sp) · **Version:** 1.0.0
+
+**What it does** — While the game is live, a message a spectator sends to the public chat goes to the team chat instead, so only the spectators read it. The public chat of the spectators opens during the ready-up and during a pause. The first time in each round, the spectator reads why. Commands such as `!slot` are left alone, since `bequiet` already hides them from everyone, and an administrator can still speak to everyone with `@message` (`sm_say`). Players in the teams are never affected. Without `readyup.smx` loaded, nothing is changed.
+
+**Objective** — Stop spectators from passing information to the players, or distracting them, during the game.
+
+**ConVars**
+
+| ConVar | Default | Description |
+|--------|---------|-------------|
+| `l4d2_spec_chat_mode` | `1` | `0` = never; `1` = only during a championship game (when `l4d2_championship_access` of L4D2 PlayStats Hub sets `l4d2_championship_game` to `1`); `2` = in every game |
+
+**Commands** — None.
+
+**How to configure** — Set the mode in `shared_cvars.cfg`. Load it before `l4d2_gameinfo_sync.smx`, so the site does not record the message twice.
 
 ---
 

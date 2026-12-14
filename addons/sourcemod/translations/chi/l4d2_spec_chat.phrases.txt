@@ -1,0 +1,7 @@
+"Phrases"
+{
+    "OnlySpectators"
+    {
+        "chi"    "{green}[Chat]{default} 比赛进行中,只有旁观者能看到你的消息。公共聊天在{olive}准备阶段{default}和{olive}暂停{default}时开放。"
+    }
+}

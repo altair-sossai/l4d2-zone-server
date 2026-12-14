@@ -1,0 +1,7 @@
+"Phrases"
+{
+    "OnlySpectators"
+    {
+        "zho"    "{green}[Chat]{default} 比賽進行中,只有旁觀者能看到你的訊息。公共聊天在{olive}準備階段{default}和{olive}暫停{default}時開放。"
+    }
+}
