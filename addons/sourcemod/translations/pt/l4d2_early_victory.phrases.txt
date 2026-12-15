@@ -133,4 +133,13 @@
     {
         "pt"    "Rendição: o segundo round ainda não ficou live. Tentando novamente; um admin pode precisar verificar o ReadyUp."
     }
+    "WinnersPick"
+    {
+        "pt"    "O time vencedor vai escolher a próxima campanha."
+    }
+    "CeremonyCountdownVote"
+    {
+        "#format"    "{1:d}"
+        "pt"         "O time vencedor vai escolher a próxima campanha em {1}s"
+    }
 }

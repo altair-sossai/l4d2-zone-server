@@ -201,7 +201,8 @@ Ejemplos:
 | Comando | Qué hace |
 |---|---|
 | `!setscores <survivors> <infected>` | Cambia el marcador **al instante**, sin votación (cuando lo usa un jugador, se abre una votación). **Solo funciona durante el ready-up**, antes de que empiece la ronda. `<survivors>` es el marcador del equipo que está de survivor ahora |
-| `!setnextcampaign` | Abre un menú para elegir la(s) próxima(s) campaña(s) de la rotación, o limpiar la lista |
+| `!setnextcampaign` | Abre un menú para elegir la(s) próxima(s) campaña(s), o limpiar la lista. Cuando termina el partido, se juega la primera campaña de la lista en lugar de la votación del equipo ganador |
+| `!campaign_rotation` | Muestra las campañas de la rotación, las últimas completadas (bloqueadas en las votaciones de cambio de campaña) y las que el equipo ganador puede votar ahora |
 
 > Útil cuando el servidor se cayó en medio de la partida y necesitan volver con el marcador correcto.
 

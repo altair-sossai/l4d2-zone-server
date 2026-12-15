@@ -16,4 +16,8 @@
     {
         "en"    "Campaign list refreshed."
     }
+    "PlayedRecently"
+    {
+        "en"    "(played recently)"
+    }
 }

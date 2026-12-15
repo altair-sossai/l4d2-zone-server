@@ -201,7 +201,8 @@ Examples:
 | Command | What it does |
 |---|---|
 | `!setscores <survivors> <infected>` | Changes the score **right away**, without a vote (when a player uses it, a vote is started). **Only works during the ready-up**, before the round starts. `<survivors>` is the score of the team that is on survivors now |
-| `!setnextcampaign` | Opens a menu to choose the next campaign(s) of the rotation, or clear the list |
+| `!setnextcampaign` | Opens a menu to choose the next campaign(s), or clear the list. When the game ends, the first campaign of the list is played instead of the vote of the winning team |
+| `!campaign_rotation` | Shows the campaigns of the rotation, the last completed ones (blocked in campaign change votes) and the ones the winning team can vote now |
 
 > Useful when the server crashed in the middle of a match and you need to come back with the right score.
 

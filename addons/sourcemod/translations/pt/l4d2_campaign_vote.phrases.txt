@@ -16,4 +16,8 @@
     {
         "pt"    "Lista de campanhas atualizada."
     }
+    "PlayedRecently"
+    {
+        "pt"    "(jogada recentemente)"
+    }
 }

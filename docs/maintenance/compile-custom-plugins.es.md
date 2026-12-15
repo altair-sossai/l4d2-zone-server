@@ -109,6 +109,9 @@ Elige una línea de abajo, cópiala y ejecútala:
 # l4d2_campaign_vote
 ./ps/compile-custom-plugins.ps1 l4d2_campaign_vote
 
+# l4d2_campaign_rotation
+./ps/compile-custom-plugins.ps1 l4d2_campaign_rotation
+
 # l4d2_forced_names
 ./ps/compile-custom-plugins.ps1 l4d2_forced_names
 
@@ -163,6 +166,7 @@ Copia cualquier nombre de esta lista para compilarlo individualmente.
 | `l4d2_block_spec_during_tank` | `optional/l4d2_block_spec_during_tank.smx` |
 | `l4d2_custom_commands` | `optional/l4d2_custom_commands.smx` |
 | `l4d2_campaign_vote` | `optional/l4d2_campaign_vote.smx` |
+| `l4d2_campaign_rotation` | `optional/l4d2_campaign_rotation.smx` |
 | `l4d2_forced_names` | `optional/l4d2_forced_names.smx` |
 | `l4d2_lerp_advisor` | `optional/l4d2_lerp_advisor.smx` |
 | `l4d2_fix` | `optional/l4d2_fix.smx` |
@@ -172,5 +176,5 @@ Copia cualquier nombre de esta lista para compilarlo individualmente.
 ### Todos los nombres en una línea (para copiar y pegar rápido)
 
 ```
-l4d2_alltalk_before_round_start l4d2_queue l4d2_friendly_fire_control l4d2_mix l4d2_spectating_cheat l4d2_connect_announce l4d2_tank_is_comming l4d_death_item_glow l4d2_no_skip_getup_animation l4d2_admin_spec_lock map-decals l4d2_early_victory l4d2_afk_to_spec l4d2_spec_lister l4d2_block_spec_during_tank l4d2_custom_commands l4d2_campaign_vote l4d2_forced_names l4d2_lerp_advisor l4d2_fix l4d2_playstats slots_vote l4d2_spec_chat
+l4d2_alltalk_before_round_start l4d2_queue l4d2_friendly_fire_control l4d2_mix l4d2_spectating_cheat l4d2_connect_announce l4d2_tank_is_comming l4d_death_item_glow l4d2_no_skip_getup_animation l4d2_admin_spec_lock map-decals l4d2_early_victory l4d2_afk_to_spec l4d2_spec_lister l4d2_block_spec_during_tank l4d2_custom_commands l4d2_campaign_vote l4d2_campaign_rotation l4d2_forced_names l4d2_lerp_advisor l4d2_fix l4d2_playstats slots_vote l4d2_spec_chat
 ```

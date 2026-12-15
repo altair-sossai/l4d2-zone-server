@@ -201,7 +201,8 @@ Exemplos:
 | Comando | O que faz |
 |---|---|
 | `!setscores <survivors> <infected>` | Muda o placar **na hora**, sem votação (quando um jogador usa, abre uma votação). **Só funciona durante o ready-up**, antes de o round começar. `<survivors>` é o placar do time que está de survivor agora |
-| `!setnextcampaign` | Abre um menu para escolher a(s) próxima(s) campanha(s) da rotação, ou limpar a lista |
+| `!setnextcampaign` | Abre um menu para escolher a(s) próxima(s) campanha(s), ou limpar a lista. Quando o jogo termina, a primeira campanha da lista é jogada no lugar da votação do time vencedor |
+| `!campaign_rotation` | Mostra as campanhas da rotação, as últimas concluídas (bloqueadas nas votações de troca de campanha) e as que o time vencedor pode votar agora |
 
 > Útil quando o servidor caiu no meio da partida e vocês precisam voltar com o placar certo.
 

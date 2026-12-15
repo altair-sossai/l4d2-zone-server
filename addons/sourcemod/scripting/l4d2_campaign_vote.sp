@@ -3,6 +3,9 @@
 
 #include <sourcemod>
 #include <colors>
+#undef REQUIRE_PLUGIN
+#include <l4d2_campaign_rotation>
+#define REQUIRE_PLUGIN
 
 #define TAG "{green}[Campaigns] {default}"
 
@@ -41,7 +44,7 @@ public Plugin myinfo =
     name        = "L4D2 Campaign Vote",
     author      = "Altair Sossai",
     description = "Lets any player pick a campaign from a menu and start a changemission vote",
-    version     = "1.0.1",
+    version     = "1.1.0",
     url         = "https://github.com/altair-sossai/l4d2-zone-server"
 };
 
@@ -154,12 +157,21 @@ Menu BuildCampaignMenu(int client)
     menu.SetTitle(title);
 
     Campaign campaign;
+    bool rotation = LibraryExists(CAMPAIGN_ROTATION_LIBRARY);
 
     for (int i = 0; i < g_Campaigns.Length; i++)
     {
         g_Campaigns.GetArray(i, campaign);
 
-        menu.AddItem(campaign.name, campaign.menuText);
+        if (!rotation || !CampaignRotation_IsRestricted(campaign.name))
+        {
+            menu.AddItem(campaign.name, campaign.menuText);
+            continue;
+        }
+
+        char menuText[320];
+        Format(menuText, sizeof(menuText), "%s %T", campaign.menuText, "PlayedRecently", client);
+        menu.AddItem(campaign.name, menuText, ITEMDRAW_DISABLED);
     }
 
     return menu;

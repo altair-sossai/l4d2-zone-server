@@ -8,6 +8,9 @@
 #include <builtinvotes>
 #include <colors>
 #include <l4d2_hybrid_scoremod>
+#undef REQUIRE_PLUGIN
+#include <l4d2_campaign_rotation>
+#define REQUIRE_PLUGIN
 
 #define TRANSLATION_FILE "l4d2_early_victory.phrases"
 
@@ -26,7 +29,9 @@ bool g_bTriggered = false,
      g_bVoteResolved = false,
      g_bRoundOver = false;
 
-bool g_bInitialQueueLocked = false;
+bool g_bInitialQueueLocked = false,
+     g_bRotationVote = false,
+     g_bRotationStarted = false;
 
 Handle g_hVote = null,
        g_hCheckTimer = null,
@@ -60,7 +65,8 @@ int g_iSurrenderTeam = -1, g_iSurrenderRoster[MAXPLAYERS + 1],
 
 int g_iEligibleVoters = 0,
     g_iNextMapPick = -1,
-    g_iCountdown = 0;
+    g_iCountdown = 0,
+    g_iWinnerTeam = -1;
 
 ArrayList g_hMapQueue = null;
 
@@ -97,9 +103,41 @@ public Plugin myinfo =
     name = "L4D2 - Early Victory",
     author = "Altair Sossai",
     description = "Ends decided matches or team-approved surrenders and rotates campaigns",
-    version = "1.7.2",
+    version = "1.8.0",
     url = "https://github.com/altair-sossai/l4d2-zone-server"
 };
+
+public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int err_max)
+{
+    RegPluginLibrary("l4d2_early_victory");
+
+    CreateNative("EarlyVictory_IsEndingMatch", Native_IsEndingMatch);
+    CreateNative("EarlyVictory_TakeQueuedMap", Native_TakeQueuedMap);
+
+    return APLRes_Success;
+}
+
+any Native_IsEndingMatch(Handle plugin, int numParams)
+{
+    return g_bEndingMatch;
+}
+
+any Native_TakeQueuedMap(Handle plugin, int numParams)
+{
+    while (g_hMapQueue.Length > 0)
+    {
+        int index = g_hMapQueue.Get(0);
+        g_hMapQueue.Erase(0);
+
+        if (index >= 0 && index < sizeof(g_sOfficialFirstMaps))
+        {
+            SetNativeString(1, g_sOfficialFirstMaps[index], GetNativeCell(2));
+            return true;
+        }
+    }
+
+    return false;
+}
 
 public void OnPluginStart()
 {
@@ -141,6 +179,8 @@ public void OnPluginStart()
 public void OnMapStart()
 {
     g_bEndingMatch = false;
+    g_bRotationVote = false;
+    g_bRotationStarted = false;
     g_SurrenderPhase = Surrender_None;
     g_iSurrenderTeam = -1;
     g_flLiveSince = -1.0;
@@ -227,6 +267,8 @@ void RoundStart_Event(Handle event, const char[] name, bool dontBroadcast)
     g_iEligibleVoters = 0;
     g_iNextMapPick = -1;
     g_iCountdown = 0;
+    g_iWinnerTeam = -1;
+    g_bRotationVote = false;
 
     KillCheckTimer();
     KillCountdownTimer();
@@ -300,6 +342,7 @@ public void L4D2_OnEndVersusModeRound_Post()
             g_flSurrenderDeadline = GetGameTime() + SurrenderChangeDelay();
             CPrintToChatAll("%t", "SurrenderSaving");
             RequestFrame(RestoreSurrenderScores_Frame);
+            g_bRotationStarted = StartRotationVote();
         }
         else
         {
@@ -410,6 +453,9 @@ Action Check_Timer(Handle timer)
 
     g_bTriggered = true;
     g_hCheckTimer = null;
+
+    int survivorCampaignTeam = AreTeamsFlipped() ? 1 : 0;
+    g_iWinnerTeam = losingTeam == L4D_TEAM_INFECTED ? survivorCampaignTeam : 1 - survivorCampaignTeam;
 
     CPrintToChatAll("{orange}[%t]{default} %t", "Tag", "Decided", scoringScore, alreadyPlayedScore);
     StartContinueVote(losingTeam);
@@ -652,10 +698,10 @@ void SurrenderVoteResultHandler(Handle vote, int num_votes, int num_clients, con
     FormatEx(message, sizeof(message), "%T", "SurrenderPassed", LANG_SERVER);
     DisplayBuiltinVotePass(vote, message);
     CPrintToChatAll("%t", "SurrenderResult", g_iFinalScores[g_iSurrenderTeam], g_iFinalScores[opponent]);
-    g_iNextMapPick = PickNextMapIndex();
+    g_iWinnerTeam = opponent;
     EmitSoundToAll(VICTORY_SOUND);
     CPrintToChatAll("%t", "SurrenderClosing");
-    CPrintToChatAll("{orange}[%t]{default} %t", "Tag", "NextMap", g_sOfficialCampaigns[g_iNextMapPick]);
+    PrepareNextCampaign();
     g_hSurrenderTimer = CreateTimer(1.0, SurrenderProgress_Timer, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
     MaterializeSurrenderInfected();
 }
@@ -730,16 +776,17 @@ Action SurrenderProgress_Timer(Handle timer)
             {
                 ApplySurrenderScores();
                 g_hSurrenderTimer = null;
-                ChangeMap_Timer(null);
+                if (!g_bRotationStarted)
+                    ChangeMap_Timer(null);
                 return Plugin_Stop;
             }
         }
     }
 
-    if (g_SurrenderPhase == Surrender_WaitChange)
-        PrintHintTextToAll("%t", "CeremonyCountdown", g_sOfficialCampaigns[g_iNextMapPick], RoundToCeil(remaining));
-    else
+    if (g_SurrenderPhase != Surrender_WaitChange)
         PrintHintTextToAll("%t", "SurrenderClosing");
+    else if (!g_bRotationStarted)
+        PrintHintTextToAll("%t", "CeremonyCountdown", g_sOfficialCampaigns[g_iNextMapPick], RoundToCeil(remaining));
 
     return Plugin_Continue;
 }
@@ -951,14 +998,17 @@ void ContinueVoteResultHandler(Handle vote, int num_votes, int num_clients, cons
 void ScheduleEarlyVictory()
 {
     g_bEndingMatch = true;
-    g_iNextMapPick = PickNextMapIndex();
 
     PrecacheSound(VICTORY_SOUND);
     EmitSoundToAll(VICTORY_SOUND);
 
-    CPrintToChatAll("{orange}[%t]{default} %t", "Tag", "NextMap", g_sOfficialCampaigns[g_iNextMapPick]);
+    PrepareNextCampaign();
 
-    g_iCountdown = RoundToNearest(g_cvSlayDelay.FloatValue + g_cvChangeDelay.FloatValue);
+    float countdown = g_cvSlayDelay.FloatValue;
+    if (!g_bRotationVote)
+        countdown += g_cvChangeDelay.FloatValue;
+
+    g_iCountdown = RoundToNearest(countdown);
 
     KillCountdownTimer();
     Countdown_Timer(null);
@@ -976,7 +1026,10 @@ Action Countdown_Timer(Handle timer)
     }
 
     char hint[192];
-    FormatEx(hint, sizeof(hint), "%T", "CeremonyCountdown", LANG_SERVER, g_sOfficialCampaigns[g_iNextMapPick], g_iCountdown);
+    if (g_bRotationVote)
+        FormatEx(hint, sizeof(hint), "%T", "CeremonyCountdownVote", LANG_SERVER, g_iCountdown);
+    else
+        FormatEx(hint, sizeof(hint), "%T", "CeremonyCountdown", LANG_SERVER, g_sOfficialCampaigns[g_iNextMapPick], g_iCountdown);
     PrintHintTextToAll(hint);
 
     g_iCountdown--;
@@ -988,6 +1041,12 @@ Action Slay_Timer(Handle timer)
 {
     ServerCommand("sm_slay @all");
 
+    if (StartRotationVote())
+    {
+        KillCountdownTimer();
+        return Plugin_Stop;
+    }
+
     CreateTimer(g_cvChangeDelay.FloatValue, ChangeMap_Timer, _, TIMER_FLAG_NO_MAPCHANGE);
 
     return Plugin_Stop;
@@ -997,12 +1056,48 @@ Action ChangeMap_Timer(Handle timer)
 {
     KillCountdownTimer();
 
+    if (StartRotationVote())
+        return Plugin_Stop;
+
     if (g_iNextMapPick < 0)
         g_iNextMapPick = PickNextMapIndex();
+
+    if (LibraryExists(CAMPAIGN_ROTATION_LIBRARY))
+        CampaignRotation_RecordCompleted();
 
     ServerCommand("changelevel %s", g_sOfficialFirstMaps[g_iNextMapPick]);
 
     return Plugin_Stop;
+}
+
+void PrepareNextCampaign()
+{
+    g_bRotationVote = g_hMapQueue.Length == 0 && LibraryExists(CAMPAIGN_ROTATION_LIBRARY) && CampaignRotation_IsAvailable();
+
+    if (g_bRotationVote)
+    {
+        CPrintToChatAll("{orange}[%t]{default} %t", "Tag", "WinnersPick");
+        return;
+    }
+
+    g_iNextMapPick = PickNextMapIndex();
+    CPrintToChatAll("{orange}[%t]{default} %t", "Tag", "NextMap", g_sOfficialCampaigns[g_iNextMapPick]);
+}
+
+bool StartRotationVote()
+{
+    if (!g_bRotationVote)
+        return false;
+
+    g_bRotationVote = false;
+
+    if (LibraryExists(CAMPAIGN_ROTATION_LIBRARY) && CampaignRotation_StartVote(g_iWinnerTeam))
+        return true;
+
+    g_iNextMapPick = PickNextMapIndex();
+    CPrintToChatAll("{orange}[%t]{default} %t", "Tag", "NextMap", g_sOfficialCampaigns[g_iNextMapPick]);
+
+    return false;
 }
 
 void KillCountdownTimer()

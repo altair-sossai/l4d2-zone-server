@@ -54,6 +54,7 @@ As mensagens de chat mostradas aos jogadores ficam em [`addons/sourcemod/transla
 | [l4d2_spec_lister](#l4d2_spec_lister) | Permite que espectadores escolham qual time ouvem |
 | [l4d2_forced_names](#l4d2_forced_names) | Fixa um nome para SteamIDs específicos |
 | [l4d2_campaign_vote](#l4d2_campaign_vote) | Permite que qualquer jogador vote para trocar para qualquer campanha instalada |
+| [l4d2_campaign_rotation](#l4d2_campaign_rotation) | Deixa o time vencedor votar a próxima campanha, deixando de fora as últimas concluídas |
 | [l4d2_lerp_advisor](#l4d2_lerp_advisor) | Diz aos jogadores com lerp inválido quais comandos de rede executar |
 | [l4d2_fix](#l4d2_fix) | Deixa os jogadores ajustarem a vida de um sobrevivente, darem pills, levantarem um caído ou restaurarem a vida do Tank por votação do time adversário |
 
@@ -143,19 +144,19 @@ O dano é ignorado quando a vítima está incapacitada, pendurada ou caindo de u
 
 ## l4d2_early_victory
 
-**Fonte:** [`scripting/l4d2_early_victory.sp`](../../addons/sourcemod/scripting/l4d2_early_victory.sp) · **Versão:** 1.7.2
+**Fonte:** [`scripting/l4d2_early_victory.sp`](../../addons/sourcemod/scripting/l4d2_early_victory.sp) · **Versão:** 1.8.0
 
 **Rendição por equipe** — `!surrender` ou `!render` abre uma votação somente para os humanos da própria equipe, inclusive jogadores mortos. Espectadores não podem iniciar nem votar. Por padrão, fica disponível a partir do segundo mapa, em qualquer round, após 10 segundos de live. Os votos Sim precisam superar estritamente 50% dos integrantes elegíveis no início: em quatro jogadores, são necessários três. Abstenções não aprovam a rendição; saída ou troca de equipe de um eleitor cancela a votação. Uma tentativa recusada ou cancelada aplica um intervalo de 60 segundos para aquela equipe.
 
-Ao aprovar, o resultado é fixado: o adversário recebe `max(placar A, placar B) + l4d2_surrender_points` (250 por padrão), preservando o placar de quem se rendeu e a identidade da equipe durante a troca de lados. O placar final é reaplicado um frame depois de cada atualização de placar do jogo, nunca dentro dela, porque o native que o grava chama de novo a mesma função interceptada. O plugin bloqueia novas votações, anuncia cada etapa e mata todos após `l4d2_early_victory_slay_delay`. Se era o primeiro round, aguarda o segundo, protege a espera de `l4d2_surrender_forcestart_delay` contra ready ou forcestart antecipados, executa `sm_forcestart`, aguarda o evento de live e mata todos após `l4d2_surrender_second_slay_delay`. Esse fluxo exige ReadyUp manual ou por equipe (modos 1 ou 3), com auto-ready desativado; no segundo round essa restrição não se aplica. Se o forcestart não produzir live no tempo esperado, há retentativa, aviso aos jogadores e diagnóstico no log; a campanha não é trocada com rounds incompletos. Os infectados humanos são preparados após a aprovação, após o live do segundo round e logo antes dos slays, garantindo os registros de spawn exigidos pela API. Só troca de campanha após concluir o segundo round e esperar `l4d2_early_victory_change_delay`, com mínimo efetivo de 2 segundos para a gravação do PlayStats. O envio continua pelo sincronizador existente no próximo round; o plugin não aguarda confirmação HTTP. A habilitação da rendição é independente da detecção automática de vitória. As regras de liberação (segundo mapa, qualquer round, 10 segundos de live e maioria estrita dos integrantes) são fixas; a duração da votação reutiliza `l4d2_early_victory_vote_duration`.
+Ao aprovar, o resultado é fixado: o adversário recebe `max(placar A, placar B) + l4d2_surrender_points` (250 por padrão), preservando o placar de quem se rendeu e a identidade da equipe durante a troca de lados. O placar final é reaplicado um frame depois de cada atualização de placar do jogo, nunca dentro dela, porque o native que o grava chama de novo a mesma função interceptada. O plugin bloqueia novas votações, anuncia cada etapa e mata todos após `l4d2_early_victory_slay_delay`. Se era o primeiro round, aguarda o segundo, protege a espera de `l4d2_surrender_forcestart_delay` contra ready ou forcestart antecipados, executa `sm_forcestart`, aguarda o evento de live e mata todos após `l4d2_surrender_second_slay_delay`. Esse fluxo exige ReadyUp manual ou por equipe (modos 1 ou 3), com auto-ready desativado; no segundo round essa restrição não se aplica. Se o forcestart não produzir live no tempo esperado, há retentativa, aviso aos jogadores e diagnóstico no log; a campanha não é trocada com rounds incompletos. Os infectados humanos são preparados após a aprovação, após o live do segundo round e logo antes dos slays, garantindo os registros de spawn exigidos pela API. Só troca de campanha após concluir o segundo round e esperar `l4d2_early_victory_change_delay`, com mínimo efetivo de 2 segundos para a gravação do PlayStats. Quando o [`l4d2_campaign_rotation`](#l4d2_campaign_rotation) assume a próxima campanha, o menu dele abre assim que o segundo round termina; o placar final continua sendo reaplicado nesse prazo, mas quem troca o mapa é o `l4d2_campaign_rotation`, cujo `l4d2_campaign_rotation_change_delay` mantém o mesmo mínimo de 2 segundos. O envio continua pelo sincronizador existente no próximo round; o plugin não aguarda confirmação HTTP. A habilitação da rendição é independente da detecção automática de vitória. As regras de liberação (segundo mapa, qualquer round, 10 segundos de live e maioria estrita dos integrantes) são fixas; a duração da votação reutiliza `l4d2_early_victory_vote_duration`.
 
 **O que faz** — Detecta quando uma campanha versus já está decidida antes do último mapa. Durante a segunda rodada do capítulo configurado (por padrão o 4º mapa, nunca um final), verifica o placar a cada 5 segundos (não enquanto há um tank vivo ou um sobrevivente incapacitado). A partida está decidida quando o time que joga de sobrevivente está à frente por pelo menos `min_diff`, ou não consegue mais ficar a menos de `min_diff` do outro time nem com a pontuação máxima que resta no mapa. Então todos recebem *"Game decided ({score} x {score}). Losing team will vote."* e o time perdedor recebe uma votação curta com o título *"Game decided, keep playing?"*:
 
 - Se pelo menos metade do time perdedor votar Sim (votos não dados contam como Não) → *"Losing team chose to continue."* e a partida segue normalmente. Se a votação for cancelada → *"Vote cancelled. Match continues."*
-- Caso contrário → *"No majority to continue. Ending match."*, toca um som de vitória, a próxima campanha é anunciada (*"Next campaign: {name}"*) com uma contagem regressiva na tela (*"Next campaign: {name} - changing map in {n}s"*), todos são mortos depois de `slay_delay`, e o servidor troca para o primeiro mapa da próxima campanha depois de mais `change_delay` segundos.
+- Caso contrário → *"No majority to continue. Ending match."*, toca um som de vitória, a próxima campanha é anunciada (*"Next campaign: {name}"*) com uma contagem regressiva na tela (*"Next campaign: {name} - changing map in {n}s"*), todos são mortos depois de `slay_delay`, e o servidor troca para o primeiro mapa da próxima campanha depois de mais `change_delay` segundos. Quando o time vencedor vota a próxima campanha (veja abaixo), o anúncio e a contagem dizem isso, e a votação substitui o `change_delay`.
 - Durante a segunda rodada desse capítulo, votações para trocar de campanha são bloqueadas: *"Map change blocked until the match ends."* Quando a trava de troca de campanha está ativa e a rendição está habilitada para aquele mapa e round, a mensagem orienta o jogador a usar `!surrender`. Durante um encerramento já aprovado, pede para aguardar a próxima campanha.
 
-A próxima campanha é o primeiro item de uma fila de rotação (veja abaixo); quando a fila está vazia, é uma aleatória entre as 10 campanhas oficiais que o plugin conhece (Dead Center, Dark Carnival, Swamp Fever, Hard Rain, The Parish, No Mercy, Death Toll, Dead Air, Blood Harvest, Cold Stream). A campanha em jogo é removida da fila no início do mapa. Um admin pode adicionar campanhas à fila ou limpá-la por um menu (*"Queue the next campaigns (in queue: {n})"* / *"Clear list"*); cada mudança é anunciada (*"The next campaigns are: …"*).
+A próxima campanha é o primeiro item da fila que um admin monta por um menu (*"Queue the next campaigns (in queue: {n})"* / *"Clear list"*; cada mudança é anunciada: *"The next campaigns are: …"*). A campanha em jogo é removida da fila no início do mapa. Quando a fila está vazia e o [`l4d2_campaign_rotation`](#l4d2_campaign_rotation) está carregado e ativo, quem escolhe a próxima campanha é o time vencedor: o encerramento anuncia *"The winning team will choose the next campaign."* no lugar de uma campanha, e a troca de mapa passa para aquele plugin. Na vitória antecipada, a contagem na tela mostra *"The winning team will choose the next campaign in {n}s"* e o menu abre no momento em que todos são mortos; na rendição, abre assim que o segundo round termina. Com campanhas na fila, vale a campanha do admin e nada é votado. Sem fila e sem a rotação, ou quando a rotação não consegue rodar, é uma aleatória entre as 10 campanhas oficiais que o plugin conhece (Dead Center, Dark Carnival, Swamp Fever, Hard Rain, The Parish, No Mercy, Death Toll, Dead Air, Blood Harvest, Cold Stream); quando ele mesmo troca o mapa, avisa o `l4d2_campaign_rotation` de que a campanha foi concluída.
 
 **Objetivo** — Evitar jogar um último mapa sem sentido quando o resultado já está definido, e girar o servidor para uma campanha nova de forma limpa.
 
@@ -179,20 +180,19 @@ A próxima campanha é o primeiro item de uma fila de rotação (veja abaixo); q
 
 | Comando | Acesso | Descrição |
 |---------|--------|-------------|
-| `l4d2_early_victory_queue "<Campaign>"` | servidor (cfg) | Adiciona uma campanha oficial à fila de rotação (uma por linha); nomes desconhecidos são registrados como erro |
+| `l4d2_early_victory_queue "<Campaign>"` | servidor (cfg) | Adiciona uma campanha oficial à fila (uma por linha); nomes desconhecidos são registrados como erro. Este servidor não usa mais |
 | `l4d2_early_victory_queue_lock` | servidor (cfg) | Trava a fila; chamadas seguintes de `l4d2_early_victory_queue` são ignoradas |
-| `sm_setnextcampaign` | `ADMFLAG_CHANGEMAP` | Menu para adicionar campanhas à fila ou limpá-la |
+| `sm_setnextcampaign` | `ADMFLAG_CHANGEMAP` | Menu para adicionar campanhas à fila ou limpá-la; uma campanha na fila vence a votação do `l4d2_campaign_rotation` |
 | `sm_early_victory_debug` | `ADMFLAG_ROOT` | Mostra os placares internos e o detalhamento dos bônus para depuração |
 | `sm_surrender`, `sm_render` | jogadores das equipes | Votação para a própria equipe se render e perder a partida |
 
-**Como configurar** — Defina as ConVars via `confogl_addcvar` no `shared_cvars.cfg` e, logo depois, monte a rotação de campanhas com linhas `l4d2_early_victory_queue` diretas, terminando com `l4d2_early_victory_queue_lock`. Exemplo (resumido do [`zonemod/shared_cvars.cfg`](../../cfg/cfgogl/zonemod/shared_cvars.cfg)):
+**Natives** — Biblioteca `l4d2_early_victory` ([`include/l4d2_early_victory.inc`](../../addons/sourcemod/scripting/include/l4d2_early_victory.inc)), usada pelo `l4d2_campaign_rotation`: `EarlyVictory_IsEndingMatch()` diz se há um encerramento de partida aprovado em andamento, e `EarlyVictory_TakeQueuedMap(map, maxlength)` tira a primeira campanha da fila e devolve o primeiro mapa dela.
+
+**Como configurar** — Defina as ConVars via `confogl_addcvar` no `shared_cvars.cfg` e termine com `l4d2_early_victory_queue_lock`. A fila começa vazia, então só guarda as campanhas que um admin adiciona com `sm_setnextcampaign`; a rotação de campanhas fica no [`l4d2_campaign_rotation`](#l4d2_campaign_rotation) (`l4d2_campaign_rotation_pool`). Linhas `l4d2_early_victory_queue` antes da trava ainda encheriam a fila, e essas campanhas venceriam a votação do time vencedor. Exemplo (resumido do [`zonemod/shared_cvars.cfg`](../../cfg/cfgogl/zonemod/shared_cvars.cfg)):
 
 ```
 confogl_addcvar l4d2_early_victory_chapter 4
 confogl_addcvar l4d2_early_victory_min_diff 15
-l4d2_early_victory_queue "The Parish"
-l4d2_early_victory_queue "Hard Rain"
-l4d2_early_victory_queue "Death Toll"
 l4d2_early_victory_queue_lock
 ```
 
@@ -361,9 +361,9 @@ Os jogadores deste servidor ficam no hub; o arquivo tem só um exemplo.
 
 ## l4d2_campaign_vote
 
-**Fonte:** [`scripting/l4d2_campaign_vote.sp`](../../addons/sourcemod/scripting/l4d2_campaign_vote.sp) · **Versão:** 1.0.1
+**Fonte:** [`scripting/l4d2_campaign_vote.sp`](../../addons/sourcemod/scripting/l4d2_campaign_vote.sp) · **Versão:** 1.1.0
 
-**O que faz** — Permite que qualquer jogador navegue por todas as campanhas instaladas — oficiais e customizadas — e inicie uma votação de troca de mapa por um menu, sem precisar de permissão de admin. Digitar `!votecampaign` (ou `!votecamp`) abre um menu com o título *"Choose a campaign to start a map change vote:"* listando todas as campanhas em ordem alfabética. A lista é montada lendo os arquivos `missions/*.txt` de dentro dos addons VPK montados (pelo sistema de arquivos da Valve), então sempre reflete o que está realmente instalado. As 14 campanhas oficiais aparecem com o nome em inglês (Dead Center, Dark Carnival, …); campanhas customizadas aparecem com o título do próprio VPK. Selecionar um item executa `callvote changemission <Name>` como se o jogador tivesse digitado, iniciando a votação padrão de troca de campanha. Se a lista de campanhas não puder ser lida, o jogador recebe *"Could not read the campaign list."*
+**O que faz** — Permite que qualquer jogador navegue por todas as campanhas instaladas — oficiais e customizadas — e inicie uma votação de troca de mapa por um menu, sem precisar de permissão de admin. Digitar `!votecampaign` (ou `!votecamp`) abre um menu com o título *"Choose a campaign to start a map change vote:"* listando todas as campanhas em ordem alfabética. A lista é montada lendo os arquivos `missions/*.txt` de dentro dos addons VPK montados (pelo sistema de arquivos da Valve), então sempre reflete o que está realmente instalado. As 14 campanhas oficiais aparecem com o nome em inglês (Dead Center, Dark Carnival, …); campanhas customizadas aparecem com o título do próprio VPK. Selecionar um item executa `callvote changemission <Name>` como se o jogador tivesse digitado, iniciando a votação padrão de troca de campanha. Se a lista de campanhas não puder ser lida, o jogador recebe *"Could not read the campaign list."* Quando o [`l4d2_campaign_rotation`](#l4d2_campaign_rotation) está carregado, as campanhas que ele bloqueia (as últimas concluídas) aparecem desabilitadas com o sufixo *"(played recently)"*; sem ele, o menu não muda.
 
 **Objetivo** — Dar aos jogadores uma forma simples e independente de propor uma troca de campanha pela votação nativa do jogo, incluindo campanhas customizadas.
 
@@ -378,6 +378,63 @@ Os jogadores deste servidor ficam no hub; o arquivo tem só um exemplo.
 | `sm_refreshcampaigns` | `ADMFLAG_CHANGEMAP` | Recarrega o `campaign_vote.cfg` e limpa a lista de campanhas em cache para que ela seja lida de novo na próxima abertura do menu |
 
 **Como configurar** — Opcionalmente edite o [`configs/campaign_vote.cfg`](../../addons/sourcemod/configs/campaign_vote.cfg) (formato KeyValues) para esconder campanhas do menu (`IgnoredCampaigns`) ou trocar o título exibido de uma campanha (`CustomTitles`); `<name>` precisa ser exatamente o `Name` bruto da missão (veja `sm_listcampaigns`). O arquivo é lido de novo a cada execução de config. Os textos mostrados aos jogadores (título do menu e mensagens) ficam em [`addons/sourcemod/translations/l4d2_campaign_vote.phrases.txt`](../../addons/sourcemod/translations/l4d2_campaign_vote.phrases.txt) (inglês, português e espanhol). A votação `changemission` precisa estar habilitada nas configurações de votação do servidor para a votação realmente começar.
+
+---
+
+## l4d2_campaign_rotation
+
+**Fonte:** [`scripting/l4d2_campaign_rotation.sp`](../../addons/sourcemod/scripting/l4d2_campaign_rotation.sp) · **Versão:** 1.0.0
+
+**O que faz** — Quando um jogo versus termina, deixa o time vencedor escolher a próxima campanha, deixando de fora as campanhas concluídas mais recentemente. Só os jogadores humanos do time com o maior placar da campanha recebem um menu com o título *"Choose the next campaign:"* (espectadores não votam), no mesmo estilo do menu de capitães do `l4d2_mix` (com páginas, sem botão de sair). Ele lista as campanhas do pool, menos as últimas `l4d2_campaign_rotation_history` concluídas. Todos leem *"The winning team is choosing the next campaign."* e uma contagem regressiva na tela (*"The winning team is choosing the next campaign: {n}s"*), e cada voto é anunciado (*"{player} voted for {campaign}."*). A votação termina depois de `l4d2_campaign_rotation_vote_duration` segundos ou assim que todos os vencedores votam:
+
+- Vence a campanha mais votada: *"Next campaign: {campaign} (votes: {n})"*.
+- Um empate é sorteado entre as campanhas empatadas: *"Tie in the vote. Campaign drawn: {campaign} (votes: {n})"*.
+- Se ninguém votar, ou não sobrar nenhum vencedor no jogo, é sorteada uma das campanhas que podem ser votadas: *"Nobody voted. Campaign drawn: {campaign}"*.
+- Se só uma campanha puder ser votada, ela é usada sem menu: *"Only one campaign can be played now: {campaign}"*.
+
+Depois o servidor troca para o primeiro mapa dessa campanha após `l4d2_campaign_rotation_change_delay` segundos. Um jogo termina, e a votação abre, em três casos:
+
+- O `l4d2_early_victory` encerra uma partida decidida: o menu abre no momento em que todos são mortos.
+- Um `!surrender` aprovado termina: o menu abre assim que o segundo round termina (o automático, quando a equipe se rendeu no primeiro round).
+- O segundo round do último mapa da campanha termina: o menu abre 2 segundos depois do fim do round. Aqui, um placar da campanha empatado não faz nada, e o jogo segue o curso normal. Se um admin colocou campanhas na fila com `sm_setnextcampaign` (a fila do `l4d2_early_victory`), a primeira é carregada no lugar da votação: *"Next campaign chosen by an admin: {campaign}"*.
+
+A votação é curta e abre logo no fim do round porque o jogo passa sozinho para o próximo mapa alguns segundos depois do segundo round (o `l4d2_map_transitions` já conta com 15 segundos).
+
+Uma campanha entra no histórico de campanhas concluídas só quando o jogo termina de um desses três jeitos; trocar de campanha no meio de um jogo não conta. O histórico é salvo em `addons/sourcemod/data/l4d2_campaign_rotation.txt` (a mais recente primeiro), então sobrevive a reinícios. Um `callvote ChangeMission` para uma campanha do histórico, pelo `!votecamp` ou pelo menu de votação do jogo, é bloqueado a qualquer momento com *"{campaign} was one of the last {n} completed campaigns and is out of the rotation for now. Pick another campaign."*, mesmo quando é um admin que inicia; comandos de admin como `sm_map`, `changelevel` e `sm_setnextcampaign` nunca são bloqueados. Enquanto o menu está aberto ou o mapa está para trocar, toda votação `ChangeMission` e `ChangeChapter` é bloqueada: *"Map change blocked while the winning team chooses the next campaign."*
+
+O plugin inteiro fica inativo (sem menu, sem bloqueio, sem histórico) enquanto `l4d2_campaign_rotation_enabled` é `0` ou durante um jogo do campeonato (quando o `l4d2_championship_access` do L4D2 PlayStats Hub coloca `l4d2_championship_game` em `1`).
+
+**Objetivo** — Deixar quem venceu decidir para onde o servidor vai, sem repetir as campanhas que acabaram de ser jogadas.
+
+**ConVars**
+
+| ConVar | Padrão | Descrição |
+|--------|---------|-------------|
+| `l4d2_campaign_rotation_enabled` | `1` | Ativa (`1`) / desativa (`0`) o plugin: sem menu, sem bloqueio e sem histórico |
+| `l4d2_campaign_rotation_vote_duration` | `10` | Segundos que o time vencedor tem para votar (mínimo 5) |
+| `l4d2_campaign_rotation_change_delay` | `2.0` | Segundos depois da votação antes de trocar para a campanha escolhida (mínimo 2, para o PlayStats gravar o último round) |
+| `l4d2_campaign_rotation_history` | `2` | Quantas das últimas campanhas concluídas ficam fora da votação e bloqueadas nas votações de troca de campanha (0 a 10) |
+
+**Comandos**
+
+| Comando | Acesso | Descrição |
+|---------|--------|-------------|
+| `l4d2_campaign_rotation_pool "<Name>"` | servidor (cfg) | Adiciona uma campanha ao pool pelo `Name` da missão (ex.: `L4D2C5`; veja `sm_listcampaigns`), uma por linha; repetidas são ignoradas, e uma campanha que não está instalada é registrada como erro e fica fora do menu |
+| `sm_campaign_rotation` | `ADMFLAG_CHANGEMAP` | Mostra o pool, as últimas campanhas concluídas, a campanha atual e as campanhas que podem ser votadas agora |
+
+**Natives** — Biblioteca `l4d2_campaign_rotation` ([`include/l4d2_campaign_rotation.inc`](../../addons/sourcemod/scripting/include/l4d2_campaign_rotation.inc)), usada pelo `l4d2_early_victory` e pelo `l4d2_campaign_vote`: `CampaignRotation_IsAvailable()`, `CampaignRotation_StartVote(winnerCampaignTeam)`, `CampaignRotation_IsRestricted(campaign)` e `CampaignRotation_RecordCompleted()`.
+
+**Como configurar** — Defina as ConVars via `confogl_addcvar` no `shared_cvars.cfg` e, logo depois, monte o pool com linhas `l4d2_campaign_rotation_pool` diretas, uma por campanha; o menu as lista nessa ordem. As campanhas oficiais aparecem com o nome em inglês e as customizadas com o título do próprio VPK. Se nenhuma campanha do pool puder ser votada, o erro é registrado e não há votação (o `l4d2_early_victory` então sorteia a campanha ele mesmo). Requer o `left4dhooks`. Os textos mostrados aos jogadores ficam em [`addons/sourcemod/translations/l4d2_campaign_rotation.phrases.txt`](../../addons/sourcemod/translations/l4d2_campaign_rotation.phrases.txt) (inglês, português e espanhol). Exemplo (resumido do [`zonemod/shared_cvars.cfg`](../../cfg/cfgogl/zonemod/shared_cvars.cfg)):
+
+```
+confogl_addcvar l4d2_campaign_rotation_enabled 1
+confogl_addcvar l4d2_campaign_rotation_vote_duration 10
+confogl_addcvar l4d2_campaign_rotation_change_delay 2.0
+confogl_addcvar l4d2_campaign_rotation_history 2
+l4d2_campaign_rotation_pool "L4D2C5"
+l4d2_campaign_rotation_pool "L4D2C4"
+l4d2_campaign_rotation_pool "L4D2C10"
+```
 
 ---
 

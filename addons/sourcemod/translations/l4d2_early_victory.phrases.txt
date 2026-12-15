@@ -133,4 +133,13 @@
     {
         "en"    "Surrender: the second round has not reached live. Retrying; an admin may need to check ReadyUp."
     }
+    "WinnersPick"
+    {
+        "en"    "The winning team will choose the next campaign."
+    }
+    "CeremonyCountdownVote"
+    {
+        "#format"    "{1:d}"
+        "en"         "The winning team will choose the next campaign in {1}s"
+    }
 }
