@@ -469,7 +469,7 @@ Qué hace cada plugin, sus ConVars y comandos: [Conectar un servidor de juego](h
 
 > **No es obra original.** Este plugin fue creado por **Luckylock (LuckyServ)** — repositorio original: <https://github.com/LuckyServ/>. La copia de este repositorio fue **modificada con correcciones y ajustes para este servidor** (integración con la cola, mensajes traducidos/localizados y ajustes de comportamiento). Todo el mérito del plugin original es de su autor.
 
-**Fuente (versión de este servidor):** [`scripting/l4d2_mix.sp`](../../addons/sourcemod/scripting/l4d2_mix.sp) · **Versión:** 5.1.2
+**Fuente (versión de este servidor):** [`scripting/l4d2_mix.sp`](../../addons/sourcemod/scripting/l4d2_mix.sp) · **Versión:** 5.1.3
 
 **Qué hace** — Organiza un "mix": los jugadores votan para empezar, todos pasan a espectador, los capitanes se eligen por votación y los capitanes eligen sus equipos mediante menús en el juego. Mensajes que ven los jugadores (con el prefijo *"Mix Manager:"*):
 

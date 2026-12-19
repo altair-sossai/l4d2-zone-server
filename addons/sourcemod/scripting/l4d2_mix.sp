@@ -105,7 +105,7 @@ public Plugin myinfo =
     name = "L4D2 Mix Manager",
     author = "Luckylock (co-author: Altair Sossai)",
     description = "Provides ability to pick captains and teams through menus",
-    version = "5.1.2",
+    version = "5.1.3",
     url = "https://github.com/LuckyServ/"
 };
 
@@ -132,6 +132,7 @@ public void OnPluginStart()
     AddCommandListener(KickSpecs_CallBack, "sm_kickspecs");
 
     HookEvent("player_team", Event_PlayerTeam);
+    HookEvent("player_disconnect", Event_PlayerDisconnect, EventHookMode_Pre);
 
     g_smVoteResults = new StringMap();
     g_smSwapWhitelist = new StringMap();
@@ -180,8 +181,14 @@ public void OnClientPutInServer(int client)
     }
 }
 
-public void OnClientDisconnect(int client)
+// OnClientDisconnect also runs for everyone on a map change, when nobody is leaving
+void Event_PlayerDisconnect(Event event, const char[] name, bool dontBroadcast)
 {
+    int client = GetClientOfUserId(event.GetInt("userid"));
+
+    if (client < 1)
+        return;
+
     if (g_iCurrentState != STATE_NO_MIX && IsClientInPlayers(client))
     {
         HandleMixAbandon(client);
