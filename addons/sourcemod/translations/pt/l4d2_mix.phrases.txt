@@ -186,6 +186,21 @@
         "#format"    "{1:N},{2:d}"
         "pt"         "O jogador {lightgreen}{1} {default}saiu da partida e foi banido por {olive}{2}{default} minutos por abandonar o mix."
     }
+    "PlayerLeftBeforeLive"
+    {
+        "#format"    "{1:N},{2:d}"
+        "pt"         "O jogador {lightgreen}{1} {default}saiu antes de o jogo começar e tem {olive}{2}{default} segundos para voltar, ou conta como abandono do mix."
+    }
+    "PlayerAbandonedWarning"
+    {
+        "#format"    "{1:s},{2:d}"
+        "pt"         "O jogador {lightgreen}{1} {default}abandonou o mix. Se abandonar novamente, será banido por {olive}{2}{default} minutos."
+    }
+    "PlayerAbandonedBan"
+    {
+        "#format"    "{1:s},{2:d}"
+        "pt"         "O jogador {lightgreen}{1} {default}foi banido por {olive}{2}{default} minutos por abandonar o mix."
+    }
     "KickSpecsDuringMix"
     {
         "pt"    "Você não pode iniciar uma votação para expulsar os espectadores durante o mix."

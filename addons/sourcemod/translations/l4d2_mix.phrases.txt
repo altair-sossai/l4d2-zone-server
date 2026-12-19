@@ -186,6 +186,21 @@
         "#format"    "{1:N},{2:d}"
         "en"         "Player {lightgreen}{1} {default}left the game and was banned for {olive}{2}{default} minutes for abandoning the mix."
     }
+    "PlayerLeftBeforeLive"
+    {
+        "#format"    "{1:N},{2:d}"
+        "en"         "Player {lightgreen}{1} {default}left before the game started and has {olive}{2}{default} seconds to come back, or it counts as abandoning the mix."
+    }
+    "PlayerAbandonedWarning"
+    {
+        "#format"    "{1:s},{2:d}"
+        "en"         "Player {lightgreen}{1} {default}abandoned the mix. If they abandon again, they will be banned for {olive}{2}{default} minutes."
+    }
+    "PlayerAbandonedBan"
+    {
+        "#format"    "{1:s},{2:d}"
+        "en"         "Player {lightgreen}{1} {default}was banned for {olive}{2}{default} minutes for abandoning the mix."
+    }
     "KickSpecsDuringMix"
     {
         "en"    "You cannot start a vote to kick spectators during a mix."

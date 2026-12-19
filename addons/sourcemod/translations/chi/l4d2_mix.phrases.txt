@@ -186,6 +186,21 @@
         "#format"    "{1:N},{2:d}"
         "chi"        "玩家 {lightgreen}{1} {default}已离开游戏，因中途放弃 Mix 被封禁 {olive}{2}{default} 分钟。"
     }
+    "PlayerLeftBeforeLive"
+    {
+        "#format"    "{1:N},{2:d}"
+        "chi"        "玩家 {lightgreen}{1} {default}在比赛开始前离开，须在 {olive}{2}{default} 秒内返回，否则视为放弃 Mix。"
+    }
+    "PlayerAbandonedWarning"
+    {
+        "#format"    "{1:s},{2:d}"
+        "chi"        "玩家 {lightgreen}{1} {default}放弃了 Mix。若再次放弃，将被封禁 {olive}{2}{default} 分钟。"
+    }
+    "PlayerAbandonedBan"
+    {
+        "#format"    "{1:s},{2:d}"
+        "chi"        "玩家 {lightgreen}{1} {default}因放弃 Mix 被封禁 {olive}{2}{default} 分钟。"
+    }
     "KickSpecsDuringMix"
     {
         "chi"    "Mix 进行期间，你不能发起踢出旁观者的投票。"

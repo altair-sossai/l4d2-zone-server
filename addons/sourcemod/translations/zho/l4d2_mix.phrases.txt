@@ -186,6 +186,21 @@
         "#format"    "{1:N},{2:d}"
         "zho"        "玩家 {lightgreen}{1} {default}已離開遊戲，因中途放棄 Mix 被封鎖 {olive}{2}{default} 分鐘。"
     }
+    "PlayerLeftBeforeLive"
+    {
+        "#format"    "{1:N},{2:d}"
+        "zho"        "玩家 {lightgreen}{1} {default}在比賽開始前離開，須在 {olive}{2}{default} 秒內返回，否則視為放棄 Mix。"
+    }
+    "PlayerAbandonedWarning"
+    {
+        "#format"    "{1:s},{2:d}"
+        "zho"        "玩家 {lightgreen}{1} {default}放棄了 Mix。若再次放棄，將被封鎖 {olive}{2}{default} 分鐘。"
+    }
+    "PlayerAbandonedBan"
+    {
+        "#format"    "{1:s},{2:d}"
+        "zho"        "玩家 {lightgreen}{1} {default}因放棄 Mix 被封鎖 {olive}{2}{default} 分鐘。"
+    }
     "KickSpecsDuringMix"
     {
         "zho"    "Mix 進行期間，你不能發起踢出觀眾的投票。"

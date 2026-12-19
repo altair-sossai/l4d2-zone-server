@@ -55,6 +55,10 @@ ConVar g_cvStartVotes,
        g_cvAdditionalPlayersAfterMix,
        g_cvKickSpecsBlockTime,
        g_cvAbandonBanTime,
+       g_cvAbandonWarningTime,
+       g_cvAbandonUntilLive,
+       g_cvAbandonReturnTime,
+       g_cvAbandonCountKicks,
        g_cvCaptainVoteDuration;
 
 Menu g_mMixMenu;
@@ -63,6 +67,8 @@ StringMap g_smVoteResults,
           g_smSwapWhitelist,
           g_smPlayers,
           g_smAbandoners,
+          g_smDraftedPlayers,
+          g_smPendingReturns,
           g_smRankingVoteResults;
 
 ArrayList g_alRankingSurvivors,
@@ -76,9 +82,12 @@ int g_iCurrentState = STATE_NO_MIX,
     g_iSurvivorsPick = 0,
     g_iRankingCallsCount = 0,
     g_iRankingRequest = 0,
-    g_iRankingAssigned = 0;
+    g_iRankingAssigned = 0,
+    g_iDraft = 0,
+    g_iAbandonedDraft = 0;
 
-bool g_bRankingRequestPending = false;
+bool g_bRankingRequestPending = false,
+     g_bWaitingForLive = false;
 
 float g_fMixEndedTime = 0.0;
 
@@ -105,7 +114,7 @@ public Plugin myinfo =
     name = "L4D2 Mix Manager",
     author = "Luckylock (co-author: Altair Sossai)",
     description = "Provides ability to pick captains and teams through menus",
-    version = "5.1.3",
+    version = "5.2.0",
     url = "https://github.com/LuckyServ/"
 };
 
@@ -118,6 +127,10 @@ public void OnPluginStart()
     g_cvAdditionalPlayersAfterMix = CreateConVar("l4d2_mix_additional_players_after_mix", "2", "Additional players required to vote after each mix starts before the game goes live (0 disables)", FCVAR_NOTIFY, true, 0.0);
     g_cvKickSpecsBlockTime = CreateConVar("l4d2_mix_kickspecs_block_time", "40", "Seconds after a mix ends during which sm_kickspecs stays blocked (0 disables)", FCVAR_NOTIFY, true, 0.0);
     g_cvAbandonBanTime = CreateConVar("l4d2_mix_abandon_ban_time", "30", "Minutes a player is banned when they abandon a mix for a second time (0 disables the ban)", FCVAR_NOTIFY, true, 0.0);
+    g_cvAbandonWarningTime = CreateConVar("l4d2_mix_abandon_warning_time", "360", "Minutes the warning of the first abandoned mix stays valid; abandoning another mix within them gets the player banned", FCVAR_NOTIFY, true, 1.0);
+    g_cvAbandonUntilLive = CreateConVar("l4d2_mix_abandon_until_live", "1", "Whether leaving after the teams are picked and before the game goes live counts as abandoning the mix (0 = only while the teams are being picked)", FCVAR_NOTIFY, true, 0.0, true, 1.0);
+    g_cvAbandonReturnTime = CreateConVar("l4d2_mix_abandon_return_time", "120", "Seconds a player who left after the teams were picked has to come back before it counts as abandoning the mix (0 = counts right away)", FCVAR_NOTIFY, true, 0.0);
+    g_cvAbandonCountKicks = CreateConVar("l4d2_mix_abandon_count_kicks", "0", "Whether a player kicked from the server counts as abandoning the mix", FCVAR_NOTIFY, true, 0.0, true, 1.0);
     g_cvCaptainVoteDuration = CreateConVar("l4d2_mix_captain_vote_duration", "20", "How many seconds the captain proposal vote stays open when a player starts a mix by name", FCVAR_NOTIFY, true, 5.0);
     g_iRequiredStartVotes = Clamp(g_cvStartVotes.IntValue, 1, Slots());
 
@@ -138,6 +151,8 @@ public void OnPluginStart()
     g_smSwapWhitelist = new StringMap();
     g_smPlayers = new StringMap();
     g_smAbandoners = new StringMap();
+    g_smDraftedPlayers = new StringMap();
+    g_smPendingReturns = new StringMap();
     g_smRankingVoteResults = new StringMap();
     g_alRankingSurvivors = new ArrayList(ByteCountToCells(MAX_STR_LEN));
     g_alRankingInfected = new ArrayList(ByteCountToCells(MAX_STR_LEN));
@@ -154,6 +169,7 @@ public void OnPluginStart()
 public void OnMapStart()
 {
     g_bIsMixAllowed = true;
+    g_bWaitingForLive = false;
     CancelRankingRequest();
     ResetMixVoteProgress();
     StopMix();
@@ -162,12 +178,18 @@ public void OnMapStart()
 public void OnRoundIsLive()
 {
     g_bIsMixAllowed = false;
+    g_bWaitingForLive = false;
     CancelRankingRequest();
     ResetMixVoteProgress();
     StopMix();
+}
 
-    if (g_smAbandoners != null)
-        g_smAbandoners.Clear();
+public void OnClientAuthorized(int client, const char[] auth)
+{
+    char authId[MAX_STR_LEN];
+
+    if (!IsFakeClient(client) && GetClientAuthId(client, AuthId_SteamID64, authId, MAX_STR_LEN))
+        g_smPendingReturns.Remove(authId);
 }
 
 public void OnClientPutInServer(int client)
@@ -194,6 +216,8 @@ void Event_PlayerDisconnect(Event event, const char[] name, bool dontBroadcast)
         HandleMixAbandon(client);
         StopMix();
     }
+    else if (g_bWaitingForLive)
+        HandleLeftBeforeLive(client);
 }
 
 /* =============================================================================
@@ -595,6 +619,8 @@ void MixVoteResultHandler(Handle vote, int num_votes, int num_clients, const int
 
 void StartMix()
 {
+    g_bWaitingForLive = false;
+
     FakeClientCommandAll("sm_hide");
     Call_StartForward(g_hMixStartedForward);
     Call_Finish();
@@ -668,20 +694,20 @@ void HandleMixAbandon(int client)
     char ip[64];
     int banTime = g_cvAbandonBanTime.IntValue;
 
-    if (banTime <= 0 || !GetClientAuthId(client, AuthId_SteamID64, authId, MAX_STR_LEN))
+    if (banTime <= 0 || IsIgnoredKick(client) || !GetClientAuthId(client, AuthId_SteamID64, authId, MAX_STR_LEN))
     {
         CPrintToChatAll("%t %t", "MixTag", "PlayerLeft", client);
         return;
     }
 
-    bool dummy;
-
-    if (!g_smAbandoners.GetValue(authId, dummy))
+    if (!HasAbandonWarning(authId))
     {
-        g_smAbandoners.SetValue(authId, true);
+        g_smAbandoners.SetValue(authId, GetTime());
         CPrintToChatAll("%t %t", "MixTag", "PlayerLeftWarning", client, banTime);
         return;
     }
+
+    g_smAbandoners.Remove(authId);
 
     bool hasIp = GetClientIP(client, ip, sizeof(ip));
 
@@ -691,6 +717,119 @@ void HandleMixAbandon(int client)
         BanIdentity(ip, banTime, BANFLAG_IP, "Abandoned the mix", "l4d2_mix");
 
     CPrintToChatAll("%t %t", "MixTag", "PlayerLeftBan", client, banTime);
+}
+
+bool IsIgnoredKick(int client)
+{
+    return IsClientInKickQueue(client) && !g_cvAbandonCountKicks.BoolValue;
+}
+
+bool HasAbandonWarning(const char[] authId)
+{
+    int warnedAt;
+
+    return g_smAbandoners.GetValue(authId, warnedAt)
+        && GetTime() - warnedAt < g_cvAbandonWarningTime.IntValue * 60;
+}
+
+void StartWaitingForLive()
+{
+    if (!g_cvAbandonUntilLive.BoolValue || g_cvAbandonBanTime.IntValue <= 0)
+        return;
+
+    delete g_smDraftedPlayers;
+    g_smDraftedPlayers = g_smSwapWhitelist.Clone();
+    g_iDraft++;
+    g_bWaitingForLive = true;
+}
+
+void HandleLeftBeforeLive(int client)
+{
+    char authId[MAX_STR_LEN];
+
+    if (IsFakeClient(client) || IsIgnoredKick(client)
+        || !GetClientAuthId(client, AuthId_SteamID64, authId, MAX_STR_LEN)
+        || !g_smDraftedPlayers.ContainsKey(authId))
+        return;
+
+    char steamId[MAX_STR_LEN];
+    char ip[64];
+    char name[MAX_NAME_LENGTH];
+    int userId = GetClientUserId(client);
+    int returnTime = g_cvAbandonReturnTime.IntValue;
+
+    GetClientAuthId(client, AuthId_Steam2, steamId, sizeof(steamId));
+    GetClientIP(client, ip, sizeof(ip));
+    GetClientName(client, name, sizeof(name));
+
+    // The user id tells this departure from a later one of the same player
+    g_smPendingReturns.SetValue(authId, userId);
+
+    DataPack pack;
+    CreateDataTimer(float(returnTime), Timer_ReturnExpired, pack);
+    pack.WriteCell(g_iDraft);
+    pack.WriteCell(userId);
+    pack.WriteCell(GetTime());
+    pack.WriteString(authId);
+    pack.WriteString(steamId);
+    pack.WriteString(ip);
+    pack.WriteString(name);
+
+    if (returnTime > 0)
+        CPrintToChatAll("%t %t", "MixTag", "PlayerLeftBeforeLive", client, returnTime);
+}
+
+Action Timer_ReturnExpired(Handle timer, DataPack pack)
+{
+    char authId[MAX_STR_LEN];
+    char steamId[MAX_STR_LEN];
+    char ip[64];
+    char name[MAX_NAME_LENGTH];
+
+    pack.Reset();
+    int draft = pack.ReadCell();
+    int userId = pack.ReadCell();
+    int leftAt = pack.ReadCell();
+    pack.ReadString(authId, sizeof(authId));
+    pack.ReadString(steamId, sizeof(steamId));
+    pack.ReadString(ip, sizeof(ip));
+    pack.ReadString(name, sizeof(name));
+
+    int pendingUserId;
+
+    if (!g_smPendingReturns.GetValue(authId, pendingUserId) || pendingUserId != userId)
+        return Plugin_Stop;
+
+    g_smPendingReturns.Remove(authId);
+
+    int banTime = g_cvAbandonBanTime.IntValue;
+
+    // Only the first player to abandon counts: the others leave because the mix fell apart
+    if (banTime <= 0 || draft == g_iAbandonedDraft)
+        return Plugin_Stop;
+
+    g_iAbandonedDraft = draft;
+
+    if (draft == g_iDraft)
+        g_bWaitingForLive = false;
+
+    if (!HasAbandonWarning(authId))
+    {
+        g_smAbandoners.SetValue(authId, leftAt);
+        CPrintToChatAll("%t %t", "MixTag", "PlayerAbandonedWarning", name, banTime);
+        return Plugin_Stop;
+    }
+
+    g_smAbandoners.Remove(authId);
+
+    BanIdentity(steamId, banTime, BANFLAG_AUTHID, "Abandoned the mix", "l4d2_mix");
+
+    if (ip[0] != '\0')
+        BanIdentity(ip, banTime, BANFLAG_IP, "Abandoned the mix", "l4d2_mix");
+
+    CPrintToChatAll("%t %t", "MixTag", "PlayerAbandonedBan", name, banTime);
+
+    return Plugin_Stop;
 }
 
 Action Cmd_RankingMixStart(int client, int args)
@@ -1051,6 +1190,7 @@ Action Timer_FinishRankingMix(Handle timer, any request)
     CPrintToChatAll("%t %t", "MixTag", "RankingInfected", infected);
 
     IncreaseRequiredStartVotes();
+    StartWaitingForLive();
     StopMix();
 
     return Plugin_Stop;
@@ -1358,6 +1498,7 @@ void ProcessTeamPick(int captain, const char[] authId)
         {
             CPrintToChatAll("%t %t", "MixTag", "TeamsPicked");
             IncreaseRequiredStartVotes();
+            StartWaitingForLive();
             StopMix();
         }
         else if (g_iPickCount != requiredPicks - 2)
