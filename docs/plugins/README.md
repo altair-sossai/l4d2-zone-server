@@ -48,7 +48,7 @@ Chat messages shown to players are defined in [`addons/sourcemod/translations/`]
 | [l4d2_afk_to_spec](#l4d2_afk_to_spec) | Moves AFK players to spectator during ready-up |
 | [l4d2_spec_chat](#l4d2_spec_chat) | Sends the public chat of the spectators only to the spectators while the game is live |
 | [l4d2_block_spec_during_tank](#l4d2_block_spec_during_tank) | Blocks survivors from changing team while the tank is alive |
-| [l4d2_no_skip_getup_animation](#l4d2_no_skip_getup_animation) | Keeps the get-up animation when a survivor changes team |
+| [l4d2_no_skip_getup_animation](#l4d2_no_skip_getup_animation) | Prevents skipping the get-up animation via team change |
 | [l4d2_alltalk_before_round_start](#l4d2_alltalk_before_round_start) | Enables all-talk before the first round goes live |
 | [l4d2_tank_is_comming](#l4d2_tank_is_comming) | Warns everyone as the tank's spawn point approaches |
 | [l4d2_spec_lister](#l4d2_spec_lister) | Lets spectators choose which team they hear |
@@ -257,17 +257,17 @@ l4d2_early_victory_queue_lock
 
 ## l4d2_no_skip_getup_animation
 
-**Source:** [`scripting/l4d2_no_skip_getup_animation.sp`](../../addons/sourcemod/scripting/l4d2_no_skip_getup_animation.sp) · **Version:** 2.1.0
+**Source:** [`scripting/l4d2_no_skip_getup_animation.sp`](../../addons/sourcemod/scripting/l4d2_no_skip_getup_animation.sp) · **Version:** 1.0.0
 
-**What it does** — Stops the exploit where a player skips their get-up animation (Hunter pounce, Charger impact or slam, Tank punch or rock) by quickly going to spectator and back. The game replaces the survivor with a bot and back, and that replacement drops the get-up. The plugin keeps it: when someone uses a team change command (`jointeam`, `sm_spectate`, `sm_spec` or `sm_s`), it saves the get-up state of each survivor right before the change, and when the game swaps the player and the bot (`player_bot_replace` and `bot_player_replace`) it puts the same get-up back on whoever now controls the survivor, at the same point of the animation. The player can go to spectator whenever they want, but comes back still on the ground and gets up at the same moment as without the swap. Nobody is blocked from going to spectator. A team change made by another plugin without these commands, such as the AFK mover, does not keep the get-up.
+**What it does** — Blocks the exploit where a player skips their get-up animation (after being pounced, charged, etc.) by quickly going to spectator and back. A survivor who took any damage in the last 5 seconds can't go to spectator: `sm_spectate`/`sm_spec`/`sm_s` and `jointeam` to any team other than the survivors are silently ignored, so the animation always plays out.
 
 **Objective** — Remove a movement/timing exploit and keep get-ups consistent for everyone.
 
 **ConVars** — None.
 
-**Commands** — None.
+**Commands** — Hooks `sm_spectate`, `sm_spec`, `sm_s` and `jointeam` (no new commands registered).
 
-**How to configure** — No configuration needed; just load it. Requires left4dhooks.
+**How to configure** — No configuration needed; just load it.
 
 ---
 

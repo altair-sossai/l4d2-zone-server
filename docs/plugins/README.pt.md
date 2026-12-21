@@ -48,7 +48,7 @@ As mensagens de chat mostradas aos jogadores ficam em [`addons/sourcemod/transla
 | [l4d2_afk_to_spec](#l4d2_afk_to_spec) | Move jogadores AFK para espectador durante o ready-up |
 | [l4d2_spec_chat](#l4d2_spec_chat) | Envia o chat público dos espectadores só para os espectadores com o jogo em andamento |
 | [l4d2_block_spec_during_tank](#l4d2_block_spec_during_tank) | Impede que sobreviventes troquem de time enquanto o tank está vivo |
-| [l4d2_no_skip_getup_animation](#l4d2_no_skip_getup_animation) | Mantém a animação de levantar quando o sobrevivente troca de time |
+| [l4d2_no_skip_getup_animation](#l4d2_no_skip_getup_animation) | Impede pular a animação de levantar trocando de time |
 | [l4d2_alltalk_before_round_start](#l4d2_alltalk_before_round_start) | Ativa o all-talk antes de a primeira rodada começar |
 | [l4d2_tank_is_comming](#l4d2_tank_is_comming) | Avisa todos quando o ponto de spawn do tank se aproxima |
 | [l4d2_spec_lister](#l4d2_spec_lister) | Permite que espectadores escolham qual time ouvem |
@@ -257,17 +257,17 @@ l4d2_early_victory_queue_lock
 
 ## l4d2_no_skip_getup_animation
 
-**Fonte:** [`scripting/l4d2_no_skip_getup_animation.sp`](../../addons/sourcemod/scripting/l4d2_no_skip_getup_animation.sp) · **Versão:** 2.1.0
+**Fonte:** [`scripting/l4d2_no_skip_getup_animation.sp`](../../addons/sourcemod/scripting/l4d2_no_skip_getup_animation.sp) · **Versão:** 1.0.0
 
-**O que faz** — Acaba com o exploit em que um jogador pula a animação de levantar (pounce do Hunter, impacto ou slam do Charger, soco ou pedra do Tank) indo rapidamente para espectador e voltando. O jogo troca o sobrevivente por um bot e de volta, e essa troca perde o levantar. O plugin o mantém: quando alguém usa um comando de troca de time (`jointeam`, `sm_spectate`, `sm_spec` ou `sm_s`), guarda o estado de levantar de cada sobrevivente logo antes da troca e, quando o jogo troca o jogador e o bot (`player_bot_replace` e `bot_player_replace`), devolve o mesmo levantar a quem passa a controlar o sobrevivente, no mesmo ponto da animação. O jogador pode ir para espectador quando quiser, mas volta ainda no chão e se levanta no mesmo momento em que se levantaria sem a troca. Ninguém é impedido de ir para espectador. Uma troca de time feita por outro plugin sem esses comandos, como o que move quem está AFK, não mantém o levantar.
+**O que faz** — Bloqueia o exploit em que um jogador pula a animação de levantar (depois de levar pounce, charge etc.) indo rapidamente para espectador e voltando. Um sobrevivente que levou qualquer dano nos últimos 5 segundos não pode ir para espectador: `sm_spectate`/`sm_spec`/`sm_s` e `jointeam` para qualquer time que não seja o dos sobreviventes são ignorados em silêncio, então a animação sempre acontece até o fim.
 
 **Objetivo** — Remover um exploit de movimento/tempo e manter as animações de levantar iguais para todos.
 
 **ConVars** — Nenhuma.
 
-**Comandos** — Nenhum.
+**Comandos** — Intercepta `sm_spectate`, `sm_spec`, `sm_s` e `jointeam` (nenhum comando novo registrado).
 
-**Como configurar** — Não precisa de configuração; basta carregá-lo. Requer o left4dhooks.
+**Como configurar** — Não precisa de configuração; basta carregá-lo.
 
 ---
 
