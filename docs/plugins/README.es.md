@@ -48,7 +48,7 @@ Los mensajes de chat que ven los jugadores están en [`addons/sourcemod/translat
 | [l4d2_afk_to_spec](#l4d2_afk_to_spec) | Mueve a los jugadores AFK a espectador durante el ready-up |
 | [l4d2_spec_chat](#l4d2_spec_chat) | Envía el chat público de los espectadores solo a los espectadores con la partida en curso |
 | [l4d2_block_spec_during_tank](#l4d2_block_spec_during_tank) | Impide que los supervivientes cambien de equipo mientras el tank está vivo |
-| [l4d2_no_skip_getup_animation](#l4d2_no_skip_getup_animation) | Impide saltarse la animación de levantarse cambiando de equipo |
+| [l4d2_no_skip_getup_animation](#l4d2_no_skip_getup_animation) | Mantiene la animación de levantarse cuando el superviviente cambia de equipo |
 | [l4d2_alltalk_before_round_start](#l4d2_alltalk_before_round_start) | Activa el all-talk antes de que empiece la primera ronda |
 | [l4d2_tank_is_comming](#l4d2_tank_is_comming) | Avisa a todos cuando se acerca el punto de aparición del tank |
 | [l4d2_spec_lister](#l4d2_spec_lister) | Permite que los espectadores elijan qué equipo escuchan |
@@ -257,17 +257,17 @@ l4d2_early_victory_queue_lock
 
 ## l4d2_no_skip_getup_animation
 
-**Fuente:** [`scripting/l4d2_no_skip_getup_animation.sp`](../../addons/sourcemod/scripting/l4d2_no_skip_getup_animation.sp) · **Versión:** 1.0.0
+**Fuente:** [`scripting/l4d2_no_skip_getup_animation.sp`](../../addons/sourcemod/scripting/l4d2_no_skip_getup_animation.sp) · **Versión:** 2.0.0
 
-**Qué hace** — Bloquea el exploit en el que un jugador se salta la animación de levantarse (después de un pounce, un charge, etc.) pasando rápidamente a espectador y volviendo. Un superviviente que recibió cualquier daño en los últimos 5 segundos no puede pasar a espectador: `sm_spectate`/`sm_spec`/`sm_s` y `jointeam` a cualquier equipo que no sea el de los supervivientes se ignoran en silencio, así que la animación siempre se completa.
+**Qué hace** — Acaba con el exploit en el que un jugador se salta la animación de levantarse (pounce del Hunter, impacto o slam del Charger, golpe o roca del Tank) pasando rápidamente a espectador y volviendo. El juego cambia al superviviente por un bot y de vuelta, y ese cambio pierde la animación de levantarse. El plugin la mantiene: en cada tick guarda el estado de levantarse de cada superviviente y, cuando el juego cambia al jugador y al bot (`player_bot_replace` y `bot_player_replace`), devuelve la misma animación a quien pasa a controlar al superviviente, en el mismo punto. El jugador puede pasar a espectador cuando quiera, pero vuelve todavía en el suelo y se levanta en el mismo momento en que se levantaría sin el cambio. Nadie queda impedido de pasar a espectador.
 
 **Objetivo** — Eliminar un exploit de movimiento/tiempo y mantener las animaciones de levantarse iguales para todos.
 
 **ConVars** — Ninguna.
 
-**Comandos** — Intercepta `sm_spectate`, `sm_spec`, `sm_s` y `jointeam` (no registra comandos nuevos).
+**Comandos** — Ninguno.
 
-**Cómo configurar** — No necesita configuración; basta con cargarlo.
+**Cómo configurar** — No necesita configuración; basta con cargarlo. Requiere left4dhooks.
 
 ---
 

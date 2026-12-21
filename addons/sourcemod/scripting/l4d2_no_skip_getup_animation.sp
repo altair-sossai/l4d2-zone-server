@@ -2,83 +2,178 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <sdkhooks>
+#include <left4dhooks>
 
-#define TEAM_SPECTATOR 1
 #define TEAM_SURVIVOR 2
 
-#define DELAY_TIME_IN_SECONDS 5.0
+#define KNOCKDOWN_NONE 0
+#define KNOCKDOWN_LOCK_TIME 2.5
+#define CYCLE_SYNC_TIMEOUT 0.5
+#define MAX_CYCLE 0.99
 
-float LastDamageReceivedOn[MAXPLAYERS + 1];
+enum struct GetupSnapshot
+{
+    bool hitByCharger;
+    bool slammedIntoWall;
+    bool slammedIntoGround;
+    bool pounded;
+    bool punchedByTank;
+    bool pouncedOn;
+    int sequence;
+    float cycle;
+    int knockdownReason;
+    float knockdownTimestamp;
 
-public Plugin myinfo = 
+    void Take(int client)
+    {
+        PlayerAnimState animState = PlayerAnimState.FromPlayer(client);
+
+        this.hitByCharger = animState.m_bIsHitByCharger;
+        this.slammedIntoWall = animState.m_bIsSlammedIntoWall;
+        this.slammedIntoGround = animState.m_bIsSlammedIntoGround;
+        this.pounded = animState.m_bIsPounded;
+        this.punchedByTank = animState.m_bIsPunchedByTank;
+        this.pouncedOn = animState.m_bIsPouncedOn;
+        this.sequence = GetEntProp(client, Prop_Send, "m_nSequence");
+        this.cycle = GetEntPropFloat(client, Prop_Send, "m_flCycle");
+        this.knockdownReason = GetEntProp(client, Prop_Send, "m_knockdownReason");
+        this.knockdownTimestamp = GetEntPropFloat(client, Prop_Send, "m_knockdownTimer", 0);
+    }
+
+    void Clear()
+    {
+        this.hitByCharger = false;
+        this.slammedIntoWall = false;
+        this.slammedIntoGround = false;
+        this.pounded = false;
+        this.punchedByTank = false;
+        this.pouncedOn = false;
+        this.knockdownReason = KNOCKDOWN_NONE;
+    }
+
+    bool IsGettingUp()
+    {
+        if (this.hitByCharger || this.slammedIntoWall || this.slammedIntoGround || this.pounded || this.punchedByTank || this.pouncedOn)
+            return true;
+
+        return this.knockdownReason != KNOCKDOWN_NONE && GetGameTime() - this.knockdownTimestamp < KNOCKDOWN_LOCK_TIME;
+    }
+
+    void ApplyAnimState(int client)
+    {
+        PlayerAnimState animState = PlayerAnimState.FromPlayer(client);
+
+        animState.m_bIsHitByCharger = this.hitByCharger;
+        animState.m_bIsSlammedIntoWall = this.slammedIntoWall;
+        animState.m_bIsSlammedIntoGround = this.slammedIntoGround;
+        animState.m_bIsPounded = this.pounded;
+        animState.m_bIsPunchedByTank = this.punchedByTank;
+        animState.m_bIsPouncedOn = this.pouncedOn;
+    }
+
+    void ApplyKnockdown(int client)
+    {
+        SetEntProp(client, Prop_Send, "m_knockdownReason", this.knockdownReason);
+        SetEntPropFloat(client, Prop_Send, "m_knockdownTimer", this.knockdownTimestamp, 0);
+    }
+}
+
+GetupSnapshot Snapshots[MAXPLAYERS + 1];
+float CycleSyncDeadline[MAXPLAYERS + 1];
+
+public Plugin myinfo =
 {
     name = "L4D2 - No Skip Getup Animation",
     author = "Altair Sossai",
-    description = "Prevents players from skipping the getup animation",
-    version = "1.0.0",
+    description = "Keeps the getup animation when a survivor goes to the spectators and comes back",
+    version = "2.0.0",
     url = "https://github.com/altair-sossai/l4d2-zone-server"
 };
 
 public void OnPluginStart()
 {
-    AddCommandListener(Spectate_Callback, "sm_spectate");
-    AddCommandListener(Spectate_Callback, "sm_spec");
-    AddCommandListener(Spectate_Callback, "sm_s");
-    AddCommandListener(JoinTeam_Callback, "jointeam");
-
-    HookEvent("round_start", RoundStart_Event);
-    HookEvent("player_hurt", PlayerHurt_Event);
-
-    ClearLastDamageReceivedOn();
+    HookEvent("player_bot_replace", PlayerBotReplace_Event);
+    HookEvent("bot_player_replace", BotPlayerReplace_Event);
 }
 
-Action Spectate_Callback(int client, char[] command, int args)
+public void OnClientPutInServer(int client)
 {
-    return CanGoToSpec(client) ? Plugin_Continue : Plugin_Handled; 
+    Snapshots[client].Clear();
+    CycleSyncDeadline[client] = 0.0;
 }
 
-Action JoinTeam_Callback(int client, char[] command, int args)
+public void OnGameFrame()
 {
-    if (args == 0)
-        return Plugin_Continue;
+    float now = GetGameTime();
 
-    char buffer[128];
-    GetCmdArg(1, buffer, sizeof(buffer));
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (CycleSyncDeadline[client] > now)
+            continue;
 
-    if (StrEqual("Survivors", buffer, false) || StrEqual("2", buffer, false))
-        return Plugin_Continue;
+        if (!IsClientInGame(client) || GetClientTeam(client) != TEAM_SURVIVOR || !IsPlayerAlive(client))
+        {
+            Snapshots[client].Clear();
+            continue;
+        }
 
-    return CanGoToSpec(client) ? Plugin_Continue : Plugin_Handled; 
+        Snapshots[client].Take(client);
+    }
 }
 
-void RoundStart_Event(Handle event, const char[] name, bool dontBroadcast)
+void PlayerBotReplace_Event(Event event, const char[] name, bool dontBroadcast)
 {
-    ClearLastDamageReceivedOn();
+    int player = GetClientOfUserId(event.GetInt("player"));
+    int bot = GetClientOfUserId(event.GetInt("bot"));
+
+    TransferGetup(player, bot);
 }
 
-void PlayerHurt_Event(Event event, const char[] name, bool dontBroadcast)
+void BotPlayerReplace_Event(Event event, const char[] name, bool dontBroadcast)
 {
-    int client = GetClientOfUserId(GetEventInt(event, "userid"));
+    int bot = GetClientOfUserId(event.GetInt("bot"));
+    int player = GetClientOfUserId(event.GetInt("player"));
 
-    if (client <= 0 || client > MaxClients || !IsClientInGame(client) || GetClientTeam(client) != TEAM_SURVIVOR) 
+    TransferGetup(bot, player);
+}
+
+void TransferGetup(int source, int target)
+{
+    if (source <= 0 || target <= 0 || !IsClientInGame(target))
         return;
 
-    LastDamageReceivedOn[client] = GetEngineTime();
+    if (!Snapshots[source].IsGettingUp())
+        return;
+
+    if (GetClientTeam(target) != TEAM_SURVIVOR || !IsPlayerAlive(target) || L4D_IsPlayerIncapacitated(target) || L4D2_GetInfectedAttacker(target) != -1)
+        return;
+
+    Snapshots[target] = Snapshots[source];
+    CycleSyncDeadline[target] = GetGameTime() + CYCLE_SYNC_TIMEOUT;
+
+    Snapshots[target].ApplyAnimState(target);
+    Snapshots[target].ApplyKnockdown(target);
+
+    SDKHook(target, SDKHook_PostThinkPost, PostThinkPost_Hook);
 }
 
-void ClearLastDamageReceivedOn()
+void PostThinkPost_Hook(int client)
 {
-    for (int i = 1; i <= MaxClients; i++)
-        LastDamageReceivedOn[i] = 0.0;
-}
+    if (GetGameTime() > CycleSyncDeadline[client])
+    {
+        SDKUnhook(client, SDKHook_PostThinkPost, PostThinkPost_Hook);
+        return;
+    }
 
-bool CanGoToSpec(int client)
-{
-    if (client <= 0 || client > MaxClients || !IsClientInGame(client))
-        return true;
+    if (GetEntProp(client, Prop_Send, "m_nSequence") != Snapshots[client].sequence)
+        return;
 
-    if (GetClientTeam(client) != TEAM_SURVIVOR)
-        return true;
+    float cycle = Snapshots[client].cycle + GetEntPropFloat(client, Prop_Send, "m_flCycle");
 
-    return (GetEngineTime() - LastDamageReceivedOn[client]) >= DELAY_TIME_IN_SECONDS;
+    SetEntPropFloat(client, Prop_Send, "m_flCycle", cycle < MAX_CYCLE ? cycle : MAX_CYCLE);
+    Snapshots[client].ApplyKnockdown(client);
+
+    CycleSyncDeadline[client] = 0.0;
+    SDKUnhook(client, SDKHook_PostThinkPost, PostThinkPost_Hook);
 }
