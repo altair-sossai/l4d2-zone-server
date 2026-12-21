@@ -257,9 +257,9 @@ l4d2_early_victory_queue_lock
 
 ## l4d2_no_skip_getup_animation
 
-**Fuente:** [`scripting/l4d2_no_skip_getup_animation.sp`](../../addons/sourcemod/scripting/l4d2_no_skip_getup_animation.sp) · **Versión:** 2.0.0
+**Fuente:** [`scripting/l4d2_no_skip_getup_animation.sp`](../../addons/sourcemod/scripting/l4d2_no_skip_getup_animation.sp) · **Versión:** 2.1.0
 
-**Qué hace** — Acaba con el exploit en el que un jugador se salta la animación de levantarse (pounce del Hunter, impacto o slam del Charger, golpe o roca del Tank) pasando rápidamente a espectador y volviendo. El juego cambia al superviviente por un bot y de vuelta, y ese cambio pierde la animación de levantarse. El plugin la mantiene: en cada tick guarda el estado de levantarse de cada superviviente y, cuando el juego cambia al jugador y al bot (`player_bot_replace` y `bot_player_replace`), devuelve la misma animación a quien pasa a controlar al superviviente, en el mismo punto. El jugador puede pasar a espectador cuando quiera, pero vuelve todavía en el suelo y se levanta en el mismo momento en que se levantaría sin el cambio. Nadie queda impedido de pasar a espectador.
+**Qué hace** — Acaba con el exploit en el que un jugador se salta la animación de levantarse (pounce del Hunter, impacto o slam del Charger, golpe o roca del Tank) pasando rápidamente a espectador y volviendo. El juego cambia al superviviente por un bot y de vuelta, y ese cambio pierde la animación de levantarse. El plugin la mantiene: cuando alguien usa un comando de cambio de equipo (`jointeam`, `sm_spectate`, `sm_spec` o `sm_s`), guarda el estado de levantarse de cada superviviente justo antes del cambio y, cuando el juego cambia al jugador y al bot (`player_bot_replace` y `bot_player_replace`), devuelve la misma animación a quien pasa a controlar al superviviente, en el mismo punto. El jugador puede pasar a espectador cuando quiera, pero vuelve todavía en el suelo y se levanta en el mismo momento en que se levantaría sin el cambio. Nadie queda impedido de pasar a espectador. Un cambio de equipo hecho por otro plugin sin estos comandos, como el que mueve a quien está AFK, no mantiene la animación de levantarse.
 
 **Objetivo** — Eliminar un exploit de movimiento/tiempo y mantener las animaciones de levantarse iguales para todos.
 

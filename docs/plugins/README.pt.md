@@ -257,9 +257,9 @@ l4d2_early_victory_queue_lock
 
 ## l4d2_no_skip_getup_animation
 
-**Fonte:** [`scripting/l4d2_no_skip_getup_animation.sp`](../../addons/sourcemod/scripting/l4d2_no_skip_getup_animation.sp) · **Versão:** 2.0.0
+**Fonte:** [`scripting/l4d2_no_skip_getup_animation.sp`](../../addons/sourcemod/scripting/l4d2_no_skip_getup_animation.sp) · **Versão:** 2.1.0
 
-**O que faz** — Acaba com o exploit em que um jogador pula a animação de levantar (pounce do Hunter, impacto ou slam do Charger, soco ou pedra do Tank) indo rapidamente para espectador e voltando. O jogo troca o sobrevivente por um bot e de volta, e essa troca perde o levantar. O plugin o mantém: a cada tick guarda o estado de levantar de cada sobrevivente e, quando o jogo troca o jogador e o bot (`player_bot_replace` e `bot_player_replace`), devolve o mesmo levantar a quem passa a controlar o sobrevivente, no mesmo ponto da animação. O jogador pode ir para espectador quando quiser, mas volta ainda no chão e se levanta no mesmo momento em que se levantaria sem a troca. Ninguém é impedido de ir para espectador.
+**O que faz** — Acaba com o exploit em que um jogador pula a animação de levantar (pounce do Hunter, impacto ou slam do Charger, soco ou pedra do Tank) indo rapidamente para espectador e voltando. O jogo troca o sobrevivente por um bot e de volta, e essa troca perde o levantar. O plugin o mantém: quando alguém usa um comando de troca de time (`jointeam`, `sm_spectate`, `sm_spec` ou `sm_s`), guarda o estado de levantar de cada sobrevivente logo antes da troca e, quando o jogo troca o jogador e o bot (`player_bot_replace` e `bot_player_replace`), devolve o mesmo levantar a quem passa a controlar o sobrevivente, no mesmo ponto da animação. O jogador pode ir para espectador quando quiser, mas volta ainda no chão e se levanta no mesmo momento em que se levantaria sem a troca. Ninguém é impedido de ir para espectador. Uma troca de time feita por outro plugin sem esses comandos, como o que move quem está AFK, não mantém o levantar.
 
 **Objetivo** — Remover um exploit de movimento/tempo e manter as animações de levantar iguais para todos.
 

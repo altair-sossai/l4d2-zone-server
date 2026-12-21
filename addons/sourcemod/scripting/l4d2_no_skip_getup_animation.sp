@@ -24,6 +24,7 @@ enum struct GetupSnapshot
     float cycle;
     int knockdownReason;
     float knockdownTimestamp;
+    float takenOn;
 
     void Take(int client)
     {
@@ -39,17 +40,7 @@ enum struct GetupSnapshot
         this.cycle = GetEntPropFloat(client, Prop_Send, "m_flCycle");
         this.knockdownReason = GetEntProp(client, Prop_Send, "m_knockdownReason");
         this.knockdownTimestamp = GetEntPropFloat(client, Prop_Send, "m_knockdownTimer", 0);
-    }
-
-    void Clear()
-    {
-        this.hitByCharger = false;
-        this.slammedIntoWall = false;
-        this.slammedIntoGround = false;
-        this.pounded = false;
-        this.punchedByTank = false;
-        this.pouncedOn = false;
-        this.knockdownReason = KNOCKDOWN_NONE;
+        this.takenOn = GetGameTime();
     }
 
     bool IsGettingUp()
@@ -87,39 +78,37 @@ public Plugin myinfo =
     name = "L4D2 - No Skip Getup Animation",
     author = "Altair Sossai",
     description = "Keeps the getup animation when a survivor goes to the spectators and comes back",
-    version = "2.0.0",
+    version = "2.1.0",
     url = "https://github.com/altair-sossai/l4d2-zone-server"
 };
 
 public void OnPluginStart()
 {
+    AddCommandListener(TeamChange_Listener, "sm_spectate");
+    AddCommandListener(TeamChange_Listener, "sm_spec");
+    AddCommandListener(TeamChange_Listener, "sm_s");
+    AddCommandListener(TeamChange_Listener, "jointeam");
+
     HookEvent("player_bot_replace", PlayerBotReplace_Event);
     HookEvent("bot_player_replace", BotPlayerReplace_Event);
 }
 
-public void OnClientPutInServer(int client)
-{
-    Snapshots[client].Clear();
-    CycleSyncDeadline[client] = 0.0;
-}
-
-public void OnGameFrame()
+Action TeamChange_Listener(int client, const char[] command, int args)
 {
     float now = GetGameTime();
 
-    for (int client = 1; client <= MaxClients; client++)
+    for (int survivor = 1; survivor <= MaxClients; survivor++)
     {
-        if (CycleSyncDeadline[client] > now)
+        if (CycleSyncDeadline[survivor] > now)
             continue;
 
-        if (!IsClientInGame(client) || GetClientTeam(client) != TEAM_SURVIVOR || !IsPlayerAlive(client))
-        {
-            Snapshots[client].Clear();
+        if (!IsClientInGame(survivor) || GetClientTeam(survivor) != TEAM_SURVIVOR || !IsPlayerAlive(survivor))
             continue;
-        }
 
-        Snapshots[client].Take(client);
+        Snapshots[survivor].Take(survivor);
     }
+
+    return Plugin_Continue;
 }
 
 void PlayerBotReplace_Event(Event event, const char[] name, bool dontBroadcast)
@@ -143,7 +132,7 @@ void TransferGetup(int source, int target)
     if (source <= 0 || target <= 0 || !IsClientInGame(target))
         return;
 
-    if (!Snapshots[source].IsGettingUp())
+    if (Snapshots[source].takenOn != GetGameTime() || !Snapshots[source].IsGettingUp())
         return;
 
     if (GetClientTeam(target) != TEAM_SURVIVOR || !IsPlayerAlive(target) || L4D_IsPlayerIncapacitated(target) || L4D2_GetInfectedAttacker(target) != -1)

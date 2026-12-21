@@ -257,9 +257,9 @@ l4d2_early_victory_queue_lock
 
 ## l4d2_no_skip_getup_animation
 
-**Source:** [`scripting/l4d2_no_skip_getup_animation.sp`](../../addons/sourcemod/scripting/l4d2_no_skip_getup_animation.sp) · **Version:** 2.0.0
+**Source:** [`scripting/l4d2_no_skip_getup_animation.sp`](../../addons/sourcemod/scripting/l4d2_no_skip_getup_animation.sp) · **Version:** 2.1.0
 
-**What it does** — Stops the exploit where a player skips their get-up animation (Hunter pounce, Charger impact or slam, Tank punch or rock) by quickly going to spectator and back. The game replaces the survivor with a bot and back, and that replacement drops the get-up. The plugin keeps it: on every tick it saves the get-up state of each survivor, and when the game swaps the player and the bot (`player_bot_replace` and `bot_player_replace`) it puts the same get-up back on whoever now controls the survivor, at the same point of the animation. The player can go to spectator whenever they want, but comes back still on the ground and gets up at the same moment as without the swap. Nobody is blocked from going to spectator.
+**What it does** — Stops the exploit where a player skips their get-up animation (Hunter pounce, Charger impact or slam, Tank punch or rock) by quickly going to spectator and back. The game replaces the survivor with a bot and back, and that replacement drops the get-up. The plugin keeps it: when someone uses a team change command (`jointeam`, `sm_spectate`, `sm_spec` or `sm_s`), it saves the get-up state of each survivor right before the change, and when the game swaps the player and the bot (`player_bot_replace` and `bot_player_replace`) it puts the same get-up back on whoever now controls the survivor, at the same point of the animation. The player can go to spectator whenever they want, but comes back still on the ground and gets up at the same moment as without the swap. Nobody is blocked from going to spectator. A team change made by another plugin without these commands, such as the AFK mover, does not keep the get-up.
 
 **Objective** — Remove a movement/timing exploit and keep get-ups consistent for everyone.
 
