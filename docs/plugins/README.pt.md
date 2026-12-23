@@ -200,9 +200,9 @@ l4d2_early_victory_queue_lock
 
 ## l4d2_afk_to_spec
 
-**Fonte:** [`scripting/l4d2_afk_to_spec.sp`](../../addons/sourcemod/scripting/l4d2_afk_to_spec.sp) · **Versão:** 1.1.0
+**Fonte:** [`scripting/l4d2_afk_to_spec.sp`](../../addons/sourcemod/scripting/l4d2_afk_to_spec.sp) · **Versão:** 1.2.0
 
-**O que faz** — Durante o ready-up, observa jogadores AFK (sem mexer o mouse, apertar teclas ou mandar mensagem no chat). Quando os dois times estão cheios e pelo menos um espectador está esperando para jogar, um jogador que está AFK há mais tempo que o limite é movido para espectador para liberar a vaga, e todos veem *"{player} was moved to spectators after being AFK for {n} seconds."* O limite depende do jogo: `new_game_timeout` enquanto o placar é 0–0, `ongoing_game_timeout` depois que o jogo começou. Só age durante o ready-up, então uma rodada valendo nunca é atrapalhada. Durante um jogo do campeonato (quando o `l4d2_championship_access` do L4D2 PlayStats Hub define `l4d2_championship_game` como `1`) ele não move ninguém, pois os espectadores não estão esperando uma vaga.
+**O que faz** — Durante o ready-up, observa jogadores AFK (sem mexer o mouse, apertar teclas ou mandar mensagem no chat). Quando os dois times estão cheios e pelo menos um espectador está esperando para jogar, um jogador que está AFK há mais tempo que o limite é movido para espectador para liberar a vaga, e todos veem *"{player} was moved to spectators after being AFK for {n} seconds."* O limite depende do jogo: `new_game_timeout` enquanto o placar é 0–0, `ongoing_game_timeout` depois que o jogo começou. Só age durante o ready-up, então uma rodada valendo nunca é atrapalhada. Durante um jogo do campeonato (quando o `l4d2_championship_access` do L4D2 PlayStats Hub define `l4d2_championship_game` como `1`) ele não move ninguém, pois os espectadores não estão esperando uma vaga. Desde a 1.2.0, a conta de transmissão do servidor (a que o `l4d2_broadcast_accounts` do L4D2 PlayStats Hub lê do site) não conta como um espectador esperando para jogar; sem esse plugin nada muda.
 
 **Objetivo** — Impedir que jogadores AFK segurem uma vaga enquanto jogadores ativos esperam, sem interferir em uma rodada em andamento.
 
