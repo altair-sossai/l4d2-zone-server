@@ -69,7 +69,7 @@
 #define DIVIDERINTERVAL			4								// add divider line every X lines
 
 #define MAXTRACKED				64
-#define MAXROUNDS				48								// ridiculously high, but just in case players do a marathon or something
+#define MAXROUNDS				200								// ridiculously high, but just in case players do a marathon or something
 #define MAXSHOWROUNDS			10								// how many rounds to show in the general stats table, max
 
 #define MAXNAME					64
@@ -488,7 +488,7 @@ public Plugin myinfo =
 	name = "Player Statistics",
 	author = "Tabun, A1m`",
 	description = "Tracks statistics, even when clients disconnect. MVP, Skills, Accuracy, etc.",
-	version = "1.1.6",
+	version = "1.1.7",
 	url = "https://github.com/SirPlease/L4D2-Competitive-Rework"
 };
 
