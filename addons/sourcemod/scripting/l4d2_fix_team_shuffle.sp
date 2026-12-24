@@ -1,12 +1,18 @@
 #include <sourcemod>
 #include <left4dhooks>
+#undef REQUIRE_PLUGIN
+#include <l4d2_broadcast_accounts>
+#define REQUIRE_PLUGIN
 
 #define L4D2_TEAM_NONE      0
 #define L4D2_TEAM_SPECTATOR 1
 #define L4D2_TEAM_SURVIVOR  2
 #define L4D2_TEAM_INFECTED  3
 
+#define BROADCAST_ACCOUNTS_LIBRARY "l4d2_broadcast_accounts"
+
 bool fixTeam = false;
+bool broadcastAccountsIsAvailable = false;
 
 ArrayList winners;
 ArrayList losers;
@@ -16,9 +22,26 @@ public Plugin myinfo =
 	name = "L4D2 - Fix team shuffle",
 	author = "Altair Sossai",
 	description = "Fix teams shuffling during map switching",
-	version = "1.0.1",
+	version = "1.1.0",
 	url = "https://github.com/SirPlease/L4D2-Competitive-Rework"
 };
+
+public void OnAllPluginsLoaded()
+{
+	broadcastAccountsIsAvailable = LibraryExists(BROADCAST_ACCOUNTS_LIBRARY);
+}
+
+public void OnLibraryAdded(const char[] name)
+{
+	if (StrEqual(name, BROADCAST_ACCOUNTS_LIBRARY))
+		broadcastAccountsIsAvailable = true;
+}
+
+public void OnLibraryRemoved(const char[] name)
+{
+	if (StrEqual(name, BROADCAST_ACCOUNTS_LIBRARY))
+		broadcastAccountsIsAvailable = false;
+}
 
 public void OnPluginStart()
 {
@@ -87,7 +110,8 @@ Action ReSpec_Timer(Handle timer, any client)
 	if (IsClientInGame(client) 
 	&& GetClientTeam(client) == L4D2_TEAM_SPECTATOR
 	&& FindValueInArray(winners, client) == -1 
-	&& FindValueInArray(losers, client) == -1)
+	&& FindValueInArray(losers, client) == -1
+	&& (!broadcastAccountsIsAvailable || !L4D2Broadcast_IsBroadcastAccount(client)))
 	{
 		FakeClientCommand(client, "sm_spectate");
 	}
@@ -185,6 +209,9 @@ void MoveSpectatorsToTheCorrectTeam(ArrayList arrayList, int team)
     for (int client = 1; client <= MaxClients; client++)
     {
         if (!IsClientInGame(client) || IsFakeClient(client) || GetClientTeam(client) != L4D2_TEAM_SPECTATOR)
+            continue;
+
+        if (broadcastAccountsIsAvailable && L4D2Broadcast_IsBroadcastAccount(client))
             continue;
 
         if (FindValueInArray(arrayList, client) != -1)

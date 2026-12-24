@@ -3,7 +3,7 @@
 
 #define DEBUG_ALL				   0
 
-#define PLUGIN_VERSION			   "2.6.1"
+#define PLUGIN_VERSION			   "2.7.0"
 
 // Using these macros, you can disable unnecessary modules,
 // and they will not be included in the plugin at compile time,
@@ -33,6 +33,9 @@
 #include <left4dhooks>
 #include <colors>
 //#include <l4d2lib> //ItemTracking (commented out)
+#undef REQUIRE_PLUGIN
+#include <l4d2_broadcast_accounts>
+#define REQUIRE_PLUGIN
 
 #include "confoglcompmod/includes/constants.sp"
 #include "confoglcompmod/includes/functions.sp"
@@ -261,6 +264,27 @@ public void OnPluginEnd()
 	// Other
 	RemoveCustomServerTag("confogl");
 }
+
+#if MODULE_CLIENTSETTINGS
+
+public void OnAllPluginsLoaded()
+{
+	// Modules
+	CLS_OnAllPluginsLoaded();	// ClientSettings
+}
+
+public void OnLibraryAdded(const char[] name)
+{
+	// Modules
+	CLS_OnLibraryAdded(name);	// ClientSettings
+}
+
+public void OnLibraryRemoved(const char[] name)
+{
+	// Modules
+	CLS_OnLibraryRemoved(name);	// ClientSettings
+}
+#endif
 
 #if MODULE_MAPINFO || MODULE_REQMATCH || MODULE_SCOREMOD || MODULE_BOSSSPAWNING || MODULE_ITEMTRACKING
 

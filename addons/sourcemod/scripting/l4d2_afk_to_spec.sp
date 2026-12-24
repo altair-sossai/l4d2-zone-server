@@ -6,8 +6,12 @@
 #include <left4dhooks>
 #include <readyup>
 #include <colors>
+#undef REQUIRE_PLUGIN
+#include <l4d2_broadcast_accounts>
+#define REQUIRE_PLUGIN
 
 #define CHAMPIONSHIP_GAME_CVAR "l4d2_championship_game"
+#define BROADCAST_ACCOUNTS_LIBRARY "l4d2_broadcast_accounts"
 
 ConVar g_cvNewGameTimeout;
 ConVar g_cvOngoingGameTimeout;
@@ -17,15 +21,33 @@ ConVar g_cvInfectedLimit;
 float g_fLastActivity[MAXPLAYERS + 1];
 int g_iLastMouse[MAXPLAYERS + 1][2];
 bool g_bShouldCheckAfk;
+bool g_bBroadcastAccountsIsAvailable;
 
 public Plugin myinfo =
 {
     name = "L4D2 - AFK to Spectator",
     author = "Altair Sossai",
     description = "Moves AFK players to spectators during ready-up when another player is waiting, except in championship games",
-    version = "1.1.0",
+    version = "1.2.0",
     url = "https://github.com/altair-sossai/l4d2-zone-server"
 };
+
+public void OnAllPluginsLoaded()
+{
+    g_bBroadcastAccountsIsAvailable = LibraryExists(BROADCAST_ACCOUNTS_LIBRARY);
+}
+
+public void OnLibraryAdded(const char[] name)
+{
+    if (StrEqual(name, BROADCAST_ACCOUNTS_LIBRARY))
+        g_bBroadcastAccountsIsAvailable = true;
+}
+
+public void OnLibraryRemoved(const char[] name)
+{
+    if (StrEqual(name, BROADCAST_ACCOUNTS_LIBRARY))
+        g_bBroadcastAccountsIsAvailable = false;
+}
 
 public void OnPluginStart()
 {
@@ -181,7 +203,10 @@ bool HasWaitingSpectator()
 {
     for (int client = 1; client <= MaxClients; client++)
     {
-        if (IsHumanClient(client) && GetClientTeam(client) == L4D_TEAM_SPECTATOR)
+        if (!IsHumanClient(client) || GetClientTeam(client) != L4D_TEAM_SPECTATOR)
+            continue;
+
+        if (!g_bBroadcastAccountsIsAvailable || !L4D2Broadcast_IsBroadcastAccount(client))
             return true;
     }
 

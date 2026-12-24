@@ -18,8 +18,9 @@
 #include <l4d_tank_control_eq>
 #include <lerpmonitor>
 #include <witch_and_tankifier>
+#include <l4d2_broadcast_accounts>
 
-#define PLUGIN_VERSION "3.9.2"
+#define PLUGIN_VERSION "3.10.0"
 
 public Plugin myinfo =
 {
@@ -77,6 +78,9 @@ bool bTankSelection;
 // Witch and Tankifier
 bool bTankifier;
 bool bStaticTank, bStaticWitch;
+
+// Broadcast Accounts
+bool bBroadcastAccounts;
 
 // Hud Toggle & Hint Message
 bool bSpecHudActive[MAXPLAYERS+1], bTankHudActive[MAXPLAYERS+1];
@@ -207,6 +211,11 @@ void FindTankifier()
 	bTankifier = LibraryExists("witch_and_tankifier");
 }
 
+void FindBroadcastAccounts()
+{
+	bBroadcastAccounts = LibraryExists("l4d2_broadcast_accounts");
+}
+
 void LoadPluginTranslations()
 {
 	char sPath[PLATFORM_MAX_PATH];
@@ -241,6 +250,7 @@ public void OnAllPluginsLoaded()
 	
 	FindTankSelection();
 	FindTankifier();
+	FindBroadcastAccounts();
 }
 
 public void OnLibraryAdded(const char[] name)
@@ -248,6 +258,7 @@ public void OnLibraryAdded(const char[] name)
 	FindScoreMod();
 	FillBossPercents();
 	FindTankifier();
+	FindBroadcastAccounts();
 }
 
 public void OnLibraryRemoved(const char[] name)
@@ -255,6 +266,7 @@ public void OnLibraryRemoved(const char[] name)
 	FindScoreMod();
 	FillBossPercents();
 	FindTankifier();
+	FindBroadcastAccounts();
 }
 
 public void L4D_OnGameModeChange(int gamemode)
@@ -325,7 +337,8 @@ Action Timer_RespectateSpecs(Handle hTimer)
 {
 	for (int i = 1; i <= MaxClients; i++)
 	{
-		if (IsClientInGame(i) && !IsFakeClient(i) && GetClientTeam(i) == L4D2Team_Spectator)
+		if (IsClientInGame(i) && !IsFakeClient(i) && GetClientTeam(i) == L4D2Team_Spectator
+			&& (!bBroadcastAccounts || !L4D2Broadcast_IsBroadcastAccount(i)))
 		{
 			FakeClientCommand(i, "sm_spectate");
 		}

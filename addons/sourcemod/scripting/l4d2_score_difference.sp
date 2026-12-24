@@ -14,7 +14,7 @@
 #endif
 
 #tryinclude <confogl>
-#if !defined _confogl_Included
+#if !defined _confogl_included
  native int LGO_BuildConfigPath(char[] buffer, int maxlength, const char[] sFileName);
 #endif
 
