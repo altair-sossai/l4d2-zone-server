@@ -23,6 +23,7 @@ pool:
 variables:
   sshServiceConnection: "L4D2 - Server"
   hubRepository: "altair-sossai/l4d2-playstats-hub"
+  streamRepository: "altair-sossai/l4d2-match-stream"
 
 stages:
   - stage: Deploy
@@ -48,6 +49,18 @@ stages:
               fi
               rm -rf hub-plugins hub-plugins.zip
             displayName: "🧩 Add the PlayStats Hub plugins from its release"
+
+          - script: |
+              set -euo pipefail
+              url="https://github.com/$(streamRepository)/archive/refs/heads/main.tar.gz"
+              echo "Camera plugin from ${url}"
+              mkdir stream-plugins
+              curl -fsSL "${url}" | tar -xz -C stream-plugins --strip-components=1
+              for folder in plugins translations; do
+                cp -r "stream-plugins/plugins/left4dead2/addons/sourcemod/${folder}/." "$(Build.Repository.LocalPath)/addons/sourcemod/${folder}/"
+              done
+              rm -rf stream-plugins
+            displayName: "🎥 Add the broadcast camera plugin from L4D2 Match Stream"
 
           - script: |
               set -euo pipefail
