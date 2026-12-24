@@ -56,9 +56,7 @@ stages:
               echo "Camera plugin from ${url}"
               mkdir stream-plugins
               curl -fsSL "${url}" | tar -xz -C stream-plugins --strip-components=1
-              for folder in plugins translations; do
-                cp -r "stream-plugins/plugins/left4dead2/addons/sourcemod/${folder}/." "$(Build.Repository.LocalPath)/addons/sourcemod/${folder}/"
-              done
+              cp -r "stream-plugins/plugins/left4dead2/addons/sourcemod/plugins/." "$(Build.Repository.LocalPath)/addons/sourcemod/plugins/"
               rm -rf stream-plugins
             displayName: "🎥 Add the broadcast camera plugin from L4D2 Match Stream"
 
