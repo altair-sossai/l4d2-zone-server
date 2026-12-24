@@ -7,6 +7,7 @@
 
 #define CLS_CVAR_MAXLEN				64
 #define CLIENT_CHECK_INTERVAL		5.0
+#define BROADCAST_ACCOUNTS_LIBRARY	"l4d2_broadcast_accounts"
 
 enum /*CLSAction*/
 {
@@ -30,6 +31,9 @@ static ArrayList
 static Handle
 	ClientSettingsCheckTimer = null;
 
+static bool
+	BroadcastAccountsIsAvailable = false;
+
 void CLS_OnModuleStart()
 {
 	CLSEntry clsetting;
@@ -42,6 +46,25 @@ void CLS_OnModuleStart()
 	RegServerCmd("confogl_trackclientcvar", _TrackClientCvar_Cmd, "Add a Client CVar to be tracked and enforced by confogl");
 	RegServerCmd("confogl_resetclientcvars", _ResetTracking_Cmd, "Remove all tracked client cvars. Cannot be called during matchmode");
 	RegServerCmd("confogl_startclientchecking", _StartClientChecking_Cmd, "Start checking and enforcing client cvars tracked by this plugin");
+}
+
+void CLS_OnAllPluginsLoaded()
+{
+	BroadcastAccountsIsAvailable = LibraryExists(BROADCAST_ACCOUNTS_LIBRARY);
+}
+
+void CLS_OnLibraryAdded(const char[] name)
+{
+	if (StrEqual(name, BROADCAST_ACCOUNTS_LIBRARY)) {
+		BroadcastAccountsIsAvailable = true;
+	}
+}
+
+void CLS_OnLibraryRemoved(const char[] name)
+{
+	if (StrEqual(name, BROADCAST_ACCOUNTS_LIBRARY)) {
+		BroadcastAccountsIsAvailable = false;
+	}
 }
 
 static void ClearAllSettings()
@@ -67,7 +90,9 @@ static Action _CheckClientSettings_Timer(Handle hTimer)
 static void EnforceAllCliSettings()
 {
 	for (int i = 1; i <= MaxClients; i++) {
-		if (IsClientInGame(i) && !IsFakeClient(i)) {
+		if (IsClientInGame(i) && !IsFakeClient(i)
+			&& (!BroadcastAccountsIsAvailable || !L4D2Broadcast_IsBroadcastAccount(i))
+		) {
 			EnforceCliSettings(i);
 		}
 	}
