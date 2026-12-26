@@ -1,0 +1,58 @@
+"Phrases"
+{
+    "Tag"
+    {
+        "es"    "Rotación"
+    }
+    "VoteStarted"
+    {
+        "es"    "El equipo ganador está eligiendo la próxima campaña."
+    }
+    "VoteStartedReplaces"
+    {
+        "es"    "La campaña anunciada arriba fue reemplazada: el equipo ganador está eligiendo la próxima campaña."
+    }
+    "VoteMenuTitle"
+    {
+        "es"    "Elige la próxima campaña:"
+    }
+    "VoteCountdown"
+    {
+        "#format"    "{1:d}"
+        "es"         "El equipo ganador está eligiendo la próxima campaña: {1}s"
+    }
+    "VoteCast"
+    {
+        "#format"    "{1:N},{2:s}"
+        "es"         "{olive}{1}{default} votó por {green}{2}{default}."
+    }
+    "CampaignChosen"
+    {
+        "#format"    "{1:s},{2:d}"
+        "es"         "Próxima campaña: {green}{1}{default} (votos: {2})"
+    }
+    "TieCampaign"
+    {
+        "#format"    "{1:s},{2:d}"
+        "es"         "Empate en la votación. Campaña sorteada: {green}{1}{default} (votos: {2})"
+    }
+    "RandomCampaign"
+    {
+        "#format"    "{1:s}"
+        "es"         "Nadie votó. Campaña sorteada: {green}{1}"
+    }
+    "OnlyCampaign"
+    {
+        "#format"    "{1:s}"
+        "es"         "Solo una campaña puede jugarse ahora: {green}{1}"
+    }
+    "RestrictedCampaign"
+    {
+        "#format"    "{1:s},{2:d}"
+        "es"         "{green}{1}{default} fue una de las {2} últimas campañas completadas y está fuera de la rotación por ahora. Elige otra campaña."
+    }
+    "VoteInProgress"
+    {
+        "es"    "Cambio de mapa bloqueado mientras el equipo ganador elige la próxima campaña."
+    }
+}
