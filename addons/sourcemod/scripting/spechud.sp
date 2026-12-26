@@ -20,7 +20,7 @@
 #include <witch_and_tankifier>
 #include <l4d2_broadcast_accounts>
 
-#define PLUGIN_VERSION "3.10.0"
+#define PLUGIN_VERSION "3.11.0"
 
 public Plugin myinfo =
 {
@@ -523,7 +523,8 @@ Action HudDrawTimer(Handle hTimer)
 		{
 			case L4D2Team_Spectator:
 			{
-				if (bSpecHudActive[i])
+				// The broadcast account has nobody at the keyboard to type !spechud
+				if (bSpecHudActive[i] || (bBroadcastAccounts && L4D2Broadcast_IsBroadcastAccount(i)))
 					specHud_clients[specHud_total++] = i;
 				else if (bTankHudActive[i])
 					tankHud_clients[tankHud_total++] = i;
