@@ -16,6 +16,12 @@ resources:
     - pipeline: hub
       source: l4d2-playstats-hub
       trigger: true
+    - pipeline: stream
+      source: l4d2-match-stream
+      trigger:
+        branches:
+          include:
+            - main
 
 pool:
   vmImage: "ubuntu-latest"
