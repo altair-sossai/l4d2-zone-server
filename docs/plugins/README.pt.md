@@ -47,7 +47,7 @@ As mensagens de chat mostradas aos jogadores ficam em [`addons/sourcemod/transla
 | [l4d2_early_victory](#l4d2_early_victory) | Pula o último mapa quando a partida já está decidida |
 | [l4d2_afk_to_spec](#l4d2_afk_to_spec) | Move jogadores AFK para espectador durante o ready-up |
 | [l4d2_spec_chat](#l4d2_spec_chat) | Envia o chat público dos espectadores só para os espectadores com o jogo em andamento |
-| [l4d2_block_spec_during_tank](#l4d2_block_spec_during_tank) | Impede que sobreviventes troquem de time enquanto o tank está vivo |
+| [l4d2_block_spec_during_tank](#l4d2_block_spec_during_tank) | Impede que os sobreviventes, o tank e o jogador escolhido para ser o tank troquem de time |
 | [l4d2_no_skip_getup_animation](#l4d2_no_skip_getup_animation) | Impede pular a animação de levantar trocando de time |
 | [l4d2_alltalk_before_round_start](#l4d2_alltalk_before_round_start) | Ativa o all-talk antes de a primeira rodada começar |
 | [l4d2_tank_is_comming](#l4d2_tank_is_comming) | Avisa todos quando o ponto de spawn do tank se aproxima |
@@ -241,17 +241,27 @@ l4d2_early_victory_queue_lock
 
 ## l4d2_block_spec_during_tank
 
-**Fonte:** [`scripting/l4d2_block_spec_during_tank.sp`](../../addons/sourcemod/scripting/l4d2_block_spec_during_tank.sp) · **Versão:** 1.0.0
+**Fonte:** [`scripting/l4d2_block_spec_during_tank.sp`](../../addons/sourcemod/scripting/l4d2_block_spec_during_tank.sp) · **Versão:** 1.1.0
 
-**O que faz** — Enquanto o tank está vivo, impede que sobreviventes troquem de time (`jointeam`, `sm_spectate`/`sm_spec`/`sm_s`). O jogador bloqueado recebe *"Tank is alive, use !pause to change team."* A restrição é liberada enquanto o jogo está pausado, então trocas legítimas continuam possíveis.
+**O que faz** — Impede as trocas de time (`jointeam`, `sm_spectate`/`sm_spec`/`sm_s`) que atrapalham um tank:
 
-**Objetivo** — Impedir que jogadores fujam do tank ou abusem de trocas para espectador no meio do tank para resetar o controle/aggro.
+- **Sobreviventes** — enquanto o tank está vivo. O jogador bloqueado recebe *"Tank is alive, use !pause to change team."*
+- **O jogador escolhido para ser o tank** — a partir de 10% do mapa antes de o tank nascer, até ele morrer. A escolha vem do `l4d_tank_control_eq`. O comando é ignorado em silêncio.
+- **O jogador que controla o tank** — enquanto o tank está vivo. O comando é ignorado em silêncio.
 
-**ConVars** — Nenhuma.
+Os outros infectados trocam de time normalmente. A restrição é liberada enquanto o jogo está pausado, então trocas legítimas continuam possíveis. O `playermanagement` nunca deixa o tank usar `sm_spectate`, então durante o pause é este plugin que move o tank para espectador. Em mapas com tank fixo e em finais não existe porcentagem de spawn, então o jogador escolhido só é bloqueado quando o tank nasce.
+
+**Objetivo** — Impedir que jogadores vão para espectador para passar o tank a outro, fujam do tank ou abusem de trocas para espectador no meio do tank para resetar o controle/aggro.
+
+**ConVars**
+
+| ConVar | Padrão | Descrição |
+|--------|---------|-------------|
+| `l4d2_block_spec_during_tank_selected_percent` | `10` | A que distância do spawn do tank, em porcentagem do mapa, o jogador escolhido não pode mais trocar de time |
 
 **Comandos** — Intercepta `sm_spectate`, `sm_spec`, `sm_s` e `jointeam` (nenhum comando novo registrado).
 
-**Como configurar** — Não precisa de configuração; basta carregá-lo.
+**Como configurar** — Carregue-o depois de `l4d_tank_control_eq.smx`, `l4d_boss_percent.smx` e `pause.smx`. Para usar outra distância, defina a ConVar no `shared_cvars.cfg`.
 
 ---
 
