@@ -8,6 +8,7 @@
 #include <builtinvotes>
 #include <colors>
 #include <l4d2_hybrid_scoremod>
+#include <l4d2_early_victory>
 
 #define TRANSLATION_FILE "l4d2_early_victory.phrases"
 
@@ -64,6 +65,8 @@ int g_iEligibleVoters = 0,
 
 ArrayList g_hMapQueue = null;
 
+GlobalForward g_hMatchDecidedForward = null;
+
 char g_sOfficialFirstMaps[][] =
 {
     "c1m1_hotel",
@@ -97,7 +100,7 @@ public Plugin myinfo =
     name = "L4D2 - Early Victory",
     author = "Altair Sossai",
     description = "Ends decided matches or team-approved surrenders and rotates campaigns",
-    version = "1.7.2",
+    version = "1.8.0",
     url = "https://github.com/altair-sossai/l4d2-zone-server"
 };
 
@@ -106,6 +109,7 @@ public void OnPluginStart()
     LoadTranslations(TRANSLATION_FILE);
 
     g_hMapQueue = new ArrayList();
+    g_hMatchDecidedForward = new GlobalForward("L4D2EarlyVictory_OnMatchDecided", ET_Ignore, Param_Cell);
 
     g_cvEnabled = CreateConVar("l4d2_early_victory_enabled", "1", "Enable/disable the early victory (skip last map when the game is already decided)", FCVAR_NOTIFY, true, 0.0, true, 1.0);
     g_cvChapter = CreateConVar("l4d2_early_victory_chapter", "4", "Chapter (map index) that triggers the early victory", FCVAR_NOTIFY, true, 1.0);
@@ -642,6 +646,7 @@ void SurrenderVoteResultHandler(Handle vote, int num_votes, int num_clients, con
     g_iFinalScores[opponent] = highest + g_cvSurrenderPoints.IntValue;
     g_bEndingMatch = true;
     g_bTriggered = true;
+    TellMatchDecided(true);
     g_bSurrenderSecondHalf = InSecondHalfOfRound();
     g_SurrenderPhase = Surrender_WaitSlay;
     g_flSurrenderDeadline = GetGameTime() + g_cvSlayDelay.FloatValue;
@@ -948,9 +953,17 @@ void ContinueVoteResultHandler(Handle vote, int num_votes, int num_clients, cons
     CPrintToChatAll("%t", "VoteContinue");
 }
 
+void TellMatchDecided(bool surrendered)
+{
+    Call_StartForward(g_hMatchDecidedForward);
+    Call_PushCell(surrendered);
+    Call_Finish();
+}
+
 void ScheduleEarlyVictory()
 {
     g_bEndingMatch = true;
+    TellMatchDecided(false);
     g_iNextMapPick = PickNextMapIndex();
 
     PrecacheSound(VICTORY_SOUND);
