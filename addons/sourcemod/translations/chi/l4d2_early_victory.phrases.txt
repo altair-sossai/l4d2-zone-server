@@ -7,19 +7,7 @@
     "Decided"
     {
         "#format"    "{1:d},{2:d}"
-        "chi"        "胜负已定（{green}{1}{default} x {green}{2}{default}），落败队投票。"
-    }
-    "VoteTitle"
-    {
-        "chi"    "胜负已定，是否继续？"
-    }
-    "VoteEnd"
-    {
-        "chi"    "未过半同意，结束比赛。"
-    }
-    "VoteContinue"
-    {
-        "chi"    "落败队选择继续。"
+        "chi"        "胜负已定（{green}{1}{default} x {green}{2}{default}），落败队将投票是否投降。"
     }
     "VoteCancelled"
     {
@@ -56,5 +44,22 @@
     "QueueCleared"
     {
         "chi"    "未设定下一张战役，下一张将随机抽取。"
+    }
+    "SurrenderRejected"
+    {
+        "chi"    "投降未通过，比赛继续。"
+    }
+    "SurrenderResult"
+    {
+        "#format"    "{1:d},{2:d}"
+        "chi"        "投降通过。投降方：{olive}{1}{default}，对手获胜：{green}{2}{default}。"
+    }
+    "SurrenderClosing"
+    {
+        "chi"    "投降通过，正在结束回合并记录排名结果，请稍候。"
+    }
+    "SurrenderSaving"
+    {
+        "chi"    "投降：两个半场均已结束，换图前正在保存统计数据。"
     }
 }

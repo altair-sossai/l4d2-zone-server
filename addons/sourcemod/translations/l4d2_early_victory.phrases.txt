@@ -7,19 +7,7 @@
     "Decided"
     {
         "#format"    "{1:d},{2:d}"
-        "en"         "Game decided ({green}{1}{default} x {green}{2}{default}). Losing team will vote."
-    }
-    "VoteTitle"
-    {
-        "en"    "Game decided, keep playing?"
-    }
-    "VoteEnd"
-    {
-        "en"    "No majority to continue. Ending match."
-    }
-    "VoteContinue"
-    {
-        "en"    "Losing team chose to continue."
+        "en"         "Game decided ({green}{1}{default} x {green}{2}{default}). The losing team will vote to surrender."
     }
     "VoteCancelled"
     {
