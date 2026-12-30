@@ -145,10 +145,14 @@ public void OnClientAuthorized(int client, const char[] auth)
 
     int remaining = blockedUntil - GetTime();
 
-    if (remaining > 0)
-        KickClient(client, "%T", "StillBlocked", client, RoundToCeil(remaining / 60.0));
-    else
+    if (remaining <= 0)
+    {
         g_hBlockedUntil.Remove(steamId);
+        return;
+    }
+
+    LogMessage("%L was kicked by vote and tried to come back %d seconds too early", client, remaining);
+    KickClient(client, "%T", "StillBlocked", client, RoundToCeil(remaining / 60.0));
 }
 
 /* =============================================================================

@@ -171,6 +171,9 @@ public void OnClientPutInServer(int client)
     g_bLeaving[client] = false;
     g_bAway[client] = WasAwayBeforeMap(client);
 
+    if (g_bAway[client])
+        LogMessage("%L was already away before the map changed", client);
+
     EnterMap(client);
 }
 
@@ -284,6 +287,7 @@ Action Mix_Callback(int client, const char[] command, int args)
     if (absent == 0)
         return Plugin_Continue;
 
+    LogMessage("%L asked for a mix, which waits %d seconds for %L", client, longest, absent);
     CPrintToChat(client, AFK_TAG, "MixWaiting", absent, longest);
 
     return Plugin_Stop;
@@ -334,6 +338,7 @@ void WarnAbsentPlayers()
             continue;
 
         g_bWarned[client] = true;
+        LogMessage("%L gave no sign for %.0f seconds and was warned", client, now - g_fEnteredAt[client]);
 
         EmitSoundToClient(client, WARNING_SOUND);
         PrintHintText(client, "%t", "AbsentHint");
@@ -361,6 +366,7 @@ void MoveAfkPlayersToSpectator(float timeout, bool newMap, int waiting)
         g_bAway[client] = true;
         g_bMoved[client] = true;
 
+        LogMessage("%L was moved to the spectators: %s for %.0f seconds", client, absent ? "no sign since entering" : "away", absent ? now - g_fEnteredAt[client] : afkTime);
         ChangeClientTeam(client, L4D_TEAM_SPECTATOR);
 
         if (absent)
@@ -395,6 +401,7 @@ void RegisterSign(int client)
     bool newMap = IsNewMapReadyUp();
 
     g_bAway[client] = false;
+    LogMessage("%L is back", client);
 
     if (!newMap)
         return;
