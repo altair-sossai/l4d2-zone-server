@@ -200,9 +200,11 @@ l4d2_early_victory_queue_lock
 
 ## l4d2_afk_to_spec
 
-**Fonte:** [`scripting/l4d2_afk_to_spec.sp`](../../addons/sourcemod/scripting/l4d2_afk_to_spec.sp) · **Versão:** 1.2.0
+**Fonte:** [`scripting/l4d2_afk_to_spec.sp`](../../addons/sourcemod/scripting/l4d2_afk_to_spec.sp) · **Versão:** 1.3.0
 
 **O que faz** — Durante o ready-up, observa jogadores AFK (sem mexer o mouse, apertar teclas ou mandar mensagem no chat). Quando os dois times estão cheios e pelo menos um espectador está esperando para jogar, um jogador que está AFK há mais tempo que o limite é movido para espectador para liberar a vaga, e todos veem *"{player} was moved to spectators after being AFK for {n} seconds."* O limite depende do jogo: `new_game_timeout` enquanto o placar é 0–0, `ongoing_game_timeout` depois que o jogo começou. Só age durante o ready-up, então uma rodada valendo nunca é atrapalhada. Durante um jogo do campeonato (quando o `l4d2_championship_access` do L4D2 PlayStats Hub define `l4d2_championship_game` como `1`) ele não move ninguém, pois os espectadores não estão esperando uma vaga. Desde a 1.2.0, a conta de transmissão do servidor (a que o `l4d2_broadcast_accounts` do L4D2 PlayStats Hub lê do site) não conta como um espectador esperando para jogar; sem esse plugin nada muda.
+
+Desde a 1.3.0 ele também cuida de quem deixou o jogo aberto e saiu antes de um jogo novo. No primeiro mapa de um jogo novo, quem está num time e não dá nenhum sinal desde que entrou é avisado depois de `absent_warning` e movido depois de `absent_timeout`, nas mesmas condições: os dois times cheios e alguém esperando. Quem não deu nenhum sinal por `away_before_map` antes da troca de mapa começa o jogo seguinte nos espectadores, sem ocupar vaga. Até `absent_mix_wait`, um mix não começa sem quem acabou de entrar e ainda não deu sinal. Quem foi movido volta dando qualquer sinal, e o próximo jogador da `l4d2_shared_queue` entra na vaga (`l4d2_shared_queue_fill_afk_slot`). Outros plugins podem perguntar quem está ausente e saber quem foi movido, com o `include/l4d2_afk_to_spec.inc`.
 
 **Objetivo** — Impedir que jogadores AFK segurem uma vaga enquanto jogadores ativos esperam, sem interferir em uma rodada em andamento.
 
@@ -212,10 +214,14 @@ l4d2_early_victory_queue_lock
 |--------|---------|-------------|
 | `l4d2_afk_to_spec_new_game_timeout` | `180` | Segundos que um jogador pode ficar AFK durante o ready-up enquanto o placar é 0–0 |
 | `l4d2_afk_to_spec_ongoing_game_timeout` | `360` | Segundos que um jogador pode ficar AFK durante o ready-up depois que o jogo começou |
+| `l4d2_afk_to_spec_absent_timeout` | `60` | Segundos que um jogador num time pode ficar sem dar nenhum sinal desde que entrou no primeiro mapa de um jogo novo; `0` deixa só o limite de jogo novo |
+| `l4d2_afk_to_spec_absent_warning` | `30` | Segundos sem nenhum sinal para esse jogador ser avisado; `0` desliga o aviso |
+| `l4d2_afk_to_spec_absent_mix_wait` | `120` | Segundos desde que esse jogador entrou em que um mix não começa sem ele; `0` nunca espera |
+| `l4d2_afk_to_spec_away_before_map` | `600` | Segundos sem nenhum sinal antes da troca de mapa para um jogador começar o próximo como ausente; `0` desliga |
 
 **Comandos** — Nenhum.
 
-**Como configurar** — Defina os dois limites no `shared_cvars.cfg`.
+**Como configurar** — Defina as ConVars no `shared_cvars.cfg`.
 
 ---
 

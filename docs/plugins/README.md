@@ -200,9 +200,11 @@ l4d2_early_victory_queue_lock
 
 ## l4d2_afk_to_spec
 
-**Source:** [`scripting/l4d2_afk_to_spec.sp`](../../addons/sourcemod/scripting/l4d2_afk_to_spec.sp) · **Version:** 1.2.0
+**Source:** [`scripting/l4d2_afk_to_spec.sp`](../../addons/sourcemod/scripting/l4d2_afk_to_spec.sp) · **Version:** 1.3.0
 
 **What it does** — During ready-up, watches for players who are AFK (no mouse movement, key press or chat message). When both teams are full and at least one spectator is waiting to play, a player who has been AFK longer than the timeout is moved to spectator to free their slot, and everyone sees *"{player} was moved to spectators after being AFK for {n} seconds."* The timeout depends on the game: `new_game_timeout` while the score is 0–0, `ongoing_game_timeout` after the game has started. It only acts during ready-up, so a live round is never disrupted. During a championship game (when `l4d2_championship_access` of L4D2 PlayStats Hub sets `l4d2_championship_game` to `1`) it moves nobody, since the spectators are not waiting for a slot. Since 1.2.0 the broadcast account of the server (the one `l4d2_broadcast_accounts` of L4D2 PlayStats Hub reads from the site) does not count as a spectator waiting to play; without that plugin nothing changes.
+
+Since 1.3.0 it also handles who left the game open and went away before a new game. On the first map of a new game, a player on a team who gives no sign since entering it is warned after `absent_warning` and moved after `absent_timeout`, under the same conditions: both teams full and someone waiting. A player who gave no sign for `away_before_map` before the map changed starts the next game among the spectators, without taking a slot. Until `absent_mix_wait`, a mix cannot start without a player who has just entered and gave no sign yet. Anyone moved comes back by giving any sign, and the next player of `l4d2_shared_queue` takes the slot (`l4d2_shared_queue_fill_afk_slot`). Other plugins can ask who is away and learn who was moved, with `include/l4d2_afk_to_spec.inc`.
 
 **Objective** — Stop AFK players from holding a slot while active players wait, without interfering with an ongoing round.
 
@@ -212,10 +214,14 @@ l4d2_early_victory_queue_lock
 |--------|---------|-------------|
 | `l4d2_afk_to_spec_new_game_timeout` | `180` | Seconds a player may stay AFK during ready-up while the score is 0–0 |
 | `l4d2_afk_to_spec_ongoing_game_timeout` | `360` | Seconds a player may stay AFK during ready-up after the game has started |
+| `l4d2_afk_to_spec_absent_timeout` | `60` | Seconds a player on a team may stay without any sign since entering the first map of a new game; `0` leaves only the new game timeout |
+| `l4d2_afk_to_spec_absent_warning` | `30` | Seconds without any sign after which that player is warned; `0` turns the warning off |
+| `l4d2_afk_to_spec_absent_mix_wait` | `120` | Seconds since that player entered during which a mix cannot start without them; `0` never waits |
+| `l4d2_afk_to_spec_away_before_map` | `600` | Seconds without any sign before the map changes for a player to start the next one as away; `0` turns it off |
 
 **Commands** — None.
 
-**How to configure** — Set both timeouts in `shared_cvars.cfg`.
+**How to configure** — Set the ConVars in `shared_cvars.cfg`.
 
 ---
 

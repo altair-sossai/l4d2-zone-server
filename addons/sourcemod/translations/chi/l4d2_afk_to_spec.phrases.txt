@@ -9,4 +9,26 @@
         "#format"    "{1:N},{2:d}"
         "chi"        "{blue}{1}{default} 因挂机 {olive}{2} 秒{default}，已被移至旁观者。"
     }
+    "AbsentHint"
+    {
+        "chi"    "您还在吗？请移动鼠标或按任意键以保留您的位置"
+    }
+    "AbsentWarning"
+    {
+        "chi"    "本图中尚未检测到您的操作。请{olive}移动鼠标{default}或{olive}按任意键{default}，否则您的位置将让给等待的玩家。"
+    }
+    "AbsentMovedToSpectator"
+    {
+        "#format"    "{1:N},{2:d}"
+        "chi"        "{blue}{1}{default} 在 {olive}{2} 秒{default}内没有任何操作，已被移至旁观者。在 mix 开始前，可用 {olive}!slot{default} 取回位置。"
+    }
+    "ReturnHint"
+    {
+        "chi"    "您刚才离开了，目前不在队伍中。输入 {olive}!slot{default} 取回您的位置。"
+    }
+    "MixWaiting"
+    {
+        "#format"    "{1:N},{2:d}"
+        "chi"        "mix 正在等待可能返回的 {blue}{1}{default}：请在 {olive}{2} 秒{default}后重试。"
+    }
 }
