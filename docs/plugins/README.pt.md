@@ -54,6 +54,7 @@ As mensagens de chat mostradas aos jogadores ficam em [`addons/sourcemod/transla
 | [l4d2_spec_lister](#l4d2_spec_lister) | Permite que espectadores escolham qual time ouvem |
 | [l4d2_forced_names](#l4d2_forced_names) | Fixa um nome para SteamIDs específicos |
 | [l4d2_campaign_vote](#l4d2_campaign_vote) | Permite que qualquer jogador vote para trocar para qualquer campanha instalada |
+| [l4d2_vote_kick](#l4d2_vote_kick) | Substitui o voto de expulsão do jogo: precisa da maioria de cada time e deixa o jogador fora por alguns minutos |
 | [l4d2_lerp_advisor](#l4d2_lerp_advisor) | Diz aos jogadores com lerp inválido quais comandos de rede executar |
 | [l4d2_fix](#l4d2_fix) | Deixa os jogadores ajustarem a vida de um sobrevivente, darem pills, levantarem um caído ou restaurarem a vida do Tank por votação do time adversário |
 
@@ -388,6 +389,42 @@ Os jogadores deste servidor ficam no hub; o arquivo tem só um exemplo.
 | `sm_refreshcampaigns` | `ADMFLAG_CHANGEMAP` | Recarrega o `campaign_vote.cfg` e limpa a lista de campanhas em cache para que ela seja lida de novo na próxima abertura do menu |
 
 **Como configurar** — Opcionalmente edite o [`configs/campaign_vote.cfg`](../../addons/sourcemod/configs/campaign_vote.cfg) (formato KeyValues) para esconder campanhas do menu (`IgnoredCampaigns`) ou trocar o título exibido de uma campanha (`CustomTitles`); `<name>` precisa ser exatamente o `Name` bruto da missão (veja `sm_listcampaigns`). O arquivo é lido de novo a cada execução de config. Os textos mostrados aos jogadores (título do menu e mensagens) ficam em [`addons/sourcemod/translations/l4d2_campaign_vote.phrases.txt`](../../addons/sourcemod/translations/l4d2_campaign_vote.phrases.txt) (inglês, português e espanhol). A votação `changemission` precisa estar habilitada nas configurações de votação do servidor para a votação realmente começar.
+
+---
+
+## l4d2_vote_kick
+
+**Fonte:** [`scripting/l4d2_vote_kick.sp`](../../addons/sourcemod/scripting/l4d2_vote_kick.sp) · **Versão:** 1.0.0
+
+**O que faz** — Toma o lugar do voto de expulsão do jogo, que nunca começa. O jogador abre a votação pelo menu do jogo (`Esc` → convocar votação → expulsar) ou com `!kickvote`, que lista os jogadores dos dois times.
+
+- A votação só começa com os dois times completos (`survivor_limit` de cada lado). Só vota quem está num time, e quem abre já vota Sim.
+- Passa quando os votos Sim de **cada** time são mais que `l4d2_vote_kick_percentage` dos jogadores dele: num 4x4, 3 sobreviventes e 3 infectados. Quem não vota, ou sai durante a votação, não conta como Sim.
+- O jogador a expulsar também vota e conta no time dele, a não ser que `l4d2_vote_kick_count_target` seja `0`: aí esse time precisa de 2 de 3.
+- O expulso não consegue se conectar por `l4d2_vote_kick_block_minutes`, e sair durante a votação não evita isso. Não é um ban: fica na memória, só deste servidor, e acaba se o servidor reiniciar ou descarregar a config.
+- Não há voto de expulsão em jogo de campeonato.
+
+O plugin liga `sv_vote_issue_kick_allowed`, para o menu do jogo oferecer a votação, e desliga quando é descarregado. Toda votação e a contagem dela vão para o log do SourceMod. Outros plugins ficam sabendo quem foi expulso pelo `include/l4d2_vote_kick.inc`: o `l4d2_abandon` não conta esse jogador como quem saiu da partida.
+
+**Objetivo** — Deixar os jogadores tirarem quem está estragando a partida sem um administrador, e sem que um time faça isso sozinho.
+
+**ConVars**
+
+| ConVar | Padrão | Descrição |
+|--------|---------|-------------|
+| `l4d2_vote_kick_percentage` | `50` | Os votos Sim de cada time precisam ser mais que esta porcentagem dos jogadores dele |
+| `l4d2_vote_kick_count_target` | `1` | `1` = o jogador a expulsar vota e conta no time; `0` = fica de fora |
+| `l4d2_vote_kick_duration` | `20` | Duração da votação, em segundos (5 a 60) |
+| `l4d2_vote_kick_block_minutes` | `5` | Minutos em que o expulso não consegue se conectar (`0` = pode voltar na hora) |
+| `l4d2_vote_kick_cooldown` | `180` | Segundos que o jogador espera depois de abrir uma votação para abrir outra |
+
+**Comandos**
+
+| Comando | Acesso | Descrição |
+|---------|--------|-----------|
+| `sm_kickvote [jogador]` / `sm_expulsar [jogador]` | jogadores dos times | Vota para expulsar o jogador; sem nome, abre a lista |
+
+**Como configurar** — As cinco ConVars em `shared_cvars.cfg`.
 
 ---
 

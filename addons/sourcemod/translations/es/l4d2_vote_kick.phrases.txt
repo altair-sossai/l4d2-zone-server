@@ -1,0 +1,87 @@
+"Phrases"
+{
+    "Tag"
+    {
+        "es"    "Voto de expulsión"
+    }
+
+    "ChoosePlayer"
+    {
+        "es"    "¿Expulsar a quién?"
+    }
+
+    "VoteTitle"
+    {
+        "es"    "¿Expulsar a {1}?"
+    }
+
+    "VotePassedTitle"
+    {
+        "es"    "{1} fue expulsado"
+    }
+
+    "VoteStarted"
+    {
+        "es"    "{olive}{1}{default} pidió expulsar a {olive}{2}{default}. Se necesitan {olive}{3}{default} votos sí de los supervivientes y {olive}{4}{default} de los infectados."
+    }
+
+    "VoteRefused"
+    {
+        "es"    "{olive}{1}{default} se queda. Votos sí: supervivientes {olive}{2}{default} de {3}, infectados {olive}{4}{default} de {5}."
+    }
+
+    "VotePassed"
+    {
+        "es"    "Los dos equipos votaron expulsar a {olive}{1}{default}, que puede volver en {olive}{2} min{default}."
+    }
+
+    "VotePassedWithoutBlock"
+    {
+        "es"    "Los dos equipos votaron expulsar a {olive}{1}{default}."
+    }
+
+    "Kicked"
+    {
+        "es"    "Los dos equipos votaron expulsarte. Puedes volver en {1} min"
+    }
+
+    "KickedWithoutBlock"
+    {
+        "es"    "Los dos equipos votaron expulsarte"
+    }
+
+    "StillBlocked"
+    {
+        "es"    "Fuiste expulsado por votación. Puedes volver en {1} min"
+    }
+
+    "OnlyPlayers"
+    {
+        "es"    "Solo quien está en un equipo puede votar para expulsar."
+    }
+
+    "ChampionshipGame"
+    {
+        "es"    "No hay voto de expulsión en un partido del campeonato."
+    }
+
+    "TeamsNotFull"
+    {
+        "es"    "Los dos equipos deben estar completos para votar."
+    }
+
+    "VoteInProgress"
+    {
+        "es"    "Hay otra votación en curso."
+    }
+
+    "WaitToVote"
+    {
+        "es"    "Espera {olive}{1} s{default} para abrir una votación."
+    }
+
+    "InvalidPlayer"
+    {
+        "es"    "Elige a otro jugador que esté en un equipo."
+    }
+}

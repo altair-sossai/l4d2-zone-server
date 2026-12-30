@@ -54,6 +54,7 @@ Chat messages shown to players are defined in [`addons/sourcemod/translations/`]
 | [l4d2_spec_lister](#l4d2_spec_lister) | Lets spectators choose which team they hear |
 | [l4d2_forced_names](#l4d2_forced_names) | Locks specific SteamIDs to a fixed name |
 | [l4d2_campaign_vote](#l4d2_campaign_vote) | Lets any player vote to change to any installed campaign |
+| [l4d2_vote_kick](#l4d2_vote_kick) | Replaces the vote kick of the game: it needs the majority of each team and keeps the player out for a few minutes |
 | [l4d2_lerp_advisor](#l4d2_lerp_advisor) | Tells players with an invalid lerp which network commands to run |
 | [l4d2_fix](#l4d2_fix) | Lets players fix a survivor's health, give pills, revive a downed survivor or restore the Tank's health through a vote of the other team |
 
@@ -388,6 +389,42 @@ The players of this server are kept in the hub; the file only has an example.
 | `sm_refreshcampaigns` | `ADMFLAG_CHANGEMAP` | Reload `campaign_vote.cfg` and clear the cached campaign list so it's read again on the next menu open |
 
 **How to configure** — Optionally edit [`configs/campaign_vote.cfg`](../../addons/sourcemod/configs/campaign_vote.cfg) (KeyValues format) to hide campaigns from the menu (`IgnoredCampaigns`) or override a campaign's display title (`CustomTitles`); `<name>` must match the mission's raw `Name` exactly (see `sm_listcampaigns`). The file is read again on every config execution. Player-facing UI text (menu title and messages) is defined in [`addons/sourcemod/translations/l4d2_campaign_vote.phrases.txt`](../../addons/sourcemod/translations/l4d2_campaign_vote.phrases.txt) (English, Portuguese and Spanish). The `changemission` vote itself must be enabled in the server's vote settings for the vote to actually start.
+
+---
+
+## l4d2_vote_kick
+
+**Source:** [`scripting/l4d2_vote_kick.sp`](../../addons/sourcemod/scripting/l4d2_vote_kick.sp) · **Version:** 1.0.0
+
+**What it does** — Takes the place of the vote kick of the game, which never starts. A player calls it from the menu of the game (`Esc` → call a vote → kick) or with `!kickvote`, which lists the players of both teams.
+
+- The vote only starts with both teams complete (`survivor_limit` on each side). Only who is on a team votes, and who calls it already votes Yes.
+- It passes when the Yes votes of **each** team are more than `l4d2_vote_kick_percentage` of its players: in a 4v4, 3 survivors and 3 infected. Who does not vote, or leaves during the vote, is not a Yes.
+- The player to be kicked votes too and counts in the team, unless `l4d2_vote_kick_count_target` is `0`: then that team needs 2 of 3.
+- The kicked player cannot connect for `l4d2_vote_kick_block_minutes`, and leaving during the vote does not avoid it. It is not a ban: it is kept in memory, only on this server, and ends if the server restarts or unloads the config.
+- There is no vote kick in a championship game.
+
+The plugin turns `sv_vote_issue_kick_allowed` on, so that the menu of the game offers the vote, and off again when it is unloaded. Every vote and its count goes to the SourceMod log. Other plugins learn who was kicked with `include/l4d2_vote_kick.inc`: `l4d2_abandon` does not count that player as leaving the match.
+
+**Objective** — Let the players remove who is ruining the match without an administrator, and without one team doing it alone.
+
+**ConVars**
+
+| ConVar | Default | Description |
+|--------|---------|-------------|
+| `l4d2_vote_kick_percentage` | `50` | The Yes votes of each team must be more than this percentage of its players |
+| `l4d2_vote_kick_count_target` | `1` | `1` = the player to be kicked votes and counts in the team; `0` = is left out |
+| `l4d2_vote_kick_duration` | `20` | Duration of the vote, in seconds (5 to 60) |
+| `l4d2_vote_kick_block_minutes` | `5` | Minutes the kicked player cannot connect (`0` = can come back at once) |
+| `l4d2_vote_kick_cooldown` | `180` | Seconds a player waits after calling a vote before calling another |
+
+**Commands**
+
+| Command | Access | Description |
+|---------|--------|-------------|
+| `sm_kickvote [player]` / `sm_expulsar [player]` | players of the teams | Votes to kick the player; without a name, opens the list |
+
+**How to configure** — All five ConVars in `shared_cvars.cfg`.
 
 ---
 

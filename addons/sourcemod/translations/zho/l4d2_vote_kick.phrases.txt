@@ -1,0 +1,87 @@
+"Phrases"
+{
+    "Tag"
+    {
+        "zho"    "踢人投票"
+    }
+
+    "ChoosePlayer"
+    {
+        "zho"    "踢出哪位玩家?"
+    }
+
+    "VoteTitle"
+    {
+        "zho"    "踢出 {1}?"
+    }
+
+    "VotePassedTitle"
+    {
+        "zho"    "{1} 已被踢出"
+    }
+
+    "VoteStarted"
+    {
+        "zho"    "{olive}{1}{default} 請求踢出 {olive}{2}{default}。需要倖存者 {olive}{3}{default} 票、感染者 {olive}{4}{default} 票同意。"
+    }
+
+    "VoteRefused"
+    {
+        "zho"    "{olive}{1}{default} 留下。同意票:倖存者 {olive}{2}{default}/{3},感染者 {olive}{4}{default}/{5}。"
+    }
+
+    "VotePassed"
+    {
+        "zho"    "雙方隊伍投票踢出了 {olive}{1}{default},{olive}{2} 分鐘{default}後可以回來。"
+    }
+
+    "VotePassedWithoutBlock"
+    {
+        "zho"    "雙方隊伍投票踢出了 {olive}{1}{default}。"
+    }
+
+    "Kicked"
+    {
+        "zho"    "雙方隊伍投票將你踢出。{1} 分鐘後可以回來"
+    }
+
+    "KickedWithoutBlock"
+    {
+        "zho"    "雙方隊伍投票將你踢出"
+    }
+
+    "StillBlocked"
+    {
+        "zho"    "你被投票踢出。{1} 分鐘後可以回來"
+    }
+
+    "OnlyPlayers"
+    {
+        "zho"    "只有隊伍中的玩家可以發起踢人投票。"
+    }
+
+    "ChampionshipGame"
+    {
+        "zho"    "錦標賽比賽中不能踢人投票。"
+    }
+
+    "TeamsNotFull"
+    {
+        "zho"    "雙方隊伍滿員才能投票。"
+    }
+
+    "VoteInProgress"
+    {
+        "zho"    "另一個投票正在進行。"
+    }
+
+    "WaitToVote"
+    {
+        "zho"    "請等待 {olive}{1} 秒{default}再發起投票。"
+    }
+
+    "InvalidPlayer"
+    {
+        "zho"    "請選擇隊伍中的其他玩家。"
+    }
+}
