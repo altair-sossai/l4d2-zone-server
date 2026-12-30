@@ -54,6 +54,7 @@ Los mensajes de chat que ven los jugadores están en [`addons/sourcemod/translat
 | [l4d2_spec_lister](#l4d2_spec_lister) | Permite que los espectadores elijan qué equipo escuchan |
 | [l4d2_forced_names](#l4d2_forced_names) | Fija un nombre para SteamIDs específicos |
 | [l4d2_campaign_vote](#l4d2_campaign_vote) | Permite que cualquier jugador vote para cambiar a cualquier campaña instalada |
+| [l4d2_vote_kick](#l4d2_vote_kick) | Sustituye el voto de expulsión del juego: necesita la mayoría de cada equipo y deja al jugador fuera unos minutos |
 | [l4d2_lerp_advisor](#l4d2_lerp_advisor) | Indica a los jugadores con un lerp inválido qué comandos de red ejecutar |
 | [l4d2_fix](#l4d2_fix) | Deja que los jugadores ajusten la vida de un superviviente, den pills, levanten a un caído o restauren la vida del Tank por votación del equipo contrario |
 
@@ -394,6 +395,42 @@ Los jugadores de este servidor están en el hub; el archivo solo tiene un ejempl
 | `sm_refreshcampaigns` | `ADMFLAG_CHANGEMAP` | Recarga `campaign_vote.cfg` y limpia la lista de campañas en caché para que se vuelva a leer la próxima vez que se abra el menú |
 
 **Cómo configurar** — Opcionalmente, edita [`configs/campaign_vote.cfg`](../../addons/sourcemod/configs/campaign_vote.cfg) (formato KeyValues) para ocultar campañas del menú (`IgnoredCampaigns`) o cambiar el título que se muestra de una campaña (`CustomTitles`); `<name>` debe coincidir exactamente con el `Name` en bruto de la misión (consulta `sm_listcampaigns`). El archivo se vuelve a leer en cada ejecución de config. Los textos que ven los jugadores (título del menú y mensajes) están en [`addons/sourcemod/translations/l4d2_campaign_vote.phrases.txt`](../../addons/sourcemod/translations/l4d2_campaign_vote.phrases.txt) (inglés, portugués y español). La votación `changemission` debe estar habilitada en la configuración de votaciones del servidor para que la votación realmente empiece.
+
+---
+
+## l4d2_vote_kick
+
+**Fuente:** [`scripting/l4d2_vote_kick.sp`](../../addons/sourcemod/scripting/l4d2_vote_kick.sp) · **Versión:** 1.0.0
+
+**Qué hace** — Ocupa el lugar del voto de expulsión del juego, que nunca empieza. El jugador abre la votación desde el menú del juego (`Esc` → convocar votación → expulsar) o con `!kickvote`, que lista a los jugadores de los dos equipos.
+
+- La votación solo empieza con los dos equipos completos (`survivor_limit` en cada lado). Solo vota quien está en un equipo, y quien la abre ya vota Sí.
+- Se aprueba cuando los votos Sí de **cada** equipo superan `l4d2_vote_kick_percentage` de sus jugadores: en un 4 contra 4, 3 supervivientes y 3 infectados. Quien no vota, o se va durante la votación, no cuenta como Sí.
+- El jugador a expulsar también vota y cuenta en su equipo, salvo que `l4d2_vote_kick_count_target` sea `0`: entonces ese equipo necesita 2 de 3.
+- El expulsado no puede conectarse durante `l4d2_vote_kick_block_minutes`, y salir durante la votación no lo evita. No es un ban: queda en memoria, solo en este servidor, y termina si el servidor se reinicia o descarga la config.
+- No hay voto de expulsión en un partido del campeonato.
+
+El plugin activa `sv_vote_issue_kick_allowed`, para que el menú del juego ofrezca la votación, y lo desactiva al descargarse. Cada votación y su recuento van al log de SourceMod. Otros plugins saben a quién expulsaron con `include/l4d2_vote_kick.inc`: `l4d2_abandon` no cuenta a ese jugador como quien salió de la partida.
+
+**Objetivo** — Que los jugadores puedan sacar a quien arruina la partida sin un administrador, y sin que un equipo lo haga solo.
+
+**ConVars**
+
+| ConVar | Por defecto | Descripción |
+|--------|---------|-------------|
+| `l4d2_vote_kick_percentage` | `50` | Los votos Sí de cada equipo deben superar este porcentaje de sus jugadores |
+| `l4d2_vote_kick_count_target` | `1` | `1` = el jugador a expulsar vota y cuenta en su equipo; `0` = queda fuera |
+| `l4d2_vote_kick_duration` | `20` | Duración de la votación, en segundos (5 a 60) |
+| `l4d2_vote_kick_block_minutes` | `5` | Minutos en que el expulsado no puede conectarse (`0` = puede volver enseguida) |
+| `l4d2_vote_kick_cooldown` | `180` | Segundos que el jugador espera después de abrir una votación para abrir otra |
+
+**Comandos**
+
+| Comando | Acceso | Descripción |
+|---------|--------|-------------|
+| `sm_kickvote [jugador]` / `sm_expulsar [jugador]` | jugadores de los equipos | Vota para expulsar al jugador; sin nombre, abre la lista |
+
+**Cómo configurar** — Las cinco ConVars en `shared_cvars.cfg`.
 
 ---
 
