@@ -1,0 +1,96 @@
+"Phrases"
+{
+    "Tag"
+    {
+        "en"    "Vote kick"
+    }
+
+    "ChoosePlayer"
+    {
+        "en"    "Kick which player?"
+    }
+
+    "VoteTitle"
+    {
+        "#format"    "{1:s}"
+        "en"    "Kick {1}?"
+    }
+
+    "VotePassedTitle"
+    {
+        "#format"    "{1:s}"
+        "en"    "{1} was kicked"
+    }
+
+    "VoteStarted"
+    {
+        "#format"    "{1:N},{2:s},{3:d},{4:d}"
+        "en"    "{olive}{1}{default} asked to kick {olive}{2}{default}. It needs {olive}{3}{default} yes votes of the survivors and {olive}{4}{default} of the infected."
+    }
+
+    "VoteRefused"
+    {
+        "#format"    "{1:s},{2:d},{3:d},{4:d},{5:d}"
+        "en"    "{olive}{1}{default} stays. Yes votes: survivors {olive}{2}{default} of {3}, infected {olive}{4}{default} of {5}."
+    }
+
+    "VotePassed"
+    {
+        "#format"    "{1:s},{2:d}"
+        "en"    "Both teams voted to kick {olive}{1}{default}, who can come back in {olive}{2} min{default}."
+    }
+
+    "VotePassedWithoutBlock"
+    {
+        "#format"    "{1:s}"
+        "en"    "Both teams voted to kick {olive}{1}{default}."
+    }
+
+    "Kicked"
+    {
+        "#format"    "{1:d}"
+        "en"    "Both teams voted to kick you. You can come back in {1} min"
+    }
+
+    "KickedWithoutBlock"
+    {
+        "en"    "Both teams voted to kick you"
+    }
+
+    "StillBlocked"
+    {
+        "#format"    "{1:d}"
+        "en"    "You were kicked by vote. You can come back in {1} min"
+    }
+
+    "OnlyPlayers"
+    {
+        "en"    "Only who is on a team can vote to kick."
+    }
+
+    "ChampionshipGame"
+    {
+        "en"    "There is no vote kick in a championship game."
+    }
+
+    "TeamsNotFull"
+    {
+        "en"    "Both teams must be complete to vote."
+    }
+
+    "VoteInProgress"
+    {
+        "en"    "Another vote is in progress."
+    }
+
+    "WaitToVote"
+    {
+        "#format"    "{1:d}"
+        "en"    "Wait {olive}{1} s{default} to start a vote."
+    }
+
+    "InvalidPlayer"
+    {
+        "en"    "Choose another player who is on a team."
+    }
+}

@@ -54,6 +54,7 @@ As mensagens de chat mostradas aos jogadores ficam em [`addons/sourcemod/transla
 | [l4d2_spec_lister](#l4d2_spec_lister) | Permite que espectadores escolham qual time ouvem |
 | [l4d2_forced_names](#l4d2_forced_names) | Fixa um nome para SteamIDs específicos |
 | [l4d2_campaign_vote](#l4d2_campaign_vote) | Permite que qualquer jogador vote para trocar para qualquer campanha instalada |
+| [l4d2_vote_kick](#l4d2_vote_kick) | Substitui o voto de expulsão do jogo: precisa da maioria de cada time e deixa o jogador fora por alguns minutos |
 | [l4d2_lerp_advisor](#l4d2_lerp_advisor) | Diz aos jogadores com lerp inválido quais comandos de rede executar |
 | [l4d2_fix](#l4d2_fix) | Deixa os jogadores ajustarem a vida de um sobrevivente, darem pills, levantarem um caído ou restaurarem a vida do Tank por votação do time adversário |
 
@@ -61,7 +62,7 @@ As mensagens de chat mostradas aos jogadores ficam em [`addons/sourcemod/transla
 
 | Plugin | Resumo |
 |--------|--------|
-| [l4d2_playstats_sync, l4d2_gameinfo_sync, l4d2_ranking, l4d2_show_patent_icon, l4d2_weapon_skins, l4d2_clip](#plugins-de-estatísticas-l4d2-playstats-hub) | Estatísticas, partida ao vivo, ranking, patentes, skins de armas e clipes do l4d2.com.br |
+| [l4d2_playstats_sync, l4d2_gameinfo_sync, l4d2_ranking, l4d2_show_patent_icon, l4d2_weapon_skins, l4d2_clip, l4d2_abandon](#plugins-de-estatísticas-l4d2-playstats-hub) | Estatísticas, partida ao vivo, ranking, patentes, skins de armas, clipes e abandonos de partida do l4d2.com.br |
 
 **Plugins adaptados (terceiros)**
 
@@ -143,11 +144,11 @@ O dano é ignorado quando a vítima está incapacitada, pendurada ou caindo de u
 
 ## l4d2_early_victory
 
-**Fonte:** [`scripting/l4d2_early_victory.sp`](../../addons/sourcemod/scripting/l4d2_early_victory.sp) · **Versão:** 1.7.2
+**Fonte:** [`scripting/l4d2_early_victory.sp`](../../addons/sourcemod/scripting/l4d2_early_victory.sp) · **Versão:** 1.8.0
 
 **Rendição por equipe** — `!surrender` ou `!render` abre uma votação somente para os humanos da própria equipe, inclusive jogadores mortos. Espectadores não podem iniciar nem votar. Por padrão, fica disponível a partir do segundo mapa, em qualquer round, após 10 segundos de live. Os votos Sim precisam superar estritamente 50% dos integrantes elegíveis no início: em quatro jogadores, são necessários três. Abstenções não aprovam a rendição; saída ou troca de equipe de um eleitor cancela a votação. Uma tentativa recusada ou cancelada aplica um intervalo de 60 segundos para aquela equipe.
 
-Ao aprovar, o resultado é fixado: o adversário recebe `max(placar A, placar B) + l4d2_surrender_points` (250 por padrão), preservando o placar de quem se rendeu e a identidade da equipe durante a troca de lados. O placar final é reaplicado um frame depois de cada atualização de placar do jogo, nunca dentro dela, porque o native que o grava chama de novo a mesma função interceptada. O plugin bloqueia novas votações, anuncia cada etapa e mata todos após `l4d2_early_victory_slay_delay`. Se era o primeiro round, aguarda o segundo, protege a espera de `l4d2_surrender_forcestart_delay` contra ready ou forcestart antecipados, executa `sm_forcestart`, aguarda o evento de live e mata todos após `l4d2_surrender_second_slay_delay`. Esse fluxo exige ReadyUp manual ou por equipe (modos 1 ou 3), com auto-ready desativado; no segundo round essa restrição não se aplica. Se o forcestart não produzir live no tempo esperado, há retentativa, aviso aos jogadores e diagnóstico no log; a campanha não é trocada com rounds incompletos. Os infectados humanos são preparados após a aprovação, após o live do segundo round e logo antes dos slays, garantindo os registros de spawn exigidos pela API. Só troca de campanha após concluir o segundo round e esperar `l4d2_early_victory_change_delay`, com mínimo efetivo de 2 segundos para a gravação do PlayStats. O envio continua pelo sincronizador existente no próximo round; o plugin não aguarda confirmação HTTP. A habilitação da rendição é independente da detecção automática de vitória. As regras de liberação (segundo mapa, qualquer round, 10 segundos de live e maioria estrita dos integrantes) são fixas; a duração da votação reutiliza `l4d2_early_victory_vote_duration`.
+Ao aprovar, o resultado é fixado: o adversário recebe `max(placar A, placar B) + l4d2_surrender_points` (250 por padrão), preservando o placar de quem se rendeu e a identidade da equipe durante a troca de lados. O placar final é reaplicado um frame depois de cada atualização de placar do jogo, nunca dentro dela, porque o native que o grava chama de novo a mesma função interceptada. O plugin bloqueia novas votações, anuncia cada etapa e mata todos após `l4d2_early_victory_slay_delay`. Se era o primeiro round, aguarda o segundo, protege a espera de `l4d2_surrender_forcestart_delay` contra ready ou forcestart antecipados, executa `sm_forcestart`, aguarda o evento de live e mata todos após `l4d2_surrender_second_slay_delay`. Esse fluxo exige ReadyUp manual ou por equipe (modos 1 ou 3), com auto-ready desativado; no segundo round essa restrição não se aplica. Se o forcestart não produzir live no tempo esperado, há retentativa, aviso aos jogadores e diagnóstico no log; a campanha não é trocada com rounds incompletos. Os infectados humanos são preparados após a aprovação, após o live do segundo round e logo antes dos slays, garantindo os registros de spawn exigidos pela API. Só troca de campanha após concluir o segundo round e esperar `l4d2_early_victory_change_delay`, com mínimo efetivo de 2 segundos para a gravação do PlayStats. O envio continua pelo sincronizador existente no próximo round; o plugin não aguarda confirmação HTTP. A habilitação da rendição é independente da detecção automática de vitória. As regras de liberação (segundo mapa, qualquer round, 10 segundos de live e maioria estrita dos integrantes) são fixas; a duração da votação reutiliza `l4d2_early_victory_vote_duration`. Desde a 1.8.0 outros plugins ficam sabendo que a partida foi decidida, com o `include/l4d2_early_victory.inc`.
 
 **O que faz** — Detecta quando uma campanha versus já está decidida antes do último mapa. Durante a segunda rodada do capítulo configurado (por padrão o 4º mapa, nunca um final), verifica o placar a cada 5 segundos (não enquanto há um tank vivo ou um sobrevivente incapacitado). A partida está decidida quando o time que joga de sobrevivente está à frente por pelo menos `min_diff`, ou não consegue mais ficar a menos de `min_diff` do outro time nem com a pontuação máxima que resta no mapa. Então todos recebem *"Game decided ({score} x {score}). Losing team will vote."* e o time perdedor recebe uma votação curta com o título *"Game decided, keep playing?"*:
 
@@ -200,9 +201,11 @@ l4d2_early_victory_queue_lock
 
 ## l4d2_afk_to_spec
 
-**Fonte:** [`scripting/l4d2_afk_to_spec.sp`](../../addons/sourcemod/scripting/l4d2_afk_to_spec.sp) · **Versão:** 1.2.0
+**Fonte:** [`scripting/l4d2_afk_to_spec.sp`](../../addons/sourcemod/scripting/l4d2_afk_to_spec.sp) · **Versão:** 1.3.0
 
 **O que faz** — Durante o ready-up, observa jogadores AFK (sem mexer o mouse, apertar teclas ou mandar mensagem no chat). Quando os dois times estão cheios e pelo menos um espectador está esperando para jogar, um jogador que está AFK há mais tempo que o limite é movido para espectador para liberar a vaga, e todos veem *"{player} was moved to spectators after being AFK for {n} seconds."* O limite depende do jogo: `new_game_timeout` enquanto o placar é 0–0, `ongoing_game_timeout` depois que o jogo começou. Só age durante o ready-up, então uma rodada valendo nunca é atrapalhada. Durante um jogo do campeonato (quando o `l4d2_championship_access` do L4D2 PlayStats Hub define `l4d2_championship_game` como `1`) ele não move ninguém, pois os espectadores não estão esperando uma vaga. Desde a 1.2.0, a conta de transmissão do servidor (a que o `l4d2_broadcast_accounts` do L4D2 PlayStats Hub lê do site) não conta como um espectador esperando para jogar; sem esse plugin nada muda.
+
+Desde a 1.3.0 ele também cuida de quem deixou o jogo aberto e saiu antes de um jogo novo. No primeiro mapa de um jogo novo, quem está num time e não dá nenhum sinal desde que entrou é avisado depois de `absent_warning` e movido depois de `absent_timeout`, nas mesmas condições: os dois times cheios e alguém esperando. Quem não deu nenhum sinal por `away_before_map` antes da troca de mapa começa o jogo seguinte nos espectadores, sem ocupar vaga. Até `absent_mix_wait`, um mix não começa sem quem acabou de entrar e ainda não deu sinal. Quem foi movido volta dando qualquer sinal, e o próximo jogador da `l4d2_shared_queue` entra na vaga (`l4d2_shared_queue_fill_afk_slot`). Outros plugins podem perguntar quem está ausente e saber quem foi movido, com o `include/l4d2_afk_to_spec.inc`.
 
 **Objetivo** — Impedir que jogadores AFK segurem uma vaga enquanto jogadores ativos esperam, sem interferir em uma rodada em andamento.
 
@@ -212,10 +215,14 @@ l4d2_early_victory_queue_lock
 |--------|---------|-------------|
 | `l4d2_afk_to_spec_new_game_timeout` | `180` | Segundos que um jogador pode ficar AFK durante o ready-up enquanto o placar é 0–0 |
 | `l4d2_afk_to_spec_ongoing_game_timeout` | `360` | Segundos que um jogador pode ficar AFK durante o ready-up depois que o jogo começou |
+| `l4d2_afk_to_spec_absent_timeout` | `60` | Segundos que um jogador num time pode ficar sem dar nenhum sinal desde que entrou no primeiro mapa de um jogo novo; `0` deixa só o limite de jogo novo |
+| `l4d2_afk_to_spec_absent_warning` | `30` | Segundos sem nenhum sinal para esse jogador ser avisado; `0` desliga o aviso |
+| `l4d2_afk_to_spec_absent_mix_wait` | `120` | Segundos desde que esse jogador entrou em que um mix não começa sem ele; `0` nunca espera |
+| `l4d2_afk_to_spec_away_before_map` | `600` | Segundos sem nenhum sinal antes da troca de mapa para um jogador começar o próximo como ausente; `0` desliga |
 
 **Comandos** — Nenhum.
 
-**Como configurar** — Defina os dois limites no `shared_cvars.cfg`.
+**Como configurar** — Defina as ConVars no `shared_cvars.cfg`.
 
 ---
 
@@ -391,6 +398,42 @@ Os jogadores deste servidor ficam no hub; o arquivo tem só um exemplo.
 
 ---
 
+## l4d2_vote_kick
+
+**Fonte:** [`scripting/l4d2_vote_kick.sp`](../../addons/sourcemod/scripting/l4d2_vote_kick.sp) · **Versão:** 1.0.0
+
+**O que faz** — Toma o lugar do voto de expulsão do jogo, que nunca começa. O jogador abre a votação pelo menu do jogo (`Esc` → convocar votação → expulsar) ou com `!kickvote`, que lista os jogadores dos dois times.
+
+- A votação só começa com os dois times completos (`survivor_limit` de cada lado). Só vota quem está num time, e quem abre já vota Sim.
+- Passa quando os votos Sim de **cada** time são mais que `l4d2_vote_kick_percentage` dos jogadores dele: num 4x4, 3 sobreviventes e 3 infectados. Quem não vota, ou sai durante a votação, não conta como Sim.
+- O jogador a expulsar também vota e conta no time dele, a não ser que `l4d2_vote_kick_count_target` seja `0`: aí esse time precisa de 2 de 3.
+- O expulso não consegue se conectar por `l4d2_vote_kick_block_minutes`, e sair durante a votação não evita isso. Não é um ban: fica na memória, só deste servidor, e acaba se o servidor reiniciar ou descarregar a config.
+- Não há voto de expulsão em jogo de campeonato.
+
+O plugin liga `sv_vote_issue_kick_allowed`, para o menu do jogo oferecer a votação, e desliga quando é descarregado. Toda votação e a contagem dela vão para o log do SourceMod. Outros plugins ficam sabendo quem foi expulso pelo `include/l4d2_vote_kick.inc`: o `l4d2_abandon` não conta esse jogador como quem saiu da partida.
+
+**Objetivo** — Deixar os jogadores tirarem quem está estragando a partida sem um administrador, e sem que um time faça isso sozinho.
+
+**ConVars**
+
+| ConVar | Padrão | Descrição |
+|--------|---------|-------------|
+| `l4d2_vote_kick_percentage` | `50` | Os votos Sim de cada time precisam ser mais que esta porcentagem dos jogadores dele |
+| `l4d2_vote_kick_count_target` | `1` | `1` = o jogador a expulsar vota e conta no time; `0` = fica de fora |
+| `l4d2_vote_kick_duration` | `20` | Duração da votação, em segundos (5 a 60) |
+| `l4d2_vote_kick_block_minutes` | `5` | Minutos em que o expulso não consegue se conectar (`0` = pode voltar na hora) |
+| `l4d2_vote_kick_cooldown` | `180` | Segundos que o jogador espera depois de abrir uma votação para abrir outra |
+
+**Comandos**
+
+| Comando | Acesso | Descrição |
+|---------|--------|-----------|
+| `sm_kickvote [jogador]` / `sm_expulsar [jogador]` | jogadores dos times | Vota para expulsar o jogador; sem nome, abre a lista |
+
+**Como configurar** — As cinco ConVars em `shared_cvars.cfg`.
+
+---
+
 ## l4d2_lerp_advisor
 
 **Fonte:** [`scripting/l4d2_lerp_advisor.sp`](../../addons/sourcemod/scripting/l4d2_lerp_advisor.sp) · **Versão:** 2.0.0
@@ -460,7 +503,7 @@ Um jogador não consegue pedir: como espectador, no ready-up, com o round encerr
 
 # Plugins de estatísticas (l4d2-playstats-hub)
 
-`l4d2_playstats_sync`, `l4d2_gameinfo_sync`, `l4d2_ranking`, `l4d2_show_patent_icon`, `l4d2_weapon_skins` e `l4d2_clip`, com as traduções deles e o `configs/weapon_skins.cfg`, não ficam neste repositório. Eles são mantidos no [l4d2-playstats-hub](https://github.com/altair-sossai/l4d2-playstats-hub), junto com o site com que conversam, o l4d2.com.br. O `l4d2_playstats`, plugin do Competitive Rework que grava os arquivos de estatísticas, continua aqui. Desde a versão 1.1.5 ele os grava em `addons/sourcemod/logs/<id>/` quando `l4d2_server_id` tem um valor válido (letras, dígitos, `-` e `_`), criando a pasta (desde a 1.1.6 um erro é registrado, uma vez por pasta, quando ela não pode ser criada), e em `logs/` caso contrário, para os arquivos de cada servidor de jogo da máquina ficarem separados; o `l4d2_playstats_sync` lê a mesma pasta. Desde a 1.1.7 ele tem espaço para 200 mapas seguidos sem o servidor ficar vazio, em vez de 48: acima do limite ele para de gravar os arquivos.
+`l4d2_playstats_sync`, `l4d2_gameinfo_sync`, `l4d2_ranking`, `l4d2_show_patent_icon`, `l4d2_weapon_skins`, `l4d2_clip` e `l4d2_abandon`, com as traduções deles e o `configs/weapon_skins.cfg`, não ficam neste repositório. Eles são mantidos no [l4d2-playstats-hub](https://github.com/altair-sossai/l4d2-playstats-hub), junto com o site com que conversam, o l4d2.com.br. O `l4d2_playstats`, plugin do Competitive Rework que grava os arquivos de estatísticas, continua aqui. Desde a versão 1.1.5 ele os grava em `addons/sourcemod/logs/<id>/` quando `l4d2_server_id` tem um valor válido (letras, dígitos, `-` e `_`), criando a pasta (desde a 1.1.6 um erro é registrado, uma vez por pasta, quando ela não pode ser criada), e em `logs/` caso contrário, para os arquivos de cada servidor de jogo da máquina ficarem separados; o `l4d2_playstats_sync` lê a mesma pasta. Desde a 1.1.7 ele tem espaço para 200 mapas seguidos sem o servidor ficar vazio, em vez de 48: acima do limite ele para de gravar os arquivos.
 
 - **Deploy** — a cada deploy, o pipeline deste repositório ([`azure-pipelines.yml`](../../azure-pipelines.yml)) baixa o `l4d2-playstats-hub-plugins.zip` da [última release do hub](https://github.com/altair-sossai/l4d2-playstats-hub/releases/latest) e copia a pasta `addons` dele por cima do servidor. `l4d2_gameinfo_sync` e `l4d2_weapon_skins` vão para `plugins/` (carregamento automático); os outros quatro vão para `plugins/optional/`. O mesmo pipeline traz o `l4d2_stream_camera` e o `l4d2_stream_hud`, a câmera e a HUD das transmissões, da branch `main` do [L4D2 Match Stream](https://github.com/altair-sossai/l4d2-match-stream), para `plugins/`. Além dos commits deste repositório, o deploy roda sozinho a cada release do hub e a cada mudança desse plugin na `main` do L4D2 Match Stream.
 - **Carregamento** — o `cfg/cfgogl/<mod>/shared_plugins.cfg` carrega os plugins, como antes.
