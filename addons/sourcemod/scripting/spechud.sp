@@ -20,7 +20,7 @@
 #include <witch_and_tankifier>
 #include <l4d2_broadcast_accounts>
 
-#define PLUGIN_VERSION "3.11.0"
+#define PLUGIN_VERSION "3.12.0"
 
 public Plugin myinfo =
 {
@@ -81,6 +81,7 @@ bool bStaticTank, bStaticWitch;
 
 // Broadcast Accounts
 bool bBroadcastAccounts;
+bool bStreamHud;
 
 // Hud Toggle & Hint Message
 bool bSpecHudActive[MAXPLAYERS+1], bTankHudActive[MAXPLAYERS+1];
@@ -214,6 +215,7 @@ void FindTankifier()
 void FindBroadcastAccounts()
 {
 	bBroadcastAccounts = LibraryExists("l4d2_broadcast_accounts");
+	bStreamHud = LibraryExists("l4d2_stream_hud");
 }
 
 void LoadPluginTranslations()
@@ -523,8 +525,12 @@ Action HudDrawTimer(Handle hTimer)
 		{
 			case L4D2Team_Spectator:
 			{
-				// The broadcast account has nobody at the keyboard to type !spechud
-				if (bSpecHudActive[i] || (bBroadcastAccounts && L4D2Broadcast_IsBroadcastAccount(i)))
+				// The broadcast account has nobody at the keyboard to type !spechud, and the video has a HUD of its own when l4d2_stream_hud is loaded
+				bool bBroadcastAccount = bBroadcastAccounts && L4D2Broadcast_IsBroadcastAccount(i);
+				if (bBroadcastAccount && bStreamHud)
+					continue;
+				
+				if (bSpecHudActive[i] || bBroadcastAccount)
 					specHud_clients[specHud_total++] = i;
 				else if (bTankHudActive[i])
 					tankHud_clients[tankHud_total++] = i;
