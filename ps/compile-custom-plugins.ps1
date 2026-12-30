@@ -58,6 +58,7 @@ $targets = @(
     @{ src = "l4d2_block_spec_during_tank.sp";      out = "optional\l4d2_block_spec_during_tank.smx" },
     @{ src = "l4d2_custom_commands.sp";             out = "optional\l4d2_custom_commands.smx" },
     @{ src = "l4d2_campaign_vote.sp";               out = "optional\l4d2_campaign_vote.smx" },
+    @{ src = "l4d2_campaign_rotation.sp";           out = "optional\l4d2_campaign_rotation.smx" },
     @{ src = "l4d2_forced_names.sp";                out = "optional\l4d2_forced_names.smx" },
     @{ src = "l4d2_lerp_advisor.sp";                out = "optional\l4d2_lerp_advisor.smx" },
     @{ src = "l4d2_fix.sp";                         out = "optional\l4d2_fix.smx" },

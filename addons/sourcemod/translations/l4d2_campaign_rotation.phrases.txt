@@ -1,0 +1,58 @@
+"Phrases"
+{
+    "Tag"
+    {
+        "en"    "Rotation"
+    }
+    "VoteStarted"
+    {
+        "en"    "The winning team is choosing the next campaign."
+    }
+    "VoteStartedReplaces"
+    {
+        "en"    "The campaign announced above is replaced: the winning team is choosing the next campaign."
+    }
+    "VoteMenuTitle"
+    {
+        "en"    "Choose the next campaign:"
+    }
+    "VoteCountdown"
+    {
+        "#format"    "{1:d}"
+        "en"         "The winning team is choosing the next campaign: {1}s"
+    }
+    "VoteCast"
+    {
+        "#format"    "{1:N},{2:s}"
+        "en"         "{olive}{1}{default} voted for {green}{2}{default}."
+    }
+    "CampaignChosen"
+    {
+        "#format"    "{1:s},{2:d}"
+        "en"         "Next campaign: {green}{1}{default} (votes: {2})"
+    }
+    "TieCampaign"
+    {
+        "#format"    "{1:s},{2:d}"
+        "en"         "Tie in the vote. Campaign drawn: {green}{1}{default} (votes: {2})"
+    }
+    "RandomCampaign"
+    {
+        "#format"    "{1:s}"
+        "en"         "Nobody voted. Campaign drawn: {green}{1}"
+    }
+    "OnlyCampaign"
+    {
+        "#format"    "{1:s}"
+        "en"         "Only one campaign can be played now: {green}{1}"
+    }
+    "RestrictedCampaign"
+    {
+        "#format"    "{1:s},{2:d}"
+        "en"         "{green}{1}{default} was one of the last {2} completed campaigns and is out of the rotation for now. Pick another campaign."
+    }
+    "VoteInProgress"
+    {
+        "en"    "Map change blocked while the winning team chooses the next campaign."
+    }
+}
