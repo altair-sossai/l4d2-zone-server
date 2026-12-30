@@ -30,8 +30,7 @@ bool g_bTriggered = false,
 bool g_bInitialQueueLocked = false;
 
 Handle g_hVote = null,
-       g_hCheckTimer = null,
-       g_hCountdownTimer = null;
+       g_hCheckTimer = null;
 
 ConVar g_cvSurrenderEnabled, g_cvSurrenderCooldown, g_cvSurrenderPoints, g_cvSurrenderForceDelay,
        g_cvSurrenderSlayDelay;
@@ -54,14 +53,13 @@ float g_flSurrenderDeadline;
 float g_flSecondRoundStarted;
 bool g_bSurrenderSecondHalf, g_bPreparingInfected = false;
 
-bool g_bSurrenderVote = false, g_bEndingMatch = false, g_bApplyingScores = false;
+bool g_bSurrenderVote = false, g_bAutomaticVote = false, g_bVoterLeft = false, g_bEndingMatch = false, g_bApplyingScores = false;
 float g_flLiveSince = -1.0, g_flNextSurrender[2];
 int g_iSurrenderTeam = -1, g_iSurrenderRoster[MAXPLAYERS + 1],
     g_iFinalScores[2];
 
 int g_iEligibleVoters = 0,
-    g_iNextMapPick = -1,
-    g_iCountdown = 0;
+    g_iNextMapPick = -1;
 
 ArrayList g_hMapQueue = null;
 
@@ -99,8 +97,8 @@ public Plugin myinfo =
 {
     name = "L4D2 - Early Victory",
     author = "Altair Sossai",
-    description = "Ends decided matches or team-approved surrenders and rotates campaigns",
-    version = "1.8.0",
+    description = "Ends matches by team-approved surrender, asked by a player or by the server when decided, and rotates campaigns",
+    version = "1.9.0",
     url = "https://github.com/altair-sossai/l4d2-zone-server"
 };
 
@@ -111,16 +109,16 @@ public void OnPluginStart()
     g_hMapQueue = new ArrayList();
     g_hMatchDecidedForward = new GlobalForward("L4D2EarlyVictory_OnMatchDecided", ET_Ignore, Param_Cell);
 
-    g_cvEnabled = CreateConVar("l4d2_early_victory_enabled", "1", "Enable/disable the early victory (skip last map when the game is already decided)", FCVAR_NOTIFY, true, 0.0, true, 1.0);
+    g_cvEnabled = CreateConVar("l4d2_early_victory_enabled", "1", "Enable/disable asking the losing team to surrender when the game is already decided", FCVAR_NOTIFY, true, 0.0, true, 1.0);
     g_cvChapter = CreateConVar("l4d2_early_victory_chapter", "4", "Chapter (map index) that triggers the early victory", FCVAR_NOTIFY, true, 1.0);
-    g_cvMinDiff = CreateConVar("l4d2_early_victory_min_diff", "15", "Minimum score lead (scoring team over the already-played team) required to start the early victory vote", FCVAR_NOTIFY, true, 1.0);
-    g_cvVoteDuration = CreateConVar("l4d2_early_victory_vote_duration", "15", "Duration in seconds of early victory and surrender votes", FCVAR_NOTIFY, true, 5.0);
+    g_cvMinDiff = CreateConVar("l4d2_early_victory_min_diff", "15", "Minimum score lead (scoring team over the already-played team) required to ask the losing team to surrender", FCVAR_NOTIFY, true, 1.0);
+    g_cvVoteDuration = CreateConVar("l4d2_early_victory_vote_duration", "15", "Duration in seconds of surrender votes", FCVAR_NOTIFY, true, 5.0);
     g_cvSlayDelay = CreateConVar("l4d2_early_victory_slay_delay", "5.0", "How many seconds after announcing the victory before slaying everyone", FCVAR_NOTIFY, true, 0.0);
     g_cvChangeDelay = CreateConVar("l4d2_early_victory_change_delay", "3.0", "How many seconds after slaying everyone before changing to a random campaign", FCVAR_NOTIFY, true, 0.0);
 
-    g_cvSurrenderEnabled = CreateConVar("l4d2_surrender_enabled", "1", "Enable team surrender votes", FCVAR_NOTIFY, true, 0.0, true, 1.0);
+    g_cvSurrenderEnabled = CreateConVar("l4d2_surrender_enabled", "1", "Enable surrender votes started by players", FCVAR_NOTIFY, true, 0.0, true, 1.0);
     g_cvSurrenderCooldown = CreateConVar("l4d2_surrender_cooldown", "60.0", "Seconds between surrender attempts by the same campaign team", FCVAR_NOTIFY, true, 0.0);
-    g_cvSurrenderPoints = CreateConVar("l4d2_surrender_points", "250", "Points awarded above the higher team score to the opponent", FCVAR_NOTIFY, true, 1.0, true, 100000.0);
+    g_cvSurrenderPoints = CreateConVar("l4d2_surrender_points", "250", "Points awarded above the higher team score to the opponent when a player asked for the surrender", FCVAR_NOTIFY, true, 1.0, true, 100000.0);
     g_cvSurrenderForceDelay = CreateConVar("l4d2_surrender_forcestart_delay", "8.0", "Seconds after the second round starts before forcing live; minimum allows PlayStats to initialize teams", FCVAR_NOTIFY, true, 6.0);
     g_cvSurrenderSlayDelay = CreateConVar("l4d2_surrender_second_slay_delay", "3.0", "Seconds live in the automatic second round before slaying everyone", FCVAR_NOTIFY, true, 1.0);
 
@@ -158,7 +156,6 @@ public void OnMapEnd()
 {
     CancelActiveVote();
     KillCheckTimer();
-    KillCountdownTimer();
     delete g_hSurrenderTimer;
     g_SurrenderPhase = Surrender_None;
     g_bEndingMatch = false;
@@ -230,10 +227,8 @@ void RoundStart_Event(Handle event, const char[] name, bool dontBroadcast)
     g_hVote = null;
     g_iEligibleVoters = 0;
     g_iNextMapPick = -1;
-    g_iCountdown = 0;
 
     KillCheckTimer();
-    KillCountdownTimer();
 }
 
 public void OnRoundIsLive()
@@ -409,22 +404,19 @@ Action Check_Timer(Handle timer)
     if (g_bEndingMatch || g_hVote != null || IsBuiltinVoteInProgress() || CheckBuiltinVoteDelay() > 0)
         return Plugin_Continue;
 
-    if (!HasHumanOnLosingTeam(losingTeam))
+    if (!HasHumanOnLosingTeam(losingTeam) || g_flNextSurrender[CampaignTeam(losingTeam)] > GetGameTime())
         return Plugin_Continue;
 
-    g_bTriggered = true;
-    g_hCheckTimer = null;
+    if (StartSurrenderVote(losingTeam, BUILTINVOTES_SERVER_INDEX))
+        CPrintToChatAll("{orange}[%t]{default} %t", "Tag", "Decided", scoringScore, alreadyPlayedScore);
 
-    CPrintToChatAll("{orange}[%t]{default} %t", "Tag", "Decided", scoringScore, alreadyPlayedScore);
-    StartContinueVote(losingTeam);
-
-    return Plugin_Stop;
+    return Plugin_Continue;
 }
 
-int CampaignTeam(int client)
+int CampaignTeam(int team)
 {
     int survivorTeam = AreTeamsFlipped() ? 1 : 0;
-    return GetClientTeam(client) == L4D_TEAM_SURVIVOR ? survivorTeam : 1 - survivorTeam;
+    return team == L4D_TEAM_SURVIVOR ? survivorTeam : 1 - survivorTeam;
 }
 
 bool SurrenderRoundAllowed()
@@ -463,7 +455,10 @@ void CancelActiveVote()
 public void OnClientDisconnect(int client)
 {
     if (g_bSurrenderVote && g_iSurrenderRoster[client] != 0)
+    {
+        g_bVoterLeft = true;
         CancelActiveVote();
+    }
 }
 
 void PlayerTeam_Event(Event event, const char[] name, bool dontBroadcast)
@@ -471,7 +466,10 @@ void PlayerTeam_Event(Event event, const char[] name, bool dontBroadcast)
     int client = GetClientOfUserId(event.GetInt("userid"));
     if (client > 0 && g_bSurrenderVote && g_iSurrenderRoster[client] != 0
         && event.GetInt("oldteam") != event.GetInt("team"))
+    {
+        g_bVoterLeft = true;
         CancelActiveVote();
+    }
 }
 
 Action Surrender_Cmd(int client, int args)
@@ -512,7 +510,7 @@ Action Surrender_Cmd(int client, int args)
         return Plugin_Handled;
     }
 
-    int campaignTeam = CampaignTeam(client);
+    int campaignTeam = CampaignTeam(team);
     remaining = g_flNextSurrender[campaignTeam] - GetGameTime();
     if (remaining > 0.0)
     {
@@ -526,6 +524,18 @@ Action Surrender_Cmd(int client, int args)
         return Plugin_Handled;
     }
 
+    if (!StartSurrenderVote(team, client))
+    {
+        CPrintToChat(client, "%t", "SurrenderVoteBusy");
+        return Plugin_Handled;
+    }
+
+    RequestFrame(SurrenderAutoVote_Frame, GetClientUserId(client));
+    return Plugin_Handled;
+}
+
+bool StartSurrenderVote(int team, int initiator)
+{
     int[] players = new int[MaxClients];
     g_iEligibleVoters = 0;
     for (int i = 1; i <= MaxClients; i++)
@@ -541,19 +551,18 @@ Action Surrender_Cmd(int client, int args)
     g_hVote = CreateBuiltinVote(SurrenderVoteActionHandler, BuiltinVoteType_Custom_YesNo,
         BuiltinVoteAction_Cancel | BuiltinVoteAction_End);
     if (g_hVote == null)
-    {
-        CPrintToChat(client, "%t", "SurrenderVoteBusy");
-        return Plugin_Handled;
-    }
+        return false;
 
-    g_iSurrenderTeam = campaignTeam;
+    g_iSurrenderTeam = CampaignTeam(team);
     g_bSurrenderVote = true;
+    g_bAutomaticVote = initiator == BUILTINVOTES_SERVER_INDEX;
+    g_bVoterLeft = false;
     g_bVoteResolved = false;
 
     char title[128];
     FormatEx(title, sizeof(title), "%T", "SurrenderVoteTitle", LANG_SERVER);
     SetBuiltinVoteArgument(g_hVote, title);
-    SetBuiltinVoteInitiator(g_hVote, client);
+    SetBuiltinVoteInitiator(g_hVote, initiator);
     SetBuiltinVoteTeam(g_hVote, team);
     SetBuiltinVoteResultCallback(g_hVote, SurrenderVoteResultHandler);
 
@@ -561,13 +570,11 @@ Action Surrender_Cmd(int client, int args)
     {
         delete g_hVote;
         g_bSurrenderVote = false;
-        CPrintToChat(client, "%t", "SurrenderVoteBusy");
-        return Plugin_Handled;
+        return false;
     }
 
-    g_flNextSurrender[campaignTeam] = GetGameTime() + g_cvSurrenderCooldown.FloatValue;
-    RequestFrame(SurrenderAutoVote_Frame, GetClientUserId(client));
-    return Plugin_Handled;
+    g_flNextSurrender[g_iSurrenderTeam] = GetGameTime() + g_cvSurrenderCooldown.FloatValue;
+    return true;
 }
 
 void SurrenderAutoVote_Frame(any userid)
@@ -579,7 +586,7 @@ void SurrenderAutoVote_Frame(any userid)
         return;
 
     int team = GetClientTeam(client);
-    if ((team == L4D_TEAM_SURVIVOR || team == L4D_TEAM_INFECTED) && CampaignTeam(client) == g_iSurrenderTeam)
+    if ((team == L4D_TEAM_SURVIVOR || team == L4D_TEAM_INFECTED) && CampaignTeam(team) == g_iSurrenderTeam)
         FakeClientCommand(client, "Vote Yes");
 }
 
@@ -595,6 +602,9 @@ void SurrenderVoteActionHandler(Handle vote, BuiltinVoteAction action, int param
                 g_flNextSurrender[g_iSurrenderTeam] = GetGameTime() + g_cvSurrenderCooldown.FloatValue;
                 DisplayBuiltinVoteFail(vote, BuiltinVoteFail_Generic);
                 CPrintToChatAll("%t", "VoteCancelled");
+
+                if (g_bAutomaticVote && !g_bVoterLeft)
+                    g_bTriggered = true;
             }
             g_bSurrenderVote = false;
         }
@@ -622,16 +632,21 @@ void SurrenderVoteResultHandler(Handle vote, int num_votes, int num_clients, con
         int client = client_info[i][BUILTINVOTEINFO_CLIENT_INDEX];
         if (client > 0 && client <= MaxClients && IsClientInGame(client)
             && g_iSurrenderRoster[client] == GetClientUserId(client)
-            && CampaignTeam(client) == g_iSurrenderTeam
+            && CampaignTeam(GetClientTeam(client)) == g_iSurrenderTeam
             && client_info[i][BUILTINVOTEINFO_CLIENT_ITEM] == BUILTINVOTES_VOTE_YES)
             yesVotes++;
     }
 
     g_bVoteResolved = true;
     g_bSurrenderVote = false;
-    if (g_bRoundOver || g_bEndingMatch || IsInReady() || !SurrenderRoundAllowed()
-        || !g_cvSurrenderEnabled.BoolValue || (!InSecondHalfOfRound() && !SurrenderReadyAvailable())
-        || yesVotes * 2 <= g_iEligibleVoters)
+
+    if (g_bAutomaticVote)
+        g_bTriggered = true;
+
+    bool surrenderAllowed = g_bAutomaticVote || (g_cvSurrenderEnabled.BoolValue && SurrenderRoundAllowed()
+        && (InSecondHalfOfRound() || SurrenderReadyAvailable()));
+
+    if (g_bRoundOver || g_bEndingMatch || IsInReady() || !surrenderAllowed || yesVotes * 2 <= g_iEligibleVoters)
     {
         g_flNextSurrender[g_iSurrenderTeam] = GetGameTime() + g_cvSurrenderCooldown.FloatValue;
         DisplayBuiltinVoteFail(vote, BuiltinVoteFail_Loses);
@@ -642,11 +657,20 @@ void SurrenderVoteResultHandler(Handle vote, int num_votes, int num_clients, con
     g_iFinalScores[0] = GetTeamAScore();
     g_iFinalScores[1] = GetTeamBScore();
     int opponent = 1 - g_iSurrenderTeam;
-    int highest = g_iFinalScores[0] > g_iFinalScores[1] ? g_iFinalScores[0] : g_iFinalScores[1];
-    g_iFinalScores[opponent] = highest + g_cvSurrenderPoints.IntValue;
+
+    if (!g_bAutomaticVote)
+    {
+        int highest = g_iFinalScores[0] > g_iFinalScores[1] ? g_iFinalScores[0] : g_iFinalScores[1];
+        g_iFinalScores[opponent] = highest + g_cvSurrenderPoints.IntValue;
+    }
+
     g_bEndingMatch = true;
     g_bTriggered = true;
-    TellMatchDecided(true);
+
+    Call_StartForward(g_hMatchDecidedForward);
+    Call_PushCell(!g_bAutomaticVote);
+    Call_Finish();
+
     g_bSurrenderSecondHalf = InSecondHalfOfRound();
     g_SurrenderPhase = Surrender_WaitSlay;
     g_flSurrenderDeadline = GetGameTime() + g_cvSlayDelay.FloatValue;
@@ -735,7 +759,7 @@ Action SurrenderProgress_Timer(Handle timer)
             {
                 ApplySurrenderScores();
                 g_hSurrenderTimer = null;
-                ChangeMap_Timer(null);
+                ServerCommand("changelevel %s", g_sOfficialFirstMaps[g_iNextMapPick]);
                 return Plugin_Stop;
             }
         }
@@ -772,6 +796,9 @@ void MaterializeSurrenderInfected()
 
 void ApplySurrenderScores()
 {
+    if (g_bAutomaticVote)
+        return;
+
     g_bApplyingScores = true;
     L4D2Direct_SetVSCampaignScore(0, g_iFinalScores[0]);
     L4D2Direct_SetVSCampaignScore(1, g_iFinalScores[1]);
@@ -780,7 +807,7 @@ void ApplySurrenderScores()
 
 public Action L4D_OnSetCampaignScores(int &scoreA, int &scoreB)
 {
-    if (g_SurrenderPhase == Surrender_None)
+    if (g_SurrenderPhase == Surrender_None || g_bAutomaticVote)
         return Plugin_Continue;
 
     scoreA = g_iFinalScores[0];
@@ -825,7 +852,7 @@ Action Debug_Cmd(int client, int args)
 
     ReplyToCommand(client, "===== Early Victory Debug =====");
     ReplyToCommand(client, "Chapter: %d (trigger: %d) | 2nd half: %d | InReady: %d | RoundOver: %d | Flipped: %d", L4D_GetCurrentChapter(), g_cvChapter.IntValue, InSecondHalfOfRound(), IsInReady(), g_bRoundOver, AreTeamsFlipped());
-    ReplyToCommand(client, "Surrender phase: %d | campaign team: %d | ending: %d | live since: %.1f | final A/B: %d / %d", g_SurrenderPhase, g_iSurrenderTeam, g_bEndingMatch, g_flLiveSince, g_iFinalScores[0], g_iFinalScores[1]);
+    ReplyToCommand(client, "Surrender phase: %d | campaign team: %d | automatic: %d | ending: %d | live since: %.1f | final A/B: %d / %d", g_SurrenderPhase, g_iSurrenderTeam, g_bAutomaticVote, g_bEndingMatch, g_flLiveSince, g_iFinalScores[0], g_iFinalScores[1]);
     ReplyToCommand(client, "Scoring team score: %d", scoringScore);
     ReplyToCommand(client, "Already-played team score: %d", alreadyPlayedScore);
     ReplyToCommand(client, "min_diff: %d", g_cvMinDiff.IntValue);
@@ -850,181 +877,6 @@ void KillCheckTimer()
 
     KillTimer(g_hCheckTimer);
     g_hCheckTimer = null;
-}
-
-void StartContinueVote(int losingTeam)
-{
-    g_bVoteResolved = false;
-    g_bSurrenderVote = false;
-    g_iEligibleVoters = 0;
-
-    int[] players = new int[MaxClients];
-
-    for (int i = 1; i <= MaxClients; i++)
-    {
-        if (!IsClientInGame(i) || IsFakeClient(i) || GetClientTeam(i) != losingTeam)
-            continue;
-
-        players[g_iEligibleVoters++] = i;
-    }
-
-    if (g_iEligibleVoters == 0)
-    {
-        CPrintToChatAll("%t", "VoteEnd");
-        ScheduleEarlyVictory();
-        return;
-    }
-
-    g_hVote = CreateBuiltinVote(ContinueVoteActionHandler, BuiltinVoteType_Custom_YesNo, BuiltinVoteAction_Cancel | BuiltinVoteAction_VoteEnd | BuiltinVoteAction_End);
-
-    if (g_hVote == null)
-    {
-        ScheduleEarlyVictory();
-        return;
-    }
-
-    char title[128];
-    FormatEx(title, sizeof(title), "%T", "VoteTitle", LANG_SERVER);
-    SetBuiltinVoteArgument(g_hVote, title);
-    SetBuiltinVoteInitiator(g_hVote, BUILTINVOTES_SERVER_INDEX);
-    SetBuiltinVoteResultCallback(g_hVote, ContinueVoteResultHandler);
-
-    if (!DisplayBuiltinVote(g_hVote, players, g_iEligibleVoters, g_cvVoteDuration.IntValue))
-    {
-        CloseHandle(g_hVote);
-        g_hVote = null;
-        ScheduleEarlyVictory();
-    }
-}
-
-void ContinueVoteActionHandler(Handle vote, BuiltinVoteAction action, int param1, int param2)
-{
-    switch (action)
-    {
-        case BuiltinVoteAction_End:
-        {
-            if (vote == g_hVote)
-                g_hVote = null;
-
-            CloseHandle(vote);
-        }
-        case BuiltinVoteAction_Cancel:
-        {
-            if (!g_bVoteResolved)
-            {
-                g_bVoteResolved = true;
-                DisplayBuiltinVoteFail(vote, BuiltinVoteFail_Generic);
-                CPrintToChatAll("%t", "VoteCancelled");
-            }
-        }
-    }
-}
-
-void ContinueVoteResultHandler(Handle vote, int num_votes, int num_clients, const int[][] client_info, int num_items, const int[][] item_info)
-{
-    if (g_bVoteResolved)
-        return;
-
-    int yesVotes = 0;
-
-    for (int i = 0; i < num_items; i++)
-    {
-        if (item_info[i][BUILTINVOTEINFO_ITEM_INDEX] == BUILTINVOTES_VOTE_YES)
-        {
-            yesVotes = item_info[i][BUILTINVOTEINFO_ITEM_VOTES];
-            break;
-        }
-    }
-
-    g_bVoteResolved = true;
-
-    int noVotes = g_iEligibleVoters - yesVotes;
-    if (noVotes * 2 > g_iEligibleVoters)
-    {
-        DisplayBuiltinVoteFail(vote, BuiltinVoteFail_Loses);
-        CPrintToChatAll("%t", "VoteEnd");
-        ScheduleEarlyVictory();
-        return;
-    }
-
-    char message[128];
-    FormatEx(message, sizeof(message), "%T", "VoteContinue", LANG_SERVER);
-    DisplayBuiltinVotePass(vote, message);
-    CPrintToChatAll("%t", "VoteContinue");
-}
-
-void TellMatchDecided(bool surrendered)
-{
-    Call_StartForward(g_hMatchDecidedForward);
-    Call_PushCell(surrendered);
-    Call_Finish();
-}
-
-void ScheduleEarlyVictory()
-{
-    g_bEndingMatch = true;
-    TellMatchDecided(false);
-    g_iNextMapPick = PickNextMapIndex();
-
-    PrecacheSound(VICTORY_SOUND);
-    EmitSoundToAll(VICTORY_SOUND);
-
-    CPrintToChatAll("{orange}[%t]{default} %t", "Tag", "NextMap", g_sOfficialCampaigns[g_iNextMapPick]);
-
-    g_iCountdown = RoundToNearest(g_cvSlayDelay.FloatValue + g_cvChangeDelay.FloatValue);
-
-    KillCountdownTimer();
-    Countdown_Timer(null);
-    g_hCountdownTimer = CreateTimer(1.0, Countdown_Timer, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
-
-    CreateTimer(g_cvSlayDelay.FloatValue, Slay_Timer, _, TIMER_FLAG_NO_MAPCHANGE);
-}
-
-Action Countdown_Timer(Handle timer)
-{
-    if (g_iCountdown <= 0)
-    {
-        g_hCountdownTimer = null;
-        return Plugin_Stop;
-    }
-
-    char hint[192];
-    FormatEx(hint, sizeof(hint), "%T", "CeremonyCountdown", LANG_SERVER, g_sOfficialCampaigns[g_iNextMapPick], g_iCountdown);
-    PrintHintTextToAll(hint);
-
-    g_iCountdown--;
-
-    return Plugin_Continue;
-}
-
-Action Slay_Timer(Handle timer)
-{
-    ServerCommand("sm_slay @all");
-
-    CreateTimer(g_cvChangeDelay.FloatValue, ChangeMap_Timer, _, TIMER_FLAG_NO_MAPCHANGE);
-
-    return Plugin_Stop;
-}
-
-Action ChangeMap_Timer(Handle timer)
-{
-    KillCountdownTimer();
-
-    if (g_iNextMapPick < 0)
-        g_iNextMapPick = PickNextMapIndex();
-
-    ServerCommand("changelevel %s", g_sOfficialFirstMaps[g_iNextMapPick]);
-
-    return Plugin_Stop;
-}
-
-void KillCountdownTimer()
-{
-    if (g_hCountdownTimer == null)
-        return;
-
-    KillTimer(g_hCountdownTimer);
-    g_hCountdownTimer = null;
 }
 
 int ScoringTeamScore()

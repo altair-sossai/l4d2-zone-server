@@ -7,19 +7,7 @@
     "Decided"
     {
         "#format"    "{1:d},{2:d}"
-        "pt"         "Jogo decidido ({green}{1}{default} x {green}{2}{default}). Equipe perdedora vai votar."
-    }
-    "VoteTitle"
-    {
-        "pt"    "Jogo decidido, deseja continuar?"
-    }
-    "VoteEnd"
-    {
-        "pt"    "Sem maioria para continuar. Encerrando a partida."
-    }
-    "VoteContinue"
-    {
-        "pt"    "Equipe perdedora decidiu continuar."
+        "pt"         "Jogo decidido ({green}{1}{default} x {green}{2}{default}). A equipe perdedora vai votar a rendição."
     }
     "VoteCancelled"
     {
