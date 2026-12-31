@@ -107,6 +107,11 @@
     {
         "zho"    "Mix Manager - 選擇隊員"
     }
+    "MenuPickTeamMembersInTime"
+    {
+        "#format"    "{1:d}"
+        "zho"        "Mix Manager - 選擇隊員（{1} 秒）"
+    }
     "CaptainWrongTeam"
     {
         "#format"    "{1:N}"
@@ -170,6 +175,11 @@
     {
         "#format"    "{1:N}"
         "zho"        "{lightgreen}{1} {default}被選入感染者隊。"
+    }
+    "PickDrawn"
+    {
+        "#format"    "{1:N},{2:N}"
+        "zho"        "{lightgreen}{1} {default}未在時限內選擇：隨機選中了 {lightgreen}{2}{default}。"
     }
     "PlayerLeft"
     {

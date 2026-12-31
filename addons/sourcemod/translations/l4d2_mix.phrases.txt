@@ -107,6 +107,11 @@
     {
         "en"    "Mix Manager - Pick a team member"
     }
+    "MenuPickTeamMembersInTime"
+    {
+        "#format"    "{1:d}"
+        "en"         "Mix Manager - Pick a team member ({1} s)"
+    }
     "CaptainWrongTeam"
     {
         "#format"    "{1:N}"
@@ -170,6 +175,11 @@
     {
         "#format"    "{1:N}"
         "en"         "{lightgreen}{1} {default}was picked for the Infected."
+    }
+    "PickDrawn"
+    {
+        "#format"    "{1:N},{2:N}"
+        "en"         "{lightgreen}{1} {default}did not pick in time: {lightgreen}{2} {default}was drawn."
     }
     "PlayerLeft"
     {

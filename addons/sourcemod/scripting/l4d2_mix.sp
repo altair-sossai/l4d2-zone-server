@@ -59,7 +59,8 @@ ConVar g_cvStartVotes,
        g_cvAbandonUntilLive,
        g_cvAbandonReturnTime,
        g_cvAbandonCountKicks,
-       g_cvCaptainVoteDuration;
+       g_cvCaptainVoteDuration,
+       g_cvPickTime;
 
 Menu g_mMixMenu;
 
@@ -89,7 +90,8 @@ int g_iCurrentState = STATE_NO_MIX,
 bool g_bRankingRequestPending = false,
      g_bWaitingForLive = false;
 
-float g_fMixEndedTime = 0.0;
+float g_fMixEndedTime = 0.0,
+      g_fPickStartedAt = 0.0;
 
 char g_sCurrentMaxVotedCaptainAuthId[MAX_STR_LEN],
      g_sSurvivorCaptainAuthId[MAX_STR_LEN],
@@ -114,7 +116,7 @@ public Plugin myinfo =
     name = "L4D2 Mix Manager",
     author = "Luckylock (co-author: Altair Sossai)",
     description = "Provides ability to pick captains and teams through menus",
-    version = "5.2.0",
+    version = "5.3.0",
     url = "https://github.com/LuckyServ/"
 };
 
@@ -132,6 +134,7 @@ public void OnPluginStart()
     g_cvAbandonReturnTime = CreateConVar("l4d2_mix_abandon_return_time", "120", "Seconds a player who left after the teams were picked has to come back before it counts as abandoning the mix (0 = counts right away)", FCVAR_NOTIFY, true, 0.0);
     g_cvAbandonCountKicks = CreateConVar("l4d2_mix_abandon_count_kicks", "0", "Whether a player kicked from the server counts as abandoning the mix", FCVAR_NOTIFY, true, 0.0, true, 1.0);
     g_cvCaptainVoteDuration = CreateConVar("l4d2_mix_captain_vote_duration", "20", "How many seconds the captain proposal vote stays open when a player starts a mix by name", FCVAR_NOTIFY, true, 5.0);
+    g_cvPickTime = CreateConVar("l4d2_mix_pick_time", "60", "Seconds a captain has for each pick; after them one of the available players is drawn (0 = no limit)", FCVAR_NOTIFY, true, 0.0);
     g_iRequiredStartVotes = Clamp(g_cvStartVotes.IntValue, 1, Slots());
 
     RegConsoleCmd("sm_mix", Cmd_MixStart, "Mix command");
@@ -1416,6 +1419,7 @@ Action Menu_StateHandler(Handle timer, any data)
         case STATE_PICK_TEAMS:
         {
             g_iSurvivorsPick = GetURandomInt() & 1;
+            g_fPickStartedAt = GetEngineTime();
             CreateTimer(1.0, Menu_TeamPickHandler, _, TIMER_REPEAT);
         }
     }
@@ -1454,7 +1458,13 @@ Action Menu_TeamPickHandler(Handle timer)
                     {
                         char lastAuthId[MAX_STR_LEN];
                         g_mMixMenu.GetItem(0, lastAuthId, MAX_STR_LEN);
-                        ProcessTeamPick(captain, lastAuthId);
+                        ProcessTeamPick(captain, lastAuthId, false);
+                    }
+                    else if (g_mMixMenu.ItemCount > 1 && IsPickTimeOver())
+                    {
+                        char drawnAuthId[MAX_STR_LEN];
+                        g_mMixMenu.GetItem(GetRandomInt(0, g_mMixMenu.ItemCount - 1), drawnAuthId, MAX_STR_LEN);
+                        ProcessTeamPick(captain, drawnAuthId, true);
                     }
                     else
                         g_mMixMenu.Display(captain, 1);
@@ -1479,7 +1489,17 @@ Action Menu_TeamPickHandler(Handle timer)
     return Plugin_Stop;
 }
 
-void ProcessTeamPick(int captain, const char[] authId)
+bool IsPickTimeOver()
+{
+    return g_cvPickTime.FloatValue > 0.0 && SecondsToPick() <= 0;
+}
+
+int SecondsToPick()
+{
+    return RoundToCeil(g_fPickStartedAt + g_cvPickTime.FloatValue - GetEngineTime());
+}
+
+void ProcessTeamPick(int captain, const char[] authId, bool drawn)
 {
     int team = GetClientTeamEx(captain);
 
@@ -1492,6 +1512,9 @@ void ProcessTeamPick(int captain, const char[] authId)
 
     if (SwapPlayerToTeam(authId, team, 0))
     {
+        AnnouncePick(captain, GetClientFromAuthId(authId), drawn);
+        g_fPickStartedAt = GetEngineTime();
+
         int requiredPicks = Slots() - 2;
         g_iPickCount++;
         if (g_iPickCount >= requiredPicks)
@@ -1511,6 +1534,19 @@ void ProcessTeamPick(int captain, const char[] authId)
     }
 }
 
+void AnnouncePick(int captain, int player, bool drawn)
+{
+    if (drawn)
+    {
+        LogMessage("%L did not pick in %d seconds: %L was drawn", captain, g_cvPickTime.IntValue, player);
+        CPrintToChatAll("%t %t", "MixTag", "PickDrawn", captain, player);
+    }
+    else if (g_iSurvivorsPick == 1)
+        CPrintToChatAll("%t %t", "MixTag", "PickedSurvivors", player);
+    else
+        CPrintToChatAll("%t %t", "MixTag", "PickedInfected", player);
+}
+
 int Menu_MixHandler(Menu menu, MenuAction action, int param1, int param2)
 {
     if (action == MenuAction_Display)
@@ -1526,7 +1562,12 @@ int Menu_MixHandler(Menu menu, MenuAction action, int param1, int param2)
                 FormatEx(title, sizeof(title), "%T", "MenuPickSecondCaptain", param1);
 
             case STATE_PICK_TEAMS:
-                FormatEx(title, sizeof(title), "%T", "MenuPickTeamMembers", param1);
+            {
+                if (g_cvPickTime.FloatValue > 0.0)
+                    FormatEx(title, sizeof(title), "%T", "MenuPickTeamMembersInTime", param1, SecondsToPick());
+                else
+                    FormatEx(title, sizeof(title), "%T", "MenuPickTeamMembers", param1);
+            }
         }
 
         Panel panel = view_as<Panel>(param2);
@@ -1561,7 +1602,7 @@ int Menu_MixHandler(Menu menu, MenuAction action, int param1, int param2)
         {
             char authId[MAX_STR_LEN];
             menu.GetItem(param2, authId, MAX_STR_LEN);
-            ProcessTeamPick(param1, authId);
+            ProcessTeamPick(param1, authId, false);
         }
     }
 
@@ -1782,14 +1823,6 @@ bool SwapPlayerToTeam(const char[] authId, int team, int numVotes)
                 CPrintToChatAll("%t %t", "MixTag", "SecondCaptain", client, numVotes);
             else
                 CPrintToChatAll("%t %t", "MixTag", "SecondCaptainNoVotes", client);
-        }
-
-        case STATE_PICK_TEAMS:
-        {
-            if (g_iSurvivorsPick == 1)
-                CPrintToChatAll("%t %t", "MixTag", "PickedSurvivors", client);
-            else
-                CPrintToChatAll("%t %t", "MixTag", "PickedInfected", client);
         }
     }
 

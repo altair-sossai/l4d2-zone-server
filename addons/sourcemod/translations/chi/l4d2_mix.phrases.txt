@@ -107,6 +107,11 @@
     {
         "chi"    "Mix Manager - 选择队员"
     }
+    "MenuPickTeamMembersInTime"
+    {
+        "#format"    "{1:d}"
+        "chi"        "Mix Manager - 选择队员（{1} 秒）"
+    }
     "CaptainWrongTeam"
     {
         "#format"    "{1:N}"
@@ -170,6 +175,11 @@
     {
         "#format"    "{1:N}"
         "chi"        "{lightgreen}{1} {default}被选入感染者队。"
+    }
+    "PickDrawn"
+    {
+        "#format"    "{1:N},{2:N}"
+        "chi"        "{lightgreen}{1} {default}未在时限内选择：随机选中了 {lightgreen}{2}{default}。"
     }
     "PlayerLeft"
     {
