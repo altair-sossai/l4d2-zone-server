@@ -50,7 +50,7 @@ public Plugin myinfo =
     name = "L4D2 - AFK to Spectator",
     author = "Altair Sossai",
     description = "Moves AFK players to spectators during ready-up when another player is waiting, except in championship games",
-    version = "1.3.0",
+    version = "1.3.1",
     url = "https://github.com/altair-sossai/l4d2-zone-server"
 };
 
@@ -342,7 +342,6 @@ void WarnAbsentPlayers()
 
         EmitSoundToClient(client, WARNING_SOUND);
         PrintHintText(client, "%t", "AbsentHint");
-        CPrintToChat(client, AFK_TAG, "AbsentWarning");
     }
 }
 
@@ -357,7 +356,7 @@ void MoveAfkPlayersToSpectator(float timeout, bool newMap, int waiting)
             continue;
 
         bool absent = newMap && HasGivenNoSign(client);
-        float afkTime = now - g_fLastActivity[client];
+        float afkTime = now - (absent ? g_fEnteredAt[client] : g_fLastActivity[client]);
 
         if (!absent && afkTime < timeout)
             continue;
@@ -366,13 +365,10 @@ void MoveAfkPlayersToSpectator(float timeout, bool newMap, int waiting)
         g_bAway[client] = true;
         g_bMoved[client] = true;
 
-        LogMessage("%L was moved to the spectators: %s for %.0f seconds", client, absent ? "no sign since entering" : "away", absent ? now - g_fEnteredAt[client] : afkTime);
+        LogMessage("%L was moved to the spectators: %s for %.0f seconds", client, absent ? "no sign since entering" : "away", afkTime);
         ChangeClientTeam(client, L4D_TEAM_SPECTATOR);
 
-        if (absent)
-            CPrintToChatAll(AFK_TAG, "AbsentMovedToSpectator", client, RoundToFloor(now - g_fEnteredAt[client]));
-        else
-            CPrintToChatAll(AFK_TAG, "MovedToSpectator", client, RoundToFloor(afkTime));
+        CPrintToChatAll(AFK_TAG, "MovedToSpectator", client, RoundToFloor(afkTime));
 
         Call_StartForward(g_hMovedForward);
         Call_PushCell(client);

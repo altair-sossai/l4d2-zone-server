@@ -7,28 +7,19 @@
     "MovedToSpectator"
     {
         "#format"    "{1:N},{2:d}"
-        "zho"        "{blue}{1}{default} 因掛機 {olive}{2} 秒{default}，已被移至旁觀者。"
+        "zho"        "{blue}{1}{default} 已移至旁觀者：掛機 {olive}{2} 秒{default}。"
     }
     "AbsentHint"
     {
-        "zho"    "您還在嗎？請移動滑鼠或按任意鍵以保留您的位置"
-    }
-    "AbsentWarning"
-    {
-        "zho"    "本圖中尚未偵測到您的操作。請{olive}移動滑鼠{default}或{olive}按任意鍵{default}，否則您的位置將讓給等待的玩家。"
-    }
-    "AbsentMovedToSpectator"
-    {
-        "#format"    "{1:N},{2:d}"
-        "zho"        "{blue}{1}{default} 在 {olive}{2} 秒{default}內沒有任何操作，已被移至旁觀者。在 mix 開始前，可用 {olive}!slot{default} 取回位置。"
+        "zho"    "您還在嗎？請移動滑鼠以保留位置"
     }
     "ReturnHint"
     {
-        "zho"    "您剛才離開了，目前不在隊伍中。輸入 {olive}!slot{default} 取回您的位置。"
+        "zho"    "您因掛機失去了位置。輸入 {olive}!slot{default} 取回。"
     }
     "MixWaiting"
     {
         "#format"    "{1:N},{2:d}"
-        "zho"        "mix 正在等待可能返回的 {blue}{1}{default}：請在 {olive}{2} 秒{default}後重試。"
+        "zho"        "mix 正在等待 {blue}{1}{default}：請在 {olive}{2} 秒{default}後重試。"
     }
 }

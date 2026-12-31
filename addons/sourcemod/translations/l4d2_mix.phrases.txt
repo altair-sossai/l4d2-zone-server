@@ -174,32 +174,32 @@
     "PlayerLeft"
     {
         "#format"    "{1:N}"
-        "en"         "Player {lightgreen}{1} {default}left the game. Mix canceled."
+        "en"         "{lightgreen}{1} {default}left. Mix canceled."
     }
     "PlayerLeftWarning"
     {
         "#format"    "{1:N},{2:d}"
-        "en"         "Player {lightgreen}{1} {default}left the game. Mix canceled. If they abandon again, they will be banned for {olive}{2}{default} minutes."
+        "en"         "{lightgreen}{1} {default}left. Mix canceled. Next time: banned for {olive}{2} min{default}."
     }
     "PlayerLeftBan"
     {
         "#format"    "{1:N},{2:d}"
-        "en"         "Player {lightgreen}{1} {default}left the game and was banned for {olive}{2}{default} minutes for abandoning the mix."
+        "en"         "{lightgreen}{1} {default}left again: banned for {olive}{2} min{default}. Mix canceled."
     }
     "PlayerLeftBeforeLive"
     {
         "#format"    "{1:N},{2:d}"
-        "en"         "Player {lightgreen}{1} {default}left before the game started and has {olive}{2}{default} seconds to come back, or it counts as abandoning the mix."
+        "en"         "{lightgreen}{1} {default}left: {olive}{2} s{default} to come back."
     }
     "PlayerAbandonedWarning"
     {
         "#format"    "{1:s},{2:d}"
-        "en"         "Player {lightgreen}{1} {default}abandoned the mix. If they abandon again, they will be banned for {olive}{2}{default} minutes."
+        "en"         "{lightgreen}{1} {default}abandoned the mix. Next time: banned for {olive}{2} min{default}."
     }
     "PlayerAbandonedBan"
     {
         "#format"    "{1:s},{2:d}"
-        "en"         "Player {lightgreen}{1} {default}was banned for {olive}{2}{default} minutes for abandoning the mix."
+        "en"         "{lightgreen}{1} {default}abandoned the mix: banned for {olive}{2} min{default}."
     }
     "KickSpecsDuringMix"
     {

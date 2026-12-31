@@ -174,32 +174,32 @@
     "PlayerLeft"
     {
         "#format"    "{1:N}"
-        "es"         "El jugador {lightgreen}{1} {default}abandonó la partida. Mix cancelado."
+        "es"         "{lightgreen}{1} {default}salió. Mix cancelado."
     }
     "PlayerLeftWarning"
     {
         "#format"    "{1:N},{2:d}"
-        "es"         "El jugador {lightgreen}{1} {default}abandonó la partida. Mix cancelado. Si vuelve a abandonar, será baneado por {olive}{2}{default} minutos."
+        "es"         "{lightgreen}{1} {default}salió. Mix cancelado. La próxima: ban de {olive}{2} min{default}."
     }
     "PlayerLeftBan"
     {
         "#format"    "{1:N},{2:d}"
-        "es"         "El jugador {lightgreen}{1} {default}abandonó la partida y fue baneado por {olive}{2}{default} minutos por abandonar el mix."
+        "es"         "{lightgreen}{1} {default}salió otra vez: ban de {olive}{2} min{default}. Mix cancelado."
     }
     "PlayerLeftBeforeLive"
     {
         "#format"    "{1:N},{2:d}"
-        "es"         "El jugador {lightgreen}{1} {default}salió antes de que empezara la partida y tiene {olive}{2}{default} segundos para volver, o cuenta como abandono del mix."
+        "es"         "{lightgreen}{1} {default}salió: {olive}{2} s{default} para volver."
     }
     "PlayerAbandonedWarning"
     {
         "#format"    "{1:s},{2:d}"
-        "es"         "El jugador {lightgreen}{1} {default}abandonó el mix. Si vuelve a abandonar, será baneado por {olive}{2}{default} minutos."
+        "es"         "{lightgreen}{1} {default}abandonó el mix. La próxima: ban de {olive}{2} min{default}."
     }
     "PlayerAbandonedBan"
     {
         "#format"    "{1:s},{2:d}"
-        "es"         "El jugador {lightgreen}{1} {default}fue baneado por {olive}{2}{default} minutos por abandonar el mix."
+        "es"         "{lightgreen}{1} {default}abandonó el mix: ban de {olive}{2} min{default}."
     }
     "KickSpecsDuringMix"
     {

@@ -22,22 +22,22 @@
 
     "VoteStarted"
     {
-        "zho"    "{olive}{1}{default} 請求踢出 {olive}{2}{default}。需要倖存者 {olive}{3}{default} 票、感染者 {olive}{4}{default} 票同意。"
+        "zho"    "{olive}{1}{default} 想踢出 {olive}{2}{default}。需要倖存者 {olive}{3}{default} 票、感染者 {olive}{4}{default} 票。"
     }
 
     "VoteRefused"
     {
-        "zho"    "{olive}{1}{default} 留下。同意票:倖存者 {olive}{2}{default}/{3},感染者 {olive}{4}{default}/{5}。"
+        "zho"    "{olive}{1}{default} 留下：倖存者 {olive}{2}/{3}{default}，感染者 {olive}{4}/{5}{default}。"
     }
 
     "VotePassed"
     {
-        "zho"    "雙方隊伍投票踢出了 {olive}{1}{default},{olive}{2} 分鐘{default}後可以回來。"
+        "zho"    "{olive}{1}{default} 已被踢出，{olive}{2} 分鐘{default}後可以回來。"
     }
 
     "VotePassedWithoutBlock"
     {
-        "zho"    "雙方隊伍投票踢出了 {olive}{1}{default}。"
+        "zho"    "{olive}{1}{default} 已被踢出。"
     }
 
     "Kicked"

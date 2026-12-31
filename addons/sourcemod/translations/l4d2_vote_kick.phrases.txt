@@ -25,25 +25,25 @@
     "VoteStarted"
     {
         "#format"    "{1:N},{2:s},{3:d},{4:d}"
-        "en"    "{olive}{1}{default} asked to kick {olive}{2}{default}. It needs {olive}{3}{default} yes votes of the survivors and {olive}{4}{default} of the infected."
+        "en"    "{olive}{1}{default} wants to kick {olive}{2}{default}. Needs {olive}{3}{default} survivors and {olive}{4}{default} infected."
     }
 
     "VoteRefused"
     {
         "#format"    "{1:s},{2:d},{3:d},{4:d},{5:d}"
-        "en"    "{olive}{1}{default} stays. Yes votes: survivors {olive}{2}{default} of {3}, infected {olive}{4}{default} of {5}."
+        "en"    "{olive}{1}{default} stays: {olive}{2}/{3}{default} survivors, {olive}{4}/{5}{default} infected."
     }
 
     "VotePassed"
     {
         "#format"    "{1:s},{2:d}"
-        "en"    "Both teams voted to kick {olive}{1}{default}, who can come back in {olive}{2} min{default}."
+        "en"    "{olive}{1}{default} was kicked and can come back in {olive}{2} min{default}."
     }
 
     "VotePassedWithoutBlock"
     {
         "#format"    "{1:s}"
-        "en"    "Both teams voted to kick {olive}{1}{default}."
+        "en"    "{olive}{1}{default} was kicked."
     }
 
     "Kicked"
