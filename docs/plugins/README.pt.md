@@ -202,7 +202,7 @@ l4d2_early_victory_queue_lock
 
 ## l4d2_afk_to_spec
 
-**Fonte:** [`scripting/l4d2_afk_to_spec.sp`](../../addons/sourcemod/scripting/l4d2_afk_to_spec.sp) · **Versão:** 1.3.0
+**Fonte:** [`scripting/l4d2_afk_to_spec.sp`](../../addons/sourcemod/scripting/l4d2_afk_to_spec.sp) · **Versão:** 1.3.1
 
 **O que faz** — Durante o ready-up, observa jogadores AFK (sem mexer o mouse, apertar teclas ou mandar mensagem no chat). Quando os dois times estão cheios e pelo menos um espectador está esperando para jogar, um jogador que está AFK há mais tempo que o limite é movido para espectador para liberar a vaga, e todos veem *"{player} was moved to spectators after being AFK for {n} seconds."* O limite depende do jogo: `new_game_timeout` enquanto o placar é 0–0, `ongoing_game_timeout` depois que o jogo começou. Só age durante o ready-up, então uma rodada valendo nunca é atrapalhada. Durante um jogo do campeonato (quando o `l4d2_championship_access` do L4D2 PlayStats Hub define `l4d2_championship_game` como `1`) ele não move ninguém, pois os espectadores não estão esperando uma vaga. Desde a 1.2.0, a conta de transmissão do servidor (a que o `l4d2_broadcast_accounts` do L4D2 PlayStats Hub lê do site) não conta como um espectador esperando para jogar; sem esse plugin nada muda.
 
@@ -523,7 +523,7 @@ O que cada plugin faz, as ConVars e os comandos: [Conectando um servidor de jogo
 
 > **Não é obra original.** Este plugin foi criado por **Luckylock (LuckyServ)** — repositório original: <https://github.com/LuckyServ/>. A cópia neste repositório foi **modificada com correções e ajustes para este servidor** (integração com a fila, mensagens traduzidas/localizadas e ajustes de comportamento). Todo o crédito pelo plugin original é do seu autor.
 
-**Fonte (versão deste servidor):** [`scripting/l4d2_mix.sp`](../../addons/sourcemod/scripting/l4d2_mix.sp) · **Versão:** 5.2.0
+**Fonte (versão deste servidor):** [`scripting/l4d2_mix.sp`](../../addons/sourcemod/scripting/l4d2_mix.sp) · **Versão:** 5.3.0
 
 **O que faz** — Conduz um "mix": os jogadores votam para começar, todos são movidos para espectador, os capitães são escolhidos por votação e os capitães escolhem seus times por menus no jogo. Mensagens que os jogadores veem (com o prefixo *"Mix Manager:"*):
 
@@ -533,8 +533,9 @@ O que cada plugin faz, as ConVars e os comandos: [Conectando um servidor de jogo
 - Proteções contra estados inválidos: *"Mix has already started."*, *"A mix cannot be started during a live round."*, *"You cannot start a mix as a spectator."*, *"Mix is not available in 1v1 matches."*
 - Durante a escolha, os jogadores não podem entrar sozinhos em um time: *"You cannot join a team without being picked."*
 - `!rmix` começa um mix pelo ranking da comunidade em vez de capitães, com as mesmas verificações e os mesmos votos necessários do `!mix` (*"{jogador} quer iniciar o mix pelo ranking da comunidade. Digite !rmix para votar (votos necessários: {n})."*). Com votos suficientes, o chat diz *"Iniciando o mix com base no ranking da comunidade..."* e o plugin pede ao site (`POST <playstats_url>/api/community/mix`, com o `playstats_token`) dois times equilibrados. Todos vão para espectador, cada jogador é movido para o seu time e o chat mostra uma linha por time (*"Sobreviventes: a | b | c | d"* e *"Infectados: e | f | g | h"*), com os nomes na cor do time. Um nome longo é cortado depois de 12 caracteres (9 quando os times têm 5 jogadores ou mais), sem "..", e um pouco antes se precisar para a linha caber no chat. Se algum jogador ainda não estiver no ranking da comunidade, o chat mostra quem é e o mix não começa; se o site não responder, ele sugere o `!mix`. Começar um aumenta os votos necessários para o próximo mix, como o `!mix`. Precisa do [REST in Pawn](https://github.com/ErikMinekus/sm-ripext) e do módulo do ranking da comunidade ligado no site.
+- Cada capitão tem `l4d2_mix_pick_time` segundos para cada escolha, mostrados no título do menu. Quando o tempo acaba, um dos jogadores disponíveis é sorteado e o chat avisa (*"{capitão} não escolheu a tempo: {jogador} foi sorteado."*).
 - Se um jogador dos times sair enquanto os times são escolhidos, o mix é cancelado e isso conta na hora como abandono.
-- Depois que os times fecham e até o jogo começar, quem sai tem `l4d2_mix_abandon_return_time` segundos para voltar (*"O jogador {jogador} saiu antes de o jogo começar e tem {n} segundos para voltar, ou conta como abandono do mix."*). Em cada mix, só conta o primeiro que não voltar. Isso termina quando o jogo começa, o mapa muda ou outro mix é iniciado, mas quem saiu antes disso ainda precisa voltar a tempo. `l4d2_mix_abandon_until_live 0` desliga essa parte.
+- Depois que os times fecham e até o jogo começar, quem sai tem `l4d2_mix_abandon_return_time` segundos para voltar (*"{jogador} saiu: {n} s para voltar."*). Em cada mix, só conta o primeiro que não voltar. Isso termina quando o jogo começa, o mapa muda ou outro mix é iniciado, mas quem saiu antes disso ainda precisa voltar a tempo. `l4d2_mix_abandon_until_live 0` desliga essa parte.
 - Na primeira vez, o jogador recebe um aviso. Abandonar de novo dentro de `l4d2_mix_abandon_warning_time` minutos, mesmo com partidas no meio, dá ban de `l4d2_mix_abandon_ban_time` minutos. Cada servidor guarda os próprios avisos, que se perdem quando ele esvazia ou o plugin é carregado de novo.
 - Um jogador expulso do servidor não conta como abandono, a não ser que `l4d2_mix_abandon_count_kicks` seja `1`.
 - O `sm_kickspecs` fica bloqueado durante um mix e por `l4d2_mix_kickspecs_block_time` segundos depois que ele termina.
@@ -548,6 +549,7 @@ O que cada plugin faz, as ConVars e os comandos: [Conectando um servidor de jogo
 |--------|---------|-------------|
 | `l4d2_mix_start_votes` | `2` | Número de votos necessários para iniciar um mix (1–8) |
 | `l4d2_mix_additional_players_after_mix` | `2` | Jogadores extras que precisam votar depois de cada mix iniciado, antes de o jogo começar (`0` desativa) |
+| `l4d2_mix_pick_time` | `60` | Segundos que o capitão tem para cada escolha; depois disso, um dos jogadores disponíveis é sorteado (`0` = sem limite) |
 | `l4d2_mix_kickspecs_block_time` | `40` | Segundos depois do fim de um mix durante os quais o `sm_kickspecs` fica bloqueado (`0` desativa) |
 | `l4d2_mix_abandon_ban_time` | `30` | Minutos de ban para um jogador que abandona um mix pela segunda vez (`0` desativa o ban) |
 | `l4d2_mix_abandon_warning_time` | `360` | Minutos que o aviso do primeiro mix abandonado continua valendo |

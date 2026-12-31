@@ -7,28 +7,19 @@
     "MovedToSpectator"
     {
         "#format"    "{1:N},{2:d}"
-        "en"         "{blue}{1}{default} was moved to spectators after being AFK for {olive}{2} seconds{default}."
+        "en"         "{blue}{1}{default} went to the spectators: AFK for {olive}{2} s{default}."
     }
     "AbsentHint"
     {
-        "en"    "Are you there? Move the mouse or press a key to keep your slot"
-    }
-    "AbsentWarning"
-    {
-        "en"    "No sign of you on this map yet. {olive}Move the mouse{default} or {olive}press a key{default}, or your slot goes to whoever is waiting."
-    }
-    "AbsentMovedToSpectator"
-    {
-        "#format"    "{1:N},{2:d}"
-        "en"         "{blue}{1}{default} gave no sign for {olive}{2} seconds{default} and was moved to spectators. Until the mix starts, {olive}!slot{default} takes the slot back."
+        "en"    "Are you there? Move the mouse to keep your slot"
     }
     "ReturnHint"
     {
-        "en"    "You were away and are not on a team. Type {olive}!slot{default} to take your slot back."
+        "en"    "You lost your slot for being AFK. {olive}!slot{default} takes it back."
     }
     "MixWaiting"
     {
         "#format"    "{1:N},{2:d}"
-        "en"         "The mix is waiting for {blue}{1}{default}, who may be coming back: try again in {olive}{2} seconds{default}."
+        "en"         "The mix is waiting for {blue}{1}{default}: try again in {olive}{2} s{default}."
     }
 }

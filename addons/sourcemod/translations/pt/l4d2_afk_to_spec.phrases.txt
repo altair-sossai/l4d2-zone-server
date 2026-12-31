@@ -7,28 +7,19 @@
     "MovedToSpectator"
     {
         "#format"    "{1:N},{2:d}"
-        "pt"         "{blue}{1}{default} foi movido para espectador após ficar AFK por {olive}{2} segundos{default}."
+        "pt"         "{blue}{1}{default} foi para espectador: AFK por {olive}{2} s{default}."
     }
     "AbsentHint"
     {
-        "pt"    "Você está aí? Mexa o mouse ou aperte uma tecla para manter sua vaga"
-    }
-    "AbsentWarning"
-    {
-        "pt"    "Nenhum sinal seu neste mapa ainda. {olive}Mexa o mouse{default} ou {olive}aperte uma tecla{default}, ou sua vaga vai para quem está esperando."
-    }
-    "AbsentMovedToSpectator"
-    {
-        "#format"    "{1:N},{2:d}"
-        "pt"         "{blue}{1}{default} não deu sinal por {olive}{2} segundos{default} e foi para espectador. Até o mix começar, o {olive}!slot{default} recupera a vaga."
+        "pt"    "Você está aí? Mexa o mouse para manter sua vaga"
     }
     "ReturnHint"
     {
-        "pt"    "Você estava ausente e está fora dos times. Digite {olive}!slot{default} para recuperar a vaga."
+        "pt"    "Você perdeu a vaga por ficar AFK. {olive}!slot{default} recupera."
     }
     "MixWaiting"
     {
         "#format"    "{1:N},{2:d}"
-        "pt"         "O mix está esperando {blue}{1}{default}, que pode estar voltando: tente de novo em {olive}{2} segundos{default}."
+        "pt"         "O mix espera {blue}{1}{default}: tente de novo em {olive}{2} s{default}."
     }
 }

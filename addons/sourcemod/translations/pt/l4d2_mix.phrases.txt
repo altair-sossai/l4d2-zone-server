@@ -107,6 +107,11 @@
     {
         "pt"    "Mix Manager - Escolha um integrante da equipe"
     }
+    "MenuPickTeamMembersInTime"
+    {
+        "#format"    "{1:d}"
+        "pt"         "Mix Manager - Escolha um integrante da equipe ({1} s)"
+    }
     "CaptainWrongTeam"
     {
         "#format"    "{1:N}"
@@ -171,35 +176,40 @@
         "#format"    "{1:N}"
         "pt"         "{lightgreen}{1} {default}foi escolhido para os infectados."
     }
+    "PickDrawn"
+    {
+        "#format"    "{1:N},{2:N}"
+        "pt"         "{lightgreen}{1} {default}não escolheu a tempo: {lightgreen}{2} {default}foi sorteado."
+    }
     "PlayerLeft"
     {
         "#format"    "{1:N}"
-        "pt"         "O jogador {lightgreen}{1} {default}saiu da partida. Mix cancelado."
+        "pt"         "{lightgreen}{1} {default}saiu. Mix cancelado."
     }
     "PlayerLeftWarning"
     {
         "#format"    "{1:N},{2:d}"
-        "pt"         "O jogador {lightgreen}{1} {default}saiu da partida. Mix cancelado. Se abandonar novamente, será banido por {olive}{2}{default} minutos."
+        "pt"         "{lightgreen}{1} {default}saiu. Mix cancelado. Na próxima: ban de {olive}{2} min{default}."
     }
     "PlayerLeftBan"
     {
         "#format"    "{1:N},{2:d}"
-        "pt"         "O jogador {lightgreen}{1} {default}saiu da partida e foi banido por {olive}{2}{default} minutos por abandonar o mix."
+        "pt"         "{lightgreen}{1} {default}saiu de novo: ban de {olive}{2} min{default}. Mix cancelado."
     }
     "PlayerLeftBeforeLive"
     {
         "#format"    "{1:N},{2:d}"
-        "pt"         "O jogador {lightgreen}{1} {default}saiu antes de o jogo começar e tem {olive}{2}{default} segundos para voltar, ou conta como abandono do mix."
+        "pt"         "{lightgreen}{1} {default}saiu: {olive}{2} s{default} para voltar."
     }
     "PlayerAbandonedWarning"
     {
         "#format"    "{1:s},{2:d}"
-        "pt"         "O jogador {lightgreen}{1} {default}abandonou o mix. Se abandonar novamente, será banido por {olive}{2}{default} minutos."
+        "pt"         "{lightgreen}{1} {default}abandonou o mix. Na próxima: ban de {olive}{2} min{default}."
     }
     "PlayerAbandonedBan"
     {
         "#format"    "{1:s},{2:d}"
-        "pt"         "O jogador {lightgreen}{1} {default}foi banido por {olive}{2}{default} minutos por abandonar o mix."
+        "pt"         "{lightgreen}{1} {default}abandonou o mix: ban de {olive}{2} min{default}."
     }
     "KickSpecsDuringMix"
     {

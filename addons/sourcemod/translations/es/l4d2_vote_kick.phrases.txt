@@ -22,22 +22,22 @@
 
     "VoteStarted"
     {
-        "es"    "{olive}{1}{default} pidió expulsar a {olive}{2}{default}. Se necesitan {olive}{3}{default} votos sí de los supervivientes y {olive}{4}{default} de los infectados."
+        "es"    "{olive}{1}{default} quiere expulsar a {olive}{2}{default}. Necesita {olive}{3}{default} supervivientes y {olive}{4}{default} infectados."
     }
 
     "VoteRefused"
     {
-        "es"    "{olive}{1}{default} se queda. Votos sí: supervivientes {olive}{2}{default} de {3}, infectados {olive}{4}{default} de {5}."
+        "es"    "{olive}{1}{default} se queda: {olive}{2}/{3}{default} supervivientes, {olive}{4}/{5}{default} infectados."
     }
 
     "VotePassed"
     {
-        "es"    "Los dos equipos votaron expulsar a {olive}{1}{default}, que puede volver en {olive}{2} min{default}."
+        "es"    "{olive}{1}{default} fue expulsado y puede volver en {olive}{2} min{default}."
     }
 
     "VotePassedWithoutBlock"
     {
-        "es"    "Los dos equipos votaron expulsar a {olive}{1}{default}."
+        "es"    "{olive}{1}{default} fue expulsado."
     }
 
     "Kicked"

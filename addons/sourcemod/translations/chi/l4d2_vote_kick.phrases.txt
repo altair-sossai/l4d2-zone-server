@@ -22,22 +22,22 @@
 
     "VoteStarted"
     {
-        "chi"    "{olive}{1}{default} 请求踢出 {olive}{2}{default}。需要生还者 {olive}{3}{default} 票、感染者 {olive}{4}{default} 票同意。"
+        "chi"    "{olive}{1}{default} 想踢出 {olive}{2}{default}。需要生还者 {olive}{3}{default} 票、感染者 {olive}{4}{default} 票。"
     }
 
     "VoteRefused"
     {
-        "chi"    "{olive}{1}{default} 留下。同意票:生还者 {olive}{2}{default}/{3},感染者 {olive}{4}{default}/{5}。"
+        "chi"    "{olive}{1}{default} 留下：生还者 {olive}{2}/{3}{default}，感染者 {olive}{4}/{5}{default}。"
     }
 
     "VotePassed"
     {
-        "chi"    "双方队伍投票踢出了 {olive}{1}{default},{olive}{2} 分钟{default}后可以回来。"
+        "chi"    "{olive}{1}{default} 已被踢出，{olive}{2} 分钟{default}后可以回来。"
     }
 
     "VotePassedWithoutBlock"
     {
-        "chi"    "双方队伍投票踢出了 {olive}{1}{default}。"
+        "chi"    "{olive}{1}{default} 已被踢出。"
     }
 
     "Kicked"
