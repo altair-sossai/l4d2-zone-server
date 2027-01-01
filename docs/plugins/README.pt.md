@@ -49,6 +49,7 @@ As mensagens de chat mostradas aos jogadores ficam em [`addons/sourcemod/transla
 | [l4d2_spec_chat](#l4d2_spec_chat) | Envia o chat público dos espectadores só para os espectadores com o jogo em andamento |
 | [l4d2_block_spec_during_tank](#l4d2_block_spec_during_tank) | Impede que os sobreviventes, o tank e o jogador escolhido para ser o tank troquem de time |
 | [l4d2_no_skip_getup_animation](#l4d2_no_skip_getup_animation) | Impede pular a animação de levantar trocando de time |
+| [l4d2_admin_spec_lock](#l4d2_admin_spec_lock) | Faz o jogador que um admin moveu para espectador esperar antes de voltar a um time |
 | [l4d2_alltalk_before_round_start](#l4d2_alltalk_before_round_start) | Ativa o all-talk antes de a primeira rodada começar |
 | [l4d2_tank_is_comming](#l4d2_tank_is_comming) | Avisa todos quando o ponto de spawn do tank se aproxima |
 | [l4d2_spec_lister](#l4d2_spec_lister) | Permite que espectadores escolham qual time ouvem |
@@ -62,7 +63,7 @@ As mensagens de chat mostradas aos jogadores ficam em [`addons/sourcemod/transla
 
 | Plugin | Resumo |
 |--------|--------|
-| [l4d2_playstats_sync, l4d2_gameinfo_sync, l4d2_ranking, l4d2_show_patent_icon, l4d2_weapon_skins, l4d2_clip, l4d2_abandon](#plugins-de-estatísticas-l4d2-playstats-hub) | Estatísticas, partida ao vivo, ranking, patentes, skins de armas, clipes e abandonos de partida do l4d2.com.br |
+| [Todos os plugins da release do hub](#plugins-de-estatísticas-l4d2-playstats-hub) | O que liga o servidor de jogo ao l4d2.com.br: estatísticas, partida ao vivo, ranking, patentes, skins de armas, banimentos, fila compartilhada e o resto |
 
 **Plugins adaptados (terceiros)**
 
@@ -289,6 +290,27 @@ Os outros infectados trocam de time normalmente. A restrição é liberada enqua
 
 ---
 
+## l4d2_admin_spec_lock
+
+**Fonte:** [`scripting/l4d2_admin_spec_lock.sp`](../../addons/sourcemod/scripting/l4d2_admin_spec_lock.sp) · **Versão:** 1.0.0
+
+**O que faz** — Quando um admin move um jogador para espectador com `sm_swapto 1 <jogador>` (o comando do `playermanagement`), esse jogador não pode voltar a um time por `l4d2_admin_spec_lock_time` segundos: o `jointeam` para os sobreviventes ou os infectados é bloqueado e o jogador recebe *"An admin moved you to spectators. You can return to a team in {n} seconds."* O bloqueio só é criado quando o comando indica os espectadores e um único jogador humano que não era espectador; o `sm_swapto force` e um comando com vários jogadores não criam nenhum. Ele não faz nada durante um mix (`l4d2_mix`), e os bloqueios são apagados quando um mix começa, quando o mapa começa e quando o jogador desconecta.
+
+**Objetivo** — Impedir que um jogador que um admin acabou de tirar de um time volte a ele na mesma hora.
+
+**ConVars**
+
+| ConVar | Padrão | Descrição |
+|--------|---------|-------------|
+| `l4d2_admin_spec_lock_enabled` | `0` | Ativa (`1`) / desativa (`0`) o bloqueio; este servidor deixa em `1` no `shared_cvars.cfg` |
+| `l4d2_admin_spec_lock_time` | `60` | Segundos que o jogador precisa esperar para voltar a um time (`0` = sem bloqueio) |
+
+**Comandos** — Intercepta `sm_swapto` e `jointeam` (nenhum comando novo registrado).
+
+**Como configurar** — Carregado para o servidor inteiro pelo [`cfg/generalfixes.cfg`](../../cfg/generalfixes.cfg) (`sm plugins load optional/l4d2_admin_spec_lock.smx`), independentemente de qual modo está ativo; fica desligado até um modo definir `l4d2_admin_spec_lock_enabled 1`, como o `zonemod` e o `neomod` fazem no `shared_cvars.cfg`. A mensagem fica em [`addons/sourcemod/translations/l4d2_admin_spec_lock.phrases.txt`](../../addons/sourcemod/translations/l4d2_admin_spec_lock.phrases.txt) (inglês, português e espanhol).
+
+---
+
 ## l4d2_alltalk_before_round_start
 
 **Fonte:** [`scripting/l4d2_alltalk_before_round_start.sp`](../../addons/sourcemod/scripting/l4d2_alltalk_before_round_start.sp) · **Versão:** 1.1.0
@@ -504,9 +526,9 @@ Um jogador não consegue pedir: como espectador, no ready-up, com o round encerr
 
 # Plugins de estatísticas (l4d2-playstats-hub)
 
-`l4d2_playstats_sync`, `l4d2_gameinfo_sync`, `l4d2_ranking`, `l4d2_show_patent_icon`, `l4d2_weapon_skins`, `l4d2_clip` e `l4d2_abandon`, com as traduções deles e o `configs/weapon_skins.cfg`, não ficam neste repositório. Eles são mantidos no [l4d2-playstats-hub](https://github.com/altair-sossai/l4d2-playstats-hub), junto com o site com que conversam, o l4d2.com.br. O `l4d2_playstats`, plugin do Competitive Rework que grava os arquivos de estatísticas, continua aqui. Desde a versão 1.1.5 ele os grava em `addons/sourcemod/logs/<id>/` quando `l4d2_server_id` tem um valor válido (letras, dígitos, `-` e `_`), criando a pasta (desde a 1.1.6 um erro é registrado, uma vez por pasta, quando ela não pode ser criada), e em `logs/` caso contrário, para os arquivos de cada servidor de jogo da máquina ficarem separados; o `l4d2_playstats_sync` lê a mesma pasta. Desde a 1.1.7 ele tem espaço para 200 mapas seguidos sem o servidor ficar vazio, em vez de 48: acima do limite ele para de gravar os arquivos.
+Os plugins do L4D2 PlayStats Hub, com as traduções deles e o `configs/weapon_skins.cfg`, não ficam neste repositório. Eles são mantidos no [l4d2-playstats-hub](https://github.com/altair-sossai/l4d2-playstats-hub), junto com o site com que conversam, o l4d2.com.br; a lista deles está em [Os plugins](https://github.com/altair-sossai/l4d2-playstats-hub/blob/main/plugins/README.pt.md#os-plugins), no guia do hub. O `l4d2_playstats`, plugin do Competitive Rework que grava os arquivos de estatísticas, continua aqui. Desde a versão 1.1.5 ele os grava em `addons/sourcemod/logs/<id>/` quando `l4d2_server_id` tem um valor válido (letras, dígitos, `-` e `_`), criando a pasta (desde a 1.1.6 um erro é registrado, uma vez por pasta, quando ela não pode ser criada), e em `logs/` caso contrário, para os arquivos de cada servidor de jogo da máquina ficarem separados; o `l4d2_playstats_sync` lê a mesma pasta. Desde a 1.1.7 ele tem espaço para 200 mapas seguidos sem o servidor ficar vazio, em vez de 48: acima do limite ele para de gravar os arquivos.
 
-- **Deploy** — a cada deploy, o pipeline deste repositório ([`azure-pipelines.yml`](../../azure-pipelines.yml)) baixa o `l4d2-playstats-hub-plugins.zip` da [última release do hub](https://github.com/altair-sossai/l4d2-playstats-hub/releases/latest) e copia a pasta `addons` dele por cima do servidor. `l4d2_gameinfo_sync` e `l4d2_weapon_skins` vão para `plugins/` (carregamento automático); os outros quatro vão para `plugins/optional/`. O mesmo pipeline traz o `l4d2_stream_camera` e o `l4d2_stream_hud`, a câmera e a HUD das transmissões, da branch `main` do [L4D2 Match Stream](https://github.com/altair-sossai/l4d2-match-stream), para `plugins/`. Além dos commits deste repositório, o deploy roda sozinho a cada release do hub e a cada mudança desse plugin na `main` do L4D2 Match Stream.
+- **Deploy** — a cada deploy, o pipeline deste repositório ([`azure-pipelines.yml`](../../azure-pipelines.yml)) baixa o `l4d2-playstats-hub-plugins.zip` da [última release do hub](https://github.com/altair-sossai/l4d2-playstats-hub/releases/latest) e copia a pasta `addons` dele por cima do servidor. `l4d2_gameinfo_sync`, `l4d2_weapon_skins`, `l4d2_bans` e `l4d2_admins` vão para `plugins/` (carregamento automático); os outros vão para `plugins/optional/`. O mesmo pipeline traz o `l4d2_stream_camera` e o `l4d2_stream_hud`, a câmera e a HUD das transmissões, da branch `main` do [L4D2 Match Stream](https://github.com/altair-sossai/l4d2-match-stream), para `plugins/`. Além dos commits deste repositório, o deploy roda sozinho a cada release do hub e a cada mudança desses plugins na `main` do L4D2 Match Stream. O `l4d2-anti-cheat`, o plugin do anti-cheat, não vem neste deploy: o repositório dele o coloca em `plugins/`, e aqui ele só é carregado e configurado.
 - **Carregamento** — o `cfg/cfgogl/<mod>/shared_plugins.cfg` carrega os plugins, como antes.
 - **Configurações que ficam aqui** — as ConVars de cada modo no `shared_cvars.cfg` (`ranking_show_motd_panel`, `patent_icon_*`, `gameinfo_*`, `weapon_skins_*`).
 - **Endereço do site** — o `cfg/server.cfg` define `playstats_url "https://l4d2.com.br"` (o endereço que os plugins chamam), `playstats_public_url "https://l4d2.com.br"` (o endereço que os jogadores leem no chat) e `l4d2_web_url` (lido pelo plugin do anti-cheat). Os `shared_cvars.cfg` do ZoneMod e do NeoMod definem `playstats_ingame_url "http://unsafe.l4d2.com.br"` (o mesmo site por HTTP simples, para o navegador do jogo), porque essa ConVar só existe depois que o modo de partida carrega o `l4d2_ranking.smx`.
