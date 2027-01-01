@@ -202,4 +202,12 @@ stages:
                 rm -f /home/steam/l4d2/left4dead2/cfg/playstats_token.cfg
                 /home/steam/l4d2/left4dead2/bash/permissions.sh
                 /home/steam/l4d2/left4dead2/bash/audit.sh
+
+          - task: SSH@0
+            displayName: "🧹 Remove the uploaded .tar.gz files from the server"
+            condition: always()
+            inputs:
+              sshEndpoint: $(sshServiceConnection)
+              readyTimeout: "20000"
+              commands: |
                 rm -rf /home/devops/$(Build.BuildId)
