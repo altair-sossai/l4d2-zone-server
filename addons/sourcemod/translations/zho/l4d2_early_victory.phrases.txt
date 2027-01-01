@@ -45,9 +45,38 @@
     {
         "zho"    "未設定下一張戰役，下一張將隨機抽取。"
     }
+    "SurrenderPlayersOnly"
+    {
+        "zho"    "只有隊伍中的玩家才能發起投降。"
+    }
+    "SurrenderUnavailable"
+    {
+        "zho"    "目前無法投降，請等待回合正式開始。"
+    }
+    "SurrenderTooEarly"
+    {
+        "zho"    "從第二張地圖起才能投降，上下半場均可。"
+    }
+    "SurrenderWait"
+    {
+        "#format"    "{1:d}"
+        "zho"        "請等待 {1} 秒後再發起投降。"
+    }
+    "SurrenderVoteBusy"
+    {
+        "zho"    "目前無法發起投降投票，請稍後再試。"
+    }
+    "SurrenderVoteTitle"
+    {
+        "zho"    "投降並輸掉比賽？"
+    }
     "SurrenderRejected"
     {
         "zho"    "投降未通過，比賽繼續。"
+    }
+    "SurrenderPassed"
+    {
+        "zho"    "投降通過。"
     }
     "SurrenderResult"
     {
@@ -58,8 +87,38 @@
     {
         "zho"    "投降通過，正在結束回合並記錄排名結果，請稍候。"
     }
+    "SurrenderSwitching"
+    {
+        "zho"    "投降：等待換邊，下半場將自動開始並結束。"
+    }
+    "SurrenderForceStart"
+    {
+        "#format"    "{1:d}"
+        "zho"        "投降：下半場將在 {1} 秒後強制開始，無需準備。"
+    }
+    "SurrenderSecondLive"
+    {
+        "#format"    "{1:d}"
+        "zho"        "投降：下半場已正式開始，{1} 秒後自動結束。"
+    }
     "SurrenderSaving"
     {
         "zho"    "投降：兩個半場均已結束，換圖前正在儲存統計資料。"
+    }
+    "MapVoteSurrender"
+    {
+        "zho"    "禁止更換戰役。輸入 !surrender 可發起本隊投降投票並結束比賽。"
+    }
+    "MatchEnding"
+    {
+        "zho"    "比賽正在結束，請等待下一戰役。"
+    }
+    "SurrenderReadyRequired"
+    {
+        "zho"    "上半場投降需要使用手動準備或隊伍準備，且關閉自動準備。"
+    }
+    "SurrenderStartRetry"
+    {
+        "zho"    "投降：下半場尚未正式開始，正在重試；可能需要管理員檢查 ReadyUp。"
     }
 }

@@ -45,9 +45,38 @@
     {
         "chi"    "未设定下一张战役，下一张将随机抽取。"
     }
+    "SurrenderPlayersOnly"
+    {
+        "chi"    "只有队伍中的玩家才能发起投降。"
+    }
+    "SurrenderUnavailable"
+    {
+        "chi"    "现在无法投降，请等待回合正式开始。"
+    }
+    "SurrenderTooEarly"
+    {
+        "chi"    "从第二张地图起才能投降，上下半场均可。"
+    }
+    "SurrenderWait"
+    {
+        "#format"    "{1:d}"
+        "chi"        "请等待 {1} 秒后再发起投降。"
+    }
+    "SurrenderVoteBusy"
+    {
+        "chi"    "现在无法发起投降投票，请稍后再试。"
+    }
+    "SurrenderVoteTitle"
+    {
+        "chi"    "投降并输掉比赛？"
+    }
     "SurrenderRejected"
     {
         "chi"    "投降未通过，比赛继续。"
+    }
+    "SurrenderPassed"
+    {
+        "chi"    "投降通过。"
     }
     "SurrenderResult"
     {
@@ -58,8 +87,38 @@
     {
         "chi"    "投降通过，正在结束回合并记录排名结果，请稍候。"
     }
+    "SurrenderSwitching"
+    {
+        "chi"    "投降：等待换边，下半场将自动开始并结束。"
+    }
+    "SurrenderForceStart"
+    {
+        "#format"    "{1:d}"
+        "chi"        "投降：下半场将在 {1} 秒后强制开始，无需准备。"
+    }
+    "SurrenderSecondLive"
+    {
+        "#format"    "{1:d}"
+        "chi"        "投降：下半场已正式开始，{1} 秒后自动结束。"
+    }
     "SurrenderSaving"
     {
         "chi"    "投降：两个半场均已结束，换图前正在保存统计数据。"
+    }
+    "MapVoteSurrender"
+    {
+        "chi"    "禁止更换战役。输入 !surrender 可发起本队投降投票并结束比赛。"
+    }
+    "MatchEnding"
+    {
+        "chi"    "比赛正在结束，请等待下一战役。"
+    }
+    "SurrenderReadyRequired"
+    {
+        "chi"    "上半场投降需要使用手动准备或队伍准备，且关闭自动准备。"
+    }
+    "SurrenderStartRetry"
+    {
+        "chi"    "投降：下半场尚未正式开始，正在重试；可能需要管理员检查 ReadyUp。"
     }
 }
