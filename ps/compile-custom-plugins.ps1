@@ -9,11 +9,11 @@
     .\compile-custom-plugins.ps1
     Compiles all plugins.
 .EXAMPLE
-    .\compile-custom-plugins.ps1 l4d2_queue
-    Compiles only l4d2_queue.
+    .\compile-custom-plugins.ps1 l4d2_early_victory
+    Compiles only l4d2_early_victory.
 .EXAMPLE
-    .\compile-custom-plugins.ps1 l4d2_queue l4d2_mix
-    Compiles only l4d2_queue and l4d2_mix.
+    .\compile-custom-plugins.ps1 l4d2_early_victory l4d2_mix
+    Compiles only l4d2_early_victory and l4d2_mix.
 #>
 [CmdletBinding()]
 param(
@@ -41,7 +41,6 @@ if (-not (Test-Path $spcomp)) { throw "Compiler not found: $spcomp" }
 # src (relative to scripting\)  ->  out (relative to plugins\)
 $targets = @(
     @{ src = "l4d2_alltalk_before_round_start.sp"; out = "optional\l4d2_alltalk_before_round_start.smx" },
-    @{ src = "l4d2_queue.sp";                       out = "optional\l4d2_queue.smx" },
     @{ src = "l4d2_friendly_fire_control.sp";       out = "optional\l4d2_friendly_fire_control.smx" },
     @{ src = "l4d2_mix.sp";                         out = "optional\l4d2_mix.smx" },
     @{ src = "l4d2_spectating_cheat.sp";            out = "optional\l4d2_spectating_cheat.smx" },
