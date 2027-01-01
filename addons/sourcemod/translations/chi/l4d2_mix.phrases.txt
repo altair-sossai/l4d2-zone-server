@@ -220,4 +220,53 @@
         "#format"    "{1:d}"
         "chi"        "Mix 结束后请等待 {olive}{1}{default} 秒再踢出旁观者。"
     }
+    "RankingVoteProgress"
+    {
+        "#format"    "{1:N},{2:d}"
+        "chi"        "{lightgreen}{1} {default}想按社区排名开始 Mix。输入 {olive}!rmix{default} 投票（{olive}还需 {2} 票{default}）。"
+    }
+    "RankingVoteCast"
+    {
+        "#format"    "{1:N}"
+        "chi"        "{lightgreen}{1} {default}投票按社区排名开始 Mix。"
+    }
+    "RankingAlreadyVoted"
+    {
+        "chi"    "你已经投票按社区排名开始 Mix。"
+    }
+    "RankingRequestInProgress"
+    {
+        "chi"    "按社区排名的 Mix 已经在启动中。"
+    }
+    "RankingStarting"
+    {
+        "chi"    "正在按社区排名开始 Mix..."
+    }
+    "RankingUnranked"
+    {
+        "#format"    "{1:s}"
+        "chi"        "尚未进入社区排名：{olive}{1}{default}。Mix 未开始，请改用 {olive}!mix{default}。"
+    }
+    "RankingUnavailable"
+    {
+        "chi"    "社区排名暂时不可用，请改用 {olive}!mix{default}。"
+    }
+    "RankingCancelled"
+    {
+        "chi"    "Mix 启动期间队伍发生了变动。Mix 已取消。"
+    }
+    "RankingSwapFailed"
+    {
+        "chi"    "无法将玩家移动到各自的队伍。Mix 已取消。"
+    }
+    "RankingSurvivors"
+    {
+        "#format"    "{1:s}"
+        "chi"        "生还者：{blue}{1}"
+    }
+    "RankingInfected"
+    {
+        "#format"    "{1:s}"
+        "chi"        "感染者：{red}{1}"
+    }
 }

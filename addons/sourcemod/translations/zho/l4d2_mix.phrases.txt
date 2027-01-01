@@ -220,4 +220,53 @@
         "#format"    "{1:d}"
         "zho"        "Mix 結束後請等待 {olive}{1}{default} 秒再踢出觀眾。"
     }
+    "RankingVoteProgress"
+    {
+        "#format"    "{1:N},{2:d}"
+        "zho"        "{lightgreen}{1} {default}想依社群排名開始 Mix。輸入 {olive}!rmix{default} 投票（{olive}還需 {2} 票{default}）。"
+    }
+    "RankingVoteCast"
+    {
+        "#format"    "{1:N}"
+        "zho"        "{lightgreen}{1} {default}投票依社群排名開始 Mix。"
+    }
+    "RankingAlreadyVoted"
+    {
+        "zho"    "你已經投票依社群排名開始 Mix。"
+    }
+    "RankingRequestInProgress"
+    {
+        "zho"    "依社群排名的 Mix 已經在啟動中。"
+    }
+    "RankingStarting"
+    {
+        "zho"    "正在依社群排名開始 Mix..."
+    }
+    "RankingUnranked"
+    {
+        "#format"    "{1:s}"
+        "zho"        "尚未進入社群排名：{olive}{1}{default}。Mix 未開始，請改用 {olive}!mix{default}。"
+    }
+    "RankingUnavailable"
+    {
+        "zho"    "社群排名暫時無法使用，請改用 {olive}!mix{default}。"
+    }
+    "RankingCancelled"
+    {
+        "zho"    "Mix 啟動期間隊伍發生了變動。Mix 已取消。"
+    }
+    "RankingSwapFailed"
+    {
+        "zho"    "無法將玩家移動到各自的隊伍。Mix 已取消。"
+    }
+    "RankingSurvivors"
+    {
+        "#format"    "{1:s}"
+        "zho"        "生還者：{blue}{1}"
+    }
+    "RankingInfected"
+    {
+        "#format"    "{1:s}"
+        "zho"        "感染者：{red}{1}"
+    }
 }
