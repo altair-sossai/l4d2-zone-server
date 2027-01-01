@@ -5,7 +5,7 @@
 Este documento explica cómo compilar los plugins de SourceMod personalizados de este
 repositorio usando [`ps/compile-custom-plugins.ps1`](../../ps/compile-custom-plugins.ps1).
 
-Los plugins de estadísticas (`l4d2_playstats_sync`, `l4d2_gameinfo_sync`, `l4d2_ranking`, `l4d2_show_patent_icon` y `l4d2_weapon_skins`) no se compilan aquí: los compila y publica [l4d2-playstats-hub](https://github.com/altair-sossai/l4d2-playstats-hub/tree/main/plugins), y el pipeline de deploy los copia al servidor. Consulta [Plugins personalizados → Plugins de estadísticas](../plugins/README.es.md#plugins-de-estadísticas-l4d2-playstats-hub).
+Los plugins de L4D2 PlayStats Hub no se compilan aquí: los compila y publica [l4d2-playstats-hub](https://github.com/altair-sossai/l4d2-playstats-hub/tree/main/plugins), y el pipeline de deploy los copia al servidor. Consulta [Plugins personalizados → Plugins de estadísticas](../plugins/README.es.md#plugins-de-estadísticas-l4d2-playstats-hub). `l4d2_stream_camera` y `l4d2_stream_hud` (L4D2 Match Stream) y `l4d2-anti-cheat` tampoco se compilan aquí: cada uno viene de su propio repositorio.
 
 ## Qué hace el script
 
@@ -121,6 +121,9 @@ Elige una línea de abajo, cópiala y ejecútala:
 # l4d2_playstats
 ./ps/compile-custom-plugins.ps1 l4d2_playstats
 
+# l4d2_vote_kick
+./ps/compile-custom-plugins.ps1 l4d2_vote_kick
+
 # slots_vote
 ./ps/compile-custom-plugins.ps1 slots_vote
 ```
@@ -136,8 +139,14 @@ Elige una línea de abajo, cópiala y ejecútala:
 - El workflow de GitHub Actions [Check all plugins](../../.github/workflows/check_plugins.yml)
   no usa este script: en pushes y pull requests a `master` que cambian
   archivos `.sp`/`.inc`, compila todos los `.sp` de `addons/sourcemod/scripting/`
-  con el compilador oficial (SourceMod 1.12 y 1.13) solo para comprobar que
+  con el compilador oficial (SourceMod 1.12) solo para comprobar que
   compilan. No hace commit de ningún `.smx`.
+- El script compila solo los plugins de la [lista de build](#plugins-en-la-lista-de-build).
+  Otros plugins cambiados en este repositorio no están en ella, como
+  `annoyance_exploit_fixes`, `confoglcompmod`, `l4d2_fix_team_shuffle`,
+  `l4d2_score_difference`, `l4d_tank_control_eq` y `spechud`: el script no vuelve a
+  generar su `.smx`. Compilan con el mismo compilador y las mismas dos rutas de
+  include.
 
 ## Plugins en la lista de build
 
@@ -167,10 +176,11 @@ Copia cualquier nombre de esta lista para compilarlo individualmente.
 | `l4d2_lerp_advisor` | `optional/l4d2_lerp_advisor.smx` |
 | `l4d2_fix` | `optional/l4d2_fix.smx` |
 | `l4d2_playstats` | `optional/l4d2_playstats.smx` |
+| `l4d2_vote_kick` | `optional/l4d2_vote_kick.smx` |
 | `slots_vote` | `optional/slots_vote.smx` |
 
 ### Todos los nombres en una línea (para copiar y pegar rápido)
 
 ```
-l4d2_alltalk_before_round_start l4d2_queue l4d2_friendly_fire_control l4d2_mix l4d2_spectating_cheat l4d2_connect_announce l4d2_tank_is_comming l4d_death_item_glow l4d2_no_skip_getup_animation l4d2_admin_spec_lock map-decals l4d2_early_victory l4d2_afk_to_spec l4d2_spec_lister l4d2_block_spec_during_tank l4d2_custom_commands l4d2_campaign_vote l4d2_forced_names l4d2_lerp_advisor l4d2_fix l4d2_playstats slots_vote l4d2_spec_chat
+l4d2_alltalk_before_round_start l4d2_queue l4d2_friendly_fire_control l4d2_mix l4d2_spectating_cheat l4d2_connect_announce l4d2_tank_is_comming l4d_death_item_glow l4d2_no_skip_getup_animation l4d2_admin_spec_lock map-decals l4d2_early_victory l4d2_afk_to_spec l4d2_spec_lister l4d2_block_spec_during_tank l4d2_custom_commands l4d2_campaign_vote l4d2_forced_names l4d2_lerp_advisor l4d2_fix l4d2_playstats l4d2_vote_kick slots_vote l4d2_spec_chat
 ```
