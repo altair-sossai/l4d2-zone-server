@@ -12,6 +12,7 @@ Todo documento existe em três idiomas e segue a mesma regra de nome: `nome.md` 
 |---|---|
 | Guia de comandos para jogadores | [English](players/README.md) · [Português](players/README.pt.md) · [Español](players/README.es.md) |
 | Corrigindo o problema de "UDP connect retry" | [English](tutorials/connect-fix/README.md) · [Português](tutorials/connect-fix/README.pt.md) · [Español](tutorials/connect-fix/README.es.md) |
+| Changelog do servidor — 01/01/2027 | [English](changelog/2027-01-01.md) · [Português](changelog/2027-01-01.pt.md) · [Español](changelog/2027-01-01.es.md) |
 | Changelog do servidor — 30/12/2026 | [English](changelog/2026-12-30.md) · [Português](changelog/2026-12-30.pt.md) · [Español](changelog/2026-12-30.es.md) |
 | Changelog do servidor — 29/12/2026 | [English](changelog/2026-12-29.md) · [Português](changelog/2026-12-29.pt.md) · [Español](changelog/2026-12-29.es.md) |
 | Changelog do servidor — 27/12/2026 | [English](changelog/2026-12-27.md) · [Português](changelog/2026-12-27.pt.md) · [Español](changelog/2026-12-27.es.md) |

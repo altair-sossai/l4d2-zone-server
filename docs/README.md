@@ -12,6 +12,7 @@ Every document exists in three languages and follows the same naming rule: `name
 |---|---|
 | Player commands guide | [English](players/README.md) · [Português](players/README.pt.md) · [Español](players/README.es.md) |
 | Fixing the UDP connect retry issue | [English](tutorials/connect-fix/README.md) · [Português](tutorials/connect-fix/README.pt.md) · [Español](tutorials/connect-fix/README.es.md) |
+| Server changelog — January 1, 2027 | [English](changelog/2027-01-01.md) · [Português](changelog/2027-01-01.pt.md) · [Español](changelog/2027-01-01.es.md) |
 | Server changelog — December 30, 2026 | [English](changelog/2026-12-30.md) · [Português](changelog/2026-12-30.pt.md) · [Español](changelog/2026-12-30.es.md) |
 | Server changelog — December 29, 2026 | [English](changelog/2026-12-29.md) · [Português](changelog/2026-12-29.pt.md) · [Español](changelog/2026-12-29.es.md) |
 | Server changelog — December 27, 2026 | [English](changelog/2026-12-27.md) · [Português](changelog/2026-12-27.pt.md) · [Español](changelog/2026-12-27.es.md) |
