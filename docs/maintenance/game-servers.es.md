@@ -22,7 +22,6 @@ El ID llega a los plugins por la ConVar `l4d2_server_id`, definida en la config 
 | Config | `cfg/<publicId>.cfg`, pasado al juego con `+servercfgfile`. Ejecuta `server.cfg` (común) y luego define `hostname`, `sv_search_key`, `l4d2_server_id` y ejecuta `server_secrets_<publicId>.cfg` |
 | Secretos | `cfg/server_secrets_<publicId>.cfg` (`rcon_password` y `playstats_token`), escrito por el pipeline de deploy, permiso `600` |
 | Archivos de estadísticas | `addons/sourcemod/logs/<publicId>/`, escritos por `l4d2_playstats` y enviados por `l4d2_playstats_sync` |
-| Cola de jugadores | `addons/sourcemod/data/l4d2_queue_<publicId>.txt`, mantenida por `l4d2_queue` |
 | Puerto | la línea del servidor en [`bash/servers.conf`](../../bash/servers.conf) |
 
 Todo lo demás (`cfg/server.cfg`, las configs de partida, los plugins y los bans, que viven en el hub) es común. El deploy mantiene vacío `cfg/banned_user.cfg` (el archivo vacío del repositorio lo sobrescribe): los bans los aplica `l4d2_bans` a través del hub, no `banid`/`writeid`.
@@ -56,7 +55,7 @@ Los servidores de juego no se ejecutan como root. [`start.sh`](../../bash/start.
 | Ruta | Qué |
 |------|-----|
 | `left4dead2/logs/`, `left4dead2/addons/sourcemod/logs/` | Logs del juego y de SourceMod, y los archivos de estadísticas |
-| `left4dead2/addons/sourcemod/data/` | Cola, admins, cachés del anti-cheat y de las skins, base de datos de clientprefs |
+| `left4dead2/addons/sourcemod/data/` | Admins, cachés del anti-cheat y de las skins, base de datos de clientprefs |
 | `left4dead2/downloads/` | Archivos subidos por los jugadores (apagado desde `sv_allowupload 0`) |
 | `steam_appid.txt`, `left4dead2/addonlist.txt`, `left4dead2/stats.txt`, `left4dead2/modelsounds.cache` | Archivos que el juego reescribe al arrancar |
 

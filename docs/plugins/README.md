@@ -42,7 +42,6 @@ Chat messages shown to players are defined in [`addons/sourcemod/translations/`]
 
 | Plugin | One-liner |
 |--------|-----------|
-| [l4d2_queue](#l4d2_queue) | Player queue — shows who plays next and lets players claim a slot |
 | [l4d2_friendly_fire_control](#l4d2_friendly_fire_control) | Kicks players who exceed a friendly-fire limit |
 | [l4d2_early_victory](#l4d2_early_victory) | Lets a team surrender, and asks the losing team to when the match is already decided |
 | [l4d2_afk_to_spec](#l4d2_afk_to_spec) | Moves AFK players to spectator during ready-up |
@@ -78,42 +77,7 @@ Chat messages shown to players are defined in [`addons/sourcemod/translations/`]
 
 ## l4d2_queue
 
-**Source:** [`scripting/l4d2_queue.sp`](../../addons/sourcemod/scripting/l4d2_queue.sp) · **Version:** 2.0.2
-
-**What it does** — Keeps an ordered queue of every human player on the server, in the order they connected, and uses it to decide who plays next. The queue is saved to `addons/sourcemod/data/l4d2_queue_<id>.txt` (`<id>` is the value of `l4d2_server_id`; `l4d2_queue.txt` when it is empty or has a character other than letters, digits, `-` and `_`), so it survives map changes and plugin reloads, and each game server on the machine keeps its own queue. The file is read after the configs run, and read again when `l4d2_server_id` gets a different value (a match mode loads the plugin before the config of the server sets it), starting from the queue and teams of that file only. Behavior players see:
-
-- When a new game starts after a finished one, the queue is reordered: the winning team goes to the front and the losing team goes to the back, behind everyone who was waiting. For about 60 seconds after the round starts, the teams are arranged automatically so that the first players in the queue (skipping anyone with an invalid lerp) are the ones playing. Using `!slot` meanwhile shows *"The teams are being arranged automatically, please wait a moment."*
-- `!fila` / `!queue` prints the waiting list in order (`Queue:` followed by `1º`, `2º`…). Players from the starting teams are left out, players currently on a team are highlighted, and nothing is printed while there are no more players than slots.
-- `!vaga` / `!slot` during the ready-up of a new game (score 0–0):
-  - If a team has a free spot, the player joins it: *"You have taken a slot in the game."*
-  - Otherwise they take the slot of the player furthest back in the queue among those playing behind them. The claimer sees *"You have claimed a slot, {player} was moved to spectators."* and the bumped player is told *"{player} has claimed your slot because they were ahead of you in the queue."*
-  - If everyone playing is ahead of them: *"Everyone on the teams is ahead of you in the queue."*
-  - A player can claim a slot from the same player only `l4d2_queue_max_claims` times before the game goes live: *"You have already claimed a slot from {player} too many times."*
-- During an ongoing game, only players from the starting teams can use `!slot`, to return to their original team in place of a substitute: *"During the game only players from the starting teams can request a slot."* If the substitute is controlling the tank, the claim waits: *"{player} is controlling the tank, request your slot again when the tank dies."* `!slot` does nothing after the round ends.
-- No slot can be claimed while a mix is running: *"You can only request a slot at the start of a new game and while no mix is in progress."*
-- A player with an invalid lerp (outside `lerpmonitor`'s `sm_min_lerp` / `sm_max_lerp`) can't claim a slot: *"Your lerp ({n}ms) is invalid. Adjust it between {min}ms and {max}ms before requesting a slot."*
-- 30 seconds after a round starts, during the ready-up of a new game with more players than slots, every spectator is reminded: *"Check the !queue. If you are ahead of someone playing, use !slot."*
-- A disconnected player keeps their place for `l4d2_queue_disconnect_timeout` seconds before being dropped. At the end of a map's second round, the queue is shown to everyone after `l4d2_queue_endmap_delay` seconds (so the MVP/stats panel is shown first).
-
-**Objective** — Make rotation on a busy server fair and transparent, so nobody loses their turn and everyone can see who's next.
-
-**ConVars**
-
-| ConVar | Default | Description |
-|--------|---------|-------------|
-| `l4d2_queue_disconnect_timeout` | `300` | Seconds a disconnected player stays in the queue before removal |
-| `l4d2_queue_endmap_delay` | `8.0` | Seconds after the map's 2nd round ends before showing the queue (waits for MVP/stats first) |
-| `l4d2_queue_max_claims` | `2` | How many times a player can claim a slot from the same player before the game goes live |
-| `l4d2_server_id` | `""` | Id of the game server in L4D2 PlayStats Hub, set in `cfg/<publicId>.cfg`; names the queue file |
-
-**Commands**
-
-| Command | Access | Description |
-|---------|--------|-------------|
-| `sm_fila` / `sm_queue` | all | Print the current queue |
-| `sm_vaga` / `sm_slot` | all | Claim an available slot |
-
-**How to configure** — Set the ConVars in `shared_cvars.cfg`, e.g. `confogl_addcvar l4d2_queue_disconnect_timeout 300`.
+**Retired** — Since [December 8, 2026](../changelog/2026-12-08.md) no config loads this plugin, and its source, `.smx` and translations are no longer in this repository. The player queue is now `l4d2_shared_queue`, a plugin of [L4D2 PlayStats Hub](https://github.com/altair-sossai/l4d2-playstats-hub): see [Statistics plugins](#statistics-plugins-l4d2-playstats-hub).
 
 ---
 

@@ -58,9 +58,6 @@ Elige una línea de abajo, cópiala y ejecútala:
 # l4d2_alltalk_before_round_start
 ./ps/compile-custom-plugins.ps1 l4d2_alltalk_before_round_start
 
-# l4d2_queue
-./ps/compile-custom-plugins.ps1 l4d2_queue
-
 # l4d2_friendly_fire_control
 ./ps/compile-custom-plugins.ps1 l4d2_friendly_fire_control
 
@@ -155,7 +152,6 @@ Copia cualquier nombre de esta lista para compilarlo individualmente.
 | Nombre del plugin | Ruta de salida (dentro de `addons/sourcemod/plugins/`) |
 | --- | --- |
 | `l4d2_alltalk_before_round_start` | `optional/l4d2_alltalk_before_round_start.smx` |
-| `l4d2_queue` | `optional/l4d2_queue.smx` |
 | `l4d2_friendly_fire_control` | `optional/l4d2_friendly_fire_control.smx` |
 | `l4d2_mix` | `optional/l4d2_mix.smx` |
 | `l4d2_spectating_cheat` | `optional/l4d2_spectating_cheat.smx` |
@@ -182,5 +178,5 @@ Copia cualquier nombre de esta lista para compilarlo individualmente.
 ### Todos los nombres en una línea (para copiar y pegar rápido)
 
 ```
-l4d2_alltalk_before_round_start l4d2_queue l4d2_friendly_fire_control l4d2_mix l4d2_spectating_cheat l4d2_connect_announce l4d2_tank_is_comming l4d_death_item_glow l4d2_no_skip_getup_animation l4d2_admin_spec_lock map-decals l4d2_early_victory l4d2_afk_to_spec l4d2_spec_lister l4d2_block_spec_during_tank l4d2_custom_commands l4d2_campaign_vote l4d2_forced_names l4d2_lerp_advisor l4d2_fix l4d2_playstats l4d2_vote_kick slots_vote l4d2_spec_chat
+l4d2_alltalk_before_round_start l4d2_friendly_fire_control l4d2_mix l4d2_spectating_cheat l4d2_connect_announce l4d2_tank_is_comming l4d_death_item_glow l4d2_no_skip_getup_animation l4d2_admin_spec_lock map-decals l4d2_early_victory l4d2_afk_to_spec l4d2_spec_lister l4d2_block_spec_during_tank l4d2_custom_commands l4d2_campaign_vote l4d2_forced_names l4d2_lerp_advisor l4d2_fix l4d2_playstats l4d2_vote_kick slots_vote l4d2_spec_chat
 ```

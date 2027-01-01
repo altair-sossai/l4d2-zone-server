@@ -42,7 +42,6 @@ As mensagens de chat mostradas aos jogadores ficam em [`addons/sourcemod/transla
 
 | Plugin | Resumo |
 |--------|-----------|
-| [l4d2_queue](#l4d2_queue) | Fila de jogadores — mostra quem joga em seguida e permite que os jogadores peçam uma vaga |
 | [l4d2_friendly_fire_control](#l4d2_friendly_fire_control) | Expulsa jogadores que passam de um limite de fogo amigo |
 | [l4d2_early_victory](#l4d2_early_victory) | Permite que uma equipe se renda, e pergunta isso à equipe perdedora quando a partida já está decidida |
 | [l4d2_afk_to_spec](#l4d2_afk_to_spec) | Move jogadores AFK para espectador durante o ready-up |
@@ -78,42 +77,7 @@ As mensagens de chat mostradas aos jogadores ficam em [`addons/sourcemod/transla
 
 ## l4d2_queue
 
-**Fonte:** [`scripting/l4d2_queue.sp`](../../addons/sourcemod/scripting/l4d2_queue.sp) · **Versão:** 2.0.2
-
-**O que faz** — Mantém uma fila ordenada de todos os jogadores humanos do servidor, na ordem em que conectaram, e a usa para decidir quem joga em seguida. A fila é salva em `addons/sourcemod/data/l4d2_queue_<id>.txt` (`<id>` é o valor de `l4d2_server_id`; `l4d2_queue.txt` quando está vazio ou tem algum caractere além de letras, dígitos, `-` e `_`), então sobrevive a trocas de mapa e recarregamentos do plugin, e cada servidor de jogo da máquina tem a sua própria fila. O arquivo é lido depois que as configs rodam e lido de novo quando `l4d2_server_id` muda de valor (o modo de partida carrega o plugin antes de o cfg do servidor defini-lo), partindo só da fila e dos times desse arquivo. Comportamento que os jogadores veem:
-
-- Quando um novo jogo começa depois de um jogo terminado, a fila é reordenada: o time vencedor vai para a frente e o time perdedor vai para o final, atrás de todos que estavam esperando. Por cerca de 60 segundos depois que a rodada começa, os times são organizados automaticamente para que os primeiros jogadores da fila (pulando quem tem lerp inválido) sejam os que jogam. Usar `!slot` nesse meio-tempo mostra *"The teams are being arranged automatically, please wait a moment."*
-- `!fila` / `!queue` mostra a lista de espera em ordem (`Queue:` seguido de `1º`, `2º`…). Jogadores dos times iniciais ficam de fora, jogadores que estão em um time aparecem destacados, e nada é mostrado enquanto não houver mais jogadores do que vagas.
-- `!vaga` / `!slot` durante o ready-up de um novo jogo (placar 0–0):
-  - Se um time tem uma vaga livre, o jogador entra nela: *"You have taken a slot in the game."*
-  - Caso contrário, ele pega a vaga do jogador mais atrás na fila entre os que estão jogando atrás dele. Quem pediu vê *"You have claimed a slot, {player} was moved to spectators."* e o jogador removido recebe *"{player} has claimed your slot because they were ahead of you in the queue."*
-  - Se todos que estão jogando estão à frente dele: *"Everyone on the teams is ahead of you in the queue."*
-  - Um jogador só pode pegar a vaga do mesmo jogador `l4d2_queue_max_claims` vezes antes de o jogo começar: *"You have already claimed a slot from {player} too many times."*
-- Durante um jogo em andamento, só jogadores dos times iniciais podem usar `!slot`, para voltar ao time original no lugar de um substituto: *"During the game only players from the starting teams can request a slot."* Se o substituto estiver controlando o tank, o pedido espera: *"{player} is controlling the tank, request your slot again when the tank dies."* `!slot` não faz nada depois que a rodada termina.
-- Nenhuma vaga pode ser pedida enquanto um mix está em andamento: *"You can only request a slot at the start of a new game and while no mix is in progress."*
-- Um jogador com lerp inválido (fora do `sm_min_lerp` / `sm_max_lerp` do `lerpmonitor`) não pode pedir vaga: *"Your lerp ({n}ms) is invalid. Adjust it between {min}ms and {max}ms before requesting a slot."*
-- 30 segundos depois que uma rodada começa, durante o ready-up de um novo jogo com mais jogadores do que vagas, todo espectador recebe o lembrete: *"Check the !queue. If you are ahead of someone playing, use !slot."*
-- Um jogador desconectado mantém seu lugar por `l4d2_queue_disconnect_timeout` segundos antes de ser removido. No fim da segunda rodada de um mapa, a fila é mostrada a todos depois de `l4d2_queue_endmap_delay` segundos (para que o painel de MVP/estatísticas apareça primeiro).
-
-**Objetivo** — Tornar o rodízio em um servidor cheio justo e transparente, para que ninguém perca a vez e todos possam ver quem é o próximo.
-
-**ConVars**
-
-| ConVar | Padrão | Descrição |
-|--------|---------|-------------|
-| `l4d2_queue_disconnect_timeout` | `300` | Segundos que um jogador desconectado fica na fila antes de ser removido |
-| `l4d2_queue_endmap_delay` | `8.0` | Segundos depois do fim da 2ª rodada do mapa antes de mostrar a fila (espera o MVP/estatísticas primeiro) |
-| `l4d2_queue_max_claims` | `2` | Quantas vezes um jogador pode pegar a vaga do mesmo jogador antes de o jogo começar |
-| `l4d2_server_id` | `""` | ID do servidor de jogo no L4D2 PlayStats Hub, definido no `cfg/<publicId>.cfg`; dá nome ao arquivo da fila |
-
-**Comandos**
-
-| Comando | Acesso | Descrição |
-|---------|--------|-------------|
-| `sm_fila` / `sm_queue` | todos | Mostra a fila atual |
-| `sm_vaga` / `sm_slot` | todos | Pede uma vaga disponível |
-
-**Como configurar** — Defina as ConVars no `shared_cvars.cfg`, por exemplo `confogl_addcvar l4d2_queue_disconnect_timeout 300`.
+**Aposentado** — Desde [08/12/2026](../changelog/2026-12-08.pt.md) nenhuma config carrega este plugin, e a fonte, o `.smx` e as traduções dele não ficam mais neste repositório. A fila de jogadores agora é o `l4d2_shared_queue`, um plugin do [L4D2 PlayStats Hub](https://github.com/altair-sossai/l4d2-playstats-hub): veja [Plugins de estatísticas](#plugins-de-estatísticas-l4d2-playstats-hub).
 
 ---
 
