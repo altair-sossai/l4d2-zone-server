@@ -58,13 +58,19 @@ stages:
 
           - script: |
               set -euo pipefail
-              url="https://github.com/$(streamRepository)/archive/refs/heads/main.tar.gz"
-              echo "Camera plugin from ${url}"
+              # The pipeline of that repository only passes when its .smx files match their sources, so the plugins come from the commit of its last run that passed, not from whatever the main branch has now.
+              commit="$(resources.pipeline.stream.sourceCommit)"
+              if [[ ! "${commit}" =~ ^[0-9a-f]{40}$ ]]; then
+                echo "The pipeline of L4D2 Match Stream gave no commit to take the plugins from: ${commit}"
+                exit 1
+              fi
+              url="https://github.com/$(streamRepository)/archive/${commit}.tar.gz"
+              echo "Broadcast plugins from ${url}"
               mkdir stream-plugins
               curl -fsSL "${url}" | tar -xz -C stream-plugins --strip-components=1
               cp -r "stream-plugins/plugins/left4dead2/addons/sourcemod/plugins/." "$(Build.Repository.LocalPath)/addons/sourcemod/plugins/"
               rm -rf stream-plugins
-            displayName: "🎥 Add the broadcast camera plugin from L4D2 Match Stream"
+            displayName: "🎥 Add the broadcast plugins from L4D2 Match Stream"
 
           - script: |
               set -euo pipefail
