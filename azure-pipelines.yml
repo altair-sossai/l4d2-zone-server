@@ -145,7 +145,7 @@ stages:
 
           - script: |
               umask 077
-              tar -czf addons.tar.gz -C $(Build.Repository.LocalPath)/addons .
+              tar -czf addons.tar.gz --exclude=./sourcemod/data/sqlite/clientprefs-sqlite.sq3 -C $(Build.Repository.LocalPath)/addons .
               tar -czf cfg.tar.gz -C $(Build.Repository.LocalPath)/cfg .
               tar -czf bash.tar.gz -C $(Build.Repository.LocalPath)/bash .
               tar -czf scripts.tar.gz -C $(Build.Repository.LocalPath)/scripts .
