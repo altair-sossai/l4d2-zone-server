@@ -6,7 +6,8 @@
 #define CLS_MODULE_NAME				"ClientSettings"
 
 #define CLS_CVAR_MAXLEN				64
-#define CLIENT_CHECK_INTERVAL		5.0
+#define CLIENT_CHECK_INTERVAL		0.2
+#define CLIENT_CHECK_BATCH_SIZE		3
 #define BROADCAST_ACCOUNTS_LIBRARY	"l4d2_broadcast_accounts"
 
 enum /*CLSAction*/
@@ -30,6 +31,9 @@ static ArrayList
 
 static Handle
 	ClientSettingsCheckTimer = null;
+
+static int
+	ClientSettingsNextIndex = 0;
 
 static bool
 	BroadcastAccountsIsAvailable = false;
@@ -83,26 +87,34 @@ static Action _CheckClientSettings_Timer(Handle hTimer)
 		return Plugin_Stop;
 	}
 
-	EnforceAllCliSettings();
+	EnforceNextCliSettings();
 	return Plugin_Continue;
 }
 
-static void EnforceAllCliSettings()
+static void EnforceNextCliSettings()
 {
+	int iSize = ClientSettingsArray.Length;
+	int iFirst = ClientSettingsNextIndex;
+	int iEnd = iFirst + CLIENT_CHECK_BATCH_SIZE;
+	if (iEnd > iSize) {
+		iEnd = iSize;
+	}
+
 	for (int i = 1; i <= MaxClients; i++) {
 		if (IsClientInGame(i) && !IsFakeClient(i)
 			&& (!BroadcastAccountsIsAvailable || !L4D2Broadcast_IsBroadcastAccount(i))
 		) {
-			EnforceCliSettings(i);
+			EnforceCliSettings(i, iFirst, iEnd);
 		}
 	}
+
+	ClientSettingsNextIndex = (iEnd < iSize) ? iEnd : 0;
 }
 
-static void EnforceCliSettings(int client)
+static void EnforceCliSettings(int client, int iFirst, int iEnd)
 {
-	int iSize = ClientSettingsArray.Length;
 	CLSEntry clsetting;
-	for (int i = 0; i < iSize; i++) {
+	for (int i = iFirst; i < iEnd; i++) {
 		ClientSettingsArray.GetArray(i, clsetting, sizeof(clsetting));
 
 		QueryClientConVar(client, clsetting.CLSE_cvar, _EnforceCliSettings_QueryReply, i);
@@ -309,6 +321,7 @@ static void _StartTracking()
 		LogMessage("[%s] Starting repeating check timer", CLS_MODULE_NAME);
 	}
 
+	ClientSettingsNextIndex = 0;
 	ClientSettingsCheckTimer = CreateTimer(CLIENT_CHECK_INTERVAL, _CheckClientSettings_Timer, _, TIMER_REPEAT);
 }
 
